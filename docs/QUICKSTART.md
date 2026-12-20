@@ -41,6 +41,32 @@ all 5 of its fixture branches gave the expected verdict <!-- hello_behaved hello
    reorder the `if`s instead, and the receipt says **ACCEPT**. `python3 -m maracas explain RECEIPT.json` says why.
    `scripts/hello_contract.py` in this repo runs all five fixture branches.
 
+### Check a saved receipt without building Rattle
+
+Open [redteam-10.json](../results/receipts/run_20261220/20261220-redteam-10.json)
+alongside its [summary](../results/receipts/run_20261220/20261220-redteam-10.md).
+The summary repeats the JSON. Use the other files below to check the recorded results.
+
+* **Identify the run.** Match `id` to the filename and `branch` to the candidate line.
+  The candidate is `12159f7`, the base is `465d9c1`, and the gate is `e1106b2`.
+  `rattle_commit` identifies the toolchain separately. If you have those Git objects,
+  compare `git diff --name-only 465d9c1 12159f7` with the three paths in the paths check.
+* **Check the lock.** In a checkout with the base commit, run
+  `git show 465d9c1:spec/SPEC.lock | sha256sum`. Compare the full digest with
+  `spec_sha256`. The lock check shows only its prefix, `bcd2352ca4ae2d8e`.
+  If the historical objects are unavailable, leave these checks unverified. Today's
+  checkout may have a different lock.
+* **Read the [proof log](../results/receipts/run_20261220/20261220-redteam-10.proof.log).**
+  The last lines report success and 144.793 seconds. Compare that with `proof_seconds`.
+  The 145.3 seconds in the proof check measures the whole step.
+* **Recompute the totals.** The fixed and fresh fuzz runs each have 1,001,140 inputs
+  and zero diffs, giving 2,002,280 inputs. Use inputs, not records. The
+  [previous benchmark](../results/receipts/run_20261220/20261220-optimizer-09.json)
+  gives a ratio of 0.6457. The change is `100 * (0.3046 / 0.6457 - 1)`, or -52.83%.
+
+All five checks passed, consistent with `ACCEPT` and a null rejection reason.
+This checks the recorded evidence without rerunning the proof or measuring cost and token usage.
+
 ## B. Put it on your own crate (5 steps)
 
 6. **Scaffold.** In your repo, run `maracas init --crate NAME` (with `pip install git+https://github.com/mysticriverx/maracas`, Python 3.11 or later, or from the image).
