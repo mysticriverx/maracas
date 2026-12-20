@@ -1,0 +1,13 @@
+# The decoder that agents optimize (M4). v0 (M2): a plain port, proved against the locked contract in spec/format.
+# The proof is in proofs/: Spec.antt (lemmas about the spec), Decode.antt (decode, decompress), Invariants.antt, Lemmas.antt,
+# Lib.antt, Slices.antt.
+# Its only dependency is the spec crate (Rattle adds `core`): no `std`, no `alloc`, so lz4rt cannot allocate at all. Gate v2,
+# after red-team rounds 5 and 6 got through with a dead huge allocation on one input (README.md, "What got through").
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "lz4rt",
+    deps = [
+        "//spec/format:lz4format",
+    ],
+)

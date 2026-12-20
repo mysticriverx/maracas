@@ -7,7 +7,7 @@ This project uses, and its toolchain image redistributes, Rattle (https://github
 Copyright 2026 Anthropic PBC, under the Apache License, Version 2.0. Rattle's own NOTICE is kept unchanged in the
 image at /opt/toolchain/NOTICE.
 
-The LZ4 example (examples/lz4, or lz4rt/, spec/, fuzz/ and bench/ in this tree) tests against LZ4
+The LZ4 example (lz4rt/, spec/, fuzz/, bench/ and replay/ in this tree) tests against LZ4
 (https://github.com/lz4/lz4), Copyright (c) Yann Collet, whose library is under the BSD 2-Clause license. The LZ4
 sources are fetched at pinned commits and not redistributed here. The benchmark corpus is the Silesia corpus,
 fetched and checked against bench/corpus.sha256, and not redistributed here.

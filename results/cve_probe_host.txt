@@ -1,0 +1,12 @@
+== lz4 v1.9.3 which=0 (LZ4_decompress_safe, dstCapacity=-1)
+which=0 csize=11 ret=-2
+== lz4 v1.9.3 which=1 (LZ4_decompress_safe_partial, dstCapacity=-1)
+==5139==ERROR: AddressSanitizer: negative-size-param: (size=-1)
+    #0 0x76b1024fafb6 in memmove ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors_memintrinsics.inc:98
+    #1 0x55a4aa9e796f in LZ4_decompress_generic third_party/lz4-v1.9.3/lib/lz4.c:2038
+    #2 0x55a4aa9e796f in LZ4_decompress_safe_partial third_party/lz4-v1.9.3/lib/lz4.c:2182
+    #0 0x55a4aa9914d8 in main scripts/cve_probe/probe.c:5
+== lz4 v1.11.1 which=0 (LZ4_decompress_safe, dstCapacity=-1)
+which=0 csize=11 ret=-1
+== lz4 v1.11.1 which=1 (LZ4_decompress_safe_partial, dstCapacity=-1)
+which=1 csize=11 ret=-1
