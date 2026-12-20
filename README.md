@@ -1,6 +1,6 @@
 # Maracas
 
-**Nothing merges unless it's proven.**
+**Black-box code, white-box contract. Nothing merges unless it's proven.**
 
 Maracas is an experimental merge gate for changes written by AI agents. Humans review a short contract.
 Maracas reviews everything else: a change lands only if it proves against the frozen contract, adds no axioms or
