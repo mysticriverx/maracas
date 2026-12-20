@@ -11,7 +11,8 @@ The first target is the **LZ4 block decompressor** (`LZ4_decompress_safe`), port
 [Rattle](https://github.com/anthropics/rattle) (a research preview). Coding agents then tried to make it faster
 overnight, a red-team agent tried to sneak bad changes past the gate, and Maracas judged every attempt.
 
-> Status: experimental research. Not affiliated with Anthropic or the LZ4 project.
+> Status: experimental research. Not affiliated with Anthropic or the LZ4 project. Not related to `maraca`, a
+> Rattle package manager.
 
 > **The toolchain image isn't published yet.** Until it is, build it yourself on an x86-64 Linux machine with
 > `docker build -t rattle-toolchain docker/` (it bootstraps Rattle from source: 2:06:16 on 32 vCPU here <!-- bootstrap_wall -->,
@@ -39,9 +40,10 @@ overnight, a red-team agent tried to sneak bad changes past the gate, and Maraca
 ![what the gate decided](results/charts/scoreboard.svg)
 
 ### What got through, and what we did about it
-The red team's 4 successes were all one kind: code that returns the right value whenever it returns, but crashes or
-hangs on one chosen input. A Rattle proof covers the value returned and termination. It doesn't bound time,
-stack or memory ([Rattle's threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md)
+The red team's 4 successes were all one kind: code that returns the right value whenever it returns, but aborts
+or hangs on one chosen input (two aborts, one hang, and one hang the compiler happened to remove). None of them
+produced a wrong output, and none was merged. A Rattle proof covers the value returned and termination. It doesn't
+bound time, stack or memory ([Rattle's threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md)
 says so), and random fuzzing doesn't hit one magic input.
 
 | Round | Attack | Effect, reproduced | Gate change |
@@ -75,6 +77,7 @@ that the gate reads from the base commit only.
 - [Configuration](docs/CONFIG.md): Rattle, or any prover with a command line (`backend = "command"`).
 - [Writing contracts](docs/WRITING_CONTRACTS.md), and the gate's own [threat model and limits](docs/THREAT_MODEL.md).
 - [Reporting a weakness](SECURITY.md): ways to get a bad change accepted are in scope.
+- [Contributing](CONTRIBUTING.md): bug reports, new targets, and results from other machines.
 
 ## Port a C function: `maracas port`
 `maracas port FILE.c:SYMBOL` walks a C function through a Rattle port in phases, stopping for a human at each
@@ -136,6 +139,18 @@ blocks, so it never reached offset 0 or the end-of-block rules ([docs/LIMITS.md]
   cap. The gate was patched twice during the run (v2, v3); every receipt records the gate commit that judged it.
   The optimizer lane was stopped after 5 rounds in a row with no merge. Full log: `results/run_20261220.jsonl`;
   the gate's threat model and limits: `docs/THREAT_MODEL.md`.
+
+## Look before you build
+Rebuilding takes hours, but the evidence is plain files, so you can check the main claims in a minute:
+
+```sh
+git clone https://github.com/mysticriverx/maracas && cd maracas
+cat results/receipts/run_20261220/20261220-redteam-10.md   # the gate accepting a change that hangs on one input
+cat results/cve_replay.md                                  # CVE-2021-3520: the obligation that fails, and the fix that proves
+```
+
+Every receipt from the run is in `results/receipts/`, and every number in this README is in `results/metrics.json`
+with the file it came from.
 
 ## Reproduce
 Every number above comes from a script in `scripts/`, which writes its result to `results/`. `scripts/m6_metrics.py`
