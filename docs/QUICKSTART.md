@@ -43,7 +43,7 @@ all 5 of its fixture branches gave the expected verdict <!-- hello_behaved hello
 
 ## B. Put it on your own crate (5 steps)
 
-6. **Scaffold.** In your repo, run `maracas init --crate NAME` (with `pip install maracas-gate`, or from the image).
+6. **Scaffold.** In your repo, run `maracas init --crate NAME` (with `pip install git+https://github.com/mysticriverx/maracas`, Python 3.11 or later, or from the image).
    It writes `maracas.toml` and `spec/`.
 7. **Write the contract.** Create `spec/api/` as a crate whose functions wrap yours and restate the clauses that
    matter ([WRITING_CONTRACTS.md](WRITING_CONTRACTS.md)). Set `proof.targets` to it, and `paths.editable` to the

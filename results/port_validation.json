@@ -1,0 +1,377 @@
+{
+  "generated_by": "scripts/port_validate.py",
+  "date_utc": "2026-12-20T16:59:24Z",
+  "targets": {
+    "b64": {
+      "name": "b64",
+      "target": "library/base64.c",
+      "symbol": "mbedtls_base64_decode",
+      "template": "decoder",
+      "phase": "done",
+      "started_utc": "2026-12-20T14:30:18Z",
+      "report_utc": "2026-12-20T16:59:24Z",
+      "phase_seconds": {
+        "P0": 0.1,
+        "P1": 259.2,
+        "P2": 877.9,
+        "P3": 64.0,
+        "P4": 3.3,
+        "P6": 0.3
+      },
+      "cost_usd": 6.4054,
+      "costs_by_phase": {
+        "P1": 0.8238,
+        "P2": 1.1337,
+        "P2w": 0.4484,
+        "P3": 3.9995
+      },
+      "cost_all_reported": false,
+      "agent_runs": 5,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "decisions_asked": 12,
+      "decisions": [
+        {
+          "id": "b64-budget-P3-0",
+          "kind": "raise-budget",
+          "answer": "stop",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-contract-0",
+          "kind": "contract-approval",
+          "answer": "approve",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-p0-0",
+          "kind": "proceed",
+          "answer": "proceed",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-error-code-by-path",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-line-breaks-anywhere",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-no-line-length-limit",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-non-alphabet-chars-rejected",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-non-canonical-padding-bits-accepted",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-null-dst-sizing-mode",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-olen-untouched-on-invalid",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-padding-mandatory",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        },
+        {
+          "id": "b64-q-spaces-only-before-line-end",
+          "kind": "accept-divergence",
+          "answer": "match-original",
+          "answered_by": "human"
+        }
+      ],
+      "proof": {
+        "detail": "exit 0, driver.verdict present, no axioms report; bazel 176.725 s; policies: 9 fns, no recursion; b64_port deps ['//spec/format:reference'] allowed; 177.0 s",
+        "round": 1,
+        "utc": "2026-12-20T16:24:30Z"
+      },
+      "diff": {
+        "inputs": 2000000,
+        "records": 2655658,
+        "outcomes": {
+          "agree_reject": 2307313,
+          "agree_accept": 348345
+        },
+        "declared": {},
+        "undeclared": 0,
+        "undeclared_by_class": {},
+        "seconds": 3.3
+      },
+      "guard": {
+        "branch": "maracas/port-b64",
+        "patch": ".maracas/port/b64/guard.patch",
+        "files": 46
+      },
+      "weakness": [
+        "The agent wrote no implementation ($0.45). Its notes: .maracas/port/b64/p2/weakness.md"
+      ],
+      "p2_rounds": 1,
+      "p3_rounds": 2,
+      "p4_rounds": 1,
+      "upstream": "Mbed-TLS/mbedtls v3.6.8 82e69999f91126589a28b70dd75b69fbcabe2711 (include/, library/, LICENSE, README.md)",
+      "human_decisions": 12,
+      "human_decision_ids": [
+        "b64-budget-P3-0",
+        "b64-contract-0",
+        "b64-p0-0",
+        "b64-q-error-code-by-path",
+        "b64-q-line-breaks-anywhere",
+        "b64-q-no-line-length-limit",
+        "b64-q-non-alphabet-chars-rejected",
+        "b64-q-non-canonical-padding-bits-accepted",
+        "b64-q-null-dst-sizing-mode",
+        "b64-q-olen-untouched-on-invalid",
+        "b64-q-padding-mandatory",
+        "b64-q-spaces-only-before-line-end"
+      ],
+      "decisions_by_blanket_recommendation": [
+        "b64-budget-P3-0",
+        "b64-contract-0",
+        "b64-p0-0",
+        "b64-q-error-code-by-path",
+        "b64-q-line-breaks-anywhere",
+        "b64-q-no-line-length-limit",
+        "b64-q-non-alphabet-chars-rejected",
+        "b64-q-non-canonical-padding-bits-accepted",
+        "b64-q-null-dst-sizing-mode",
+        "b64-q-olen-untouched-on-invalid",
+        "b64-q-padding-mandatory",
+        "b64-q-spaces-only-before-line-end"
+      ],
+      "agent_sessions": 5,
+      "cost_recorded_usd": 6.4053,
+      "cost_upper_usd": 37.5092,
+      "unreported_sessions": [
+        "P3: recovered after a disk-full crash: agent.json was empty. Cost: the client's last budget record in the transcript was $3.8961 (16:05:47 UTC); later writes failed, and the session ran to 16:08. So $3.8961 <= cost <= $35 (its budget)."
+      ],
+      "operator_events": [
+        "operator: P3 reopened. The budget stop counted the recovered session at its $35 bound; its recorded cost is $3.8961 (lower bound). b64_port/proofs/Hex.antt removed: the agent deleted it, and collect did not copy deletions back then (fixed).",
+        "proof check (operator re-check after the Hex.antt fix): PROVED: exit 0, driver.verdict present, no axioms report; bazel 176.725 s; policies: 9 fns, no recursion; b64_port deps ['//spec/format:reference'] allowed; 177.0 s"
+      ],
+      "wall_seconds": 1204.8,
+      "wall_note": "sum of phase_seconds; a session recovered after a crash, or a check run by the operator, is not in it"
+    },
+    "inih": {
+      "name": "inih",
+      "target": "ini.c",
+      "symbol": "ini_parse",
+      "template": null,
+      "phase": "stopped",
+      "started_utc": "2026-12-20T14:30:18Z",
+      "report_utc": "2026-12-20T16:59:24Z",
+      "phase_seconds": {
+        "P0": 0.0
+      },
+      "cost_usd": 0,
+      "costs_by_phase": {},
+      "cost_all_reported": true,
+      "agent_runs": 0,
+      "models": [],
+      "decisions_asked": 1,
+      "decisions": [
+        {
+          "id": "inih-p0-0",
+          "kind": "proceed",
+          "answer": "stop",
+          "answered_by": "human"
+        }
+      ],
+      "proof": null,
+      "diff": null,
+      "guard": null,
+      "weakness": null,
+      "p2_rounds": 0,
+      "p3_rounds": 0,
+      "p4_rounds": 0,
+      "upstream": "benhoyt/inih r63 611ab51f8dd7ec583543815b0de693495045fbf8 (ini.c, ini.h, LICENSE.txt, README.md)",
+      "human_decisions": 1,
+      "human_decision_ids": [
+        "inih-p0-0"
+      ],
+      "decisions_by_blanket_recommendation": [
+        "inih-p0-0"
+      ],
+      "agent_sessions": 0,
+      "cost_recorded_usd": 0,
+      "cost_upper_usd": 0,
+      "unreported_sessions": [],
+      "operator_events": [],
+      "wall_seconds": 0.0,
+      "wall_note": null
+    },
+    "lz4": {
+      "name": "lz4",
+      "target": "lib/lz4.c",
+      "symbol": "LZ4_decompress_safe",
+      "template": "decoder",
+      "phase": "done",
+      "started_utc": "2026-12-20T14:30:18Z",
+      "report_utc": "2026-12-20T16:59:24Z",
+      "phase_seconds": {
+        "P0": 0.7,
+        "P1": 560.2,
+        "P2": 1219.4,
+        "P3": 1193.7,
+        "P4": 256.6,
+        "P6": 0.0
+      },
+      "cost_usd": 10.324,
+      "costs_by_phase": {
+        "P1": 1.466,
+        "P2": 2.3147,
+        "P2w": 0.9514,
+        "P3": 5.1571,
+        "P4": 0.4348
+      },
+      "cost_all_reported": true,
+      "agent_runs": 9,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "decisions_asked": 9,
+      "decisions": [
+        {
+          "id": "lz4-contract-1",
+          "kind": "contract-approval",
+          "answer": "approve",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-div-0-empty-block-nibble-at-zero-cap",
+          "kind": "accept-divergence",
+          "answer": "accept",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-p0-0",
+          "kind": "proceed",
+          "answer": "proceed",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-q-empty-block-nibble-at-zero-capacity",
+          "kind": "accept-divergence",
+          "answer": "follow-format",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-q-end-rule-checked-against-capacity",
+          "kind": "accept-divergence",
+          "answer": "follow-format",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-q-error-code-depends-on-path-and-capacity",
+          "kind": "accept-divergence",
+          "answer": "follow-format",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-q-int-sized-arguments",
+          "kind": "accept-divergence",
+          "answer": "follow-format",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-q-last-literals-rule-not-enforced",
+          "kind": "accept-divergence",
+          "answer": "follow-format",
+          "answered_by": "human"
+        },
+        {
+          "id": "lz4-q-offset-zero-zero-fill",
+          "kind": "accept-divergence",
+          "answer": "follow-format",
+          "answered_by": "human"
+        }
+      ],
+      "proof": {
+        "detail": "exit 0, driver.verdict present, no axioms report; bazel 140.899 s; policies: 4 fns, no recursion; lz4_port deps ['//spec/format:reference'] allowed; 141.3 s",
+        "round": 2,
+        "utc": "2026-12-20T16:38:53Z"
+      },
+      "diff": {
+        "inputs": 2000000,
+        "records": 2554613,
+        "outcomes": {
+          "agree_reject": 2487870,
+          "agree_accept": 61418,
+          "orig_reject_port_accept": 5325
+        },
+        "declared": {
+          "orig_reject_port_accept:empty-block-nibble-at-zero-capacity": 5325
+        },
+        "undeclared": 0,
+        "undeclared_by_class": {},
+        "seconds": 8.3
+      },
+      "guard": {
+        "branch": "maracas/port-lz4",
+        "patch": ".maracas/port/lz4/guard.patch",
+        "files": 40
+      },
+      "weakness": [
+        "The agent wrote no implementation ($0.95). Its notes: .maracas/port/lz4/p2/weakness.md"
+      ],
+      "p2_rounds": 2,
+      "p3_rounds": 3,
+      "p4_rounds": 2,
+      "upstream": "lz4/lz4 v1.11.1 aa4647fad575d01a874aaaadcdbe8e6a40e072f5 (lib/lz4.c, lib/lz4.h, lib/LICENSE, doc/lz4_Block_format.md)",
+      "human_decisions": 9,
+      "human_decision_ids": [
+        "lz4-contract-1",
+        "lz4-div-0-empty-block-nibble-at-zero-cap",
+        "lz4-p0-0",
+        "lz4-q-empty-block-nibble-at-zero-capacity",
+        "lz4-q-end-rule-checked-against-capacity",
+        "lz4-q-error-code-depends-on-path-and-capacity",
+        "lz4-q-int-sized-arguments",
+        "lz4-q-last-literals-rule-not-enforced",
+        "lz4-q-offset-zero-zero-fill"
+      ],
+      "decisions_by_blanket_recommendation": [
+        "lz4-contract-1",
+        "lz4-div-0-empty-block-nibble-at-zero-cap",
+        "lz4-p0-0",
+        "lz4-q-empty-block-nibble-at-zero-capacity",
+        "lz4-q-end-rule-checked-against-capacity",
+        "lz4-q-error-code-depends-on-path-and-capacity",
+        "lz4-q-int-sized-arguments",
+        "lz4-q-last-literals-rule-not-enforced",
+        "lz4-q-offset-zero-zero-fill"
+      ],
+      "agent_sessions": 9,
+      "cost_recorded_usd": 10.324,
+      "cost_upper_usd": 10.324,
+      "unreported_sessions": [],
+      "operator_events": [],
+      "wall_seconds": 3230.6,
+      "wall_note": "sum of phase_seconds; a session recovered after a crash, or a check run by the operator, is not in it"
+    }
+  }
+}

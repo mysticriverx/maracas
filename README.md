@@ -155,7 +155,7 @@ with the file it came from.
 ## Reproduce
 Every number above comes from a script in `scripts/`, which writes its result to `results/`. `scripts/m6_metrics.py`
 collects them into `results/metrics.json`. On an x86-64 Linux machine with Rattle built from source at the pin, in
-`third_party/rattle`, and lz4 checked out in `third_party/`:
+`third_party/rattle`, and lz4 v1.11.1 built in `third_party/lz4-v1.11.1` (`make -C third_party/lz4-v1.11.1/lib`):
 
 ```sh
 bench/fetch_corpus.sh                       # Silesia, checked against bench/corpus.sha256
