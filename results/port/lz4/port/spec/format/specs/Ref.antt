@@ -1,0 +1,95 @@
+-- The reference model of `LZ4_decompress_safe` (lz4 v1.11.1): what one LZ4 block decodes to, or `none` if the block is
+-- invalid. It follows doc/lz4_Block_format.md, with the three end-of-block rules as validity rules (the human chose
+-- "follow-format" for every quirk; see .maracas/port/lz4/p2/CONTRACT.md). Bytes are numbers 0..255. No capacity appears
+-- here: the contract (Contract.antt) compares the length of this output with the size of the output buffer.
+--
+-- A block is a list of sequences. Each sequence is
+--   a token byte: high 4 bits = number of literals, low 4 bits = match length - 4,
+--   more length bytes if the literal count is 15,
+--   the literals themselves,
+--   then, unless the block ends right after the literals, a 2-byte little-endian offset and
+--   more length bytes if the low 4 bits are 15.
+-- A length of 15 goes on: add each next byte, and stop after the first byte that is not 255.
+-- A match copies `match length` bytes, one at a time, each from `offset` bytes back in the output (so it may overlap
+-- the bytes it is writing).
+--
+-- The block is valid exactly when:
+--   - every sequence is complete (no length byte, literal or offset byte is missing),
+--   - every offset is between 1 and the number of bytes written so far (offset 0 is invalid),
+--   - the block ends right after the literals of a sequence (its low 4 bits are then ignored), with no bytes after it,
+--   - if the block has any match: the last sequence has at least 5 literals (rule 2), and the last match starts at
+--     least 12 bytes before the end of the output (rule 3).
+-- The empty input is invalid; the 1-byte block `00` (and any 1-byte token with 0 literals) is the empty output.
+
+from native.Bool use eqb, leb
+from native.List use drop, get_or, length, take
+from std.Bool use Bool, cond, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌
+
+-- A length read from the input, with the input left after it, or `bad` if the input ended too soon.
+pub data Read : Type 0 where
+  bad : Read
+  got : ℕ → List ℕ → Read
+
+-- The rest of a length that reached 15: `sum` plus the next bytes, up to and including the first byte that is not 255.
+abbrev pub more_length : ℕ → List ℕ → Read
+more_length sum [] = bad
+more_length sum (b ∷ rest) = cond (eqb b 255) (more_length (sum + 255) rest) (got (sum + b) rest)
+
+-- A length whose first part is the 4-bit `n` (from the token).
+abbrev pub read_length : ℕ → List ℕ → Read
+read_length n rest = cond (eqb n 15) (more_length 15 rest) (got n rest)
+
+-- `count` bytes appended to `out`, each a copy of the byte `offset` places before the end (so the copy may overlap).
+abbrev pub copy_match : ℕ → ℕ → List ℕ → List ℕ
+copy_match offset zero out = out
+copy_match offset (suc count) out = copy_match offset count (out ++ [ get_or out (length out - offset) 0 ])
+
+-- What one sequence does: the block ends (with its output, or `none` if invalid), or there is another sequence.
+pub data Step : Type 0 where
+  stop : Option (List ℕ) → Step
+  -- The start of the last match, the output so far, the input left.
+  more : ℕ → List ℕ → List ℕ → Step
+
+-- The end of the block, after the last sequence's `literals` literals. `last` is the start of the last match, if any.
+abbrev pub finish : Option ℕ → ℕ → List ℕ → Option (List ℕ)
+finish none literals out = some out
+finish (some start) literals out = cond (leb 5 literals && leb (start + 12) (length out)) (some out) none
+
+-- The match of a sequence, after its offset: check the offset, then copy.
+abbrev pub match_part : List ℕ → ℕ → Read → Step
+match_part out offset bad = stop none
+match_part out offset (got length_bits rest) =
+  cond (leb 1 offset && leb offset (length out)) (more (length out) (copy_match offset (length_bits + 4) out) rest) (stop none)
+
+-- After the literals: the block ends here, or an offset (2 bytes, low byte first) and the match follow.
+abbrev pub after_literals : Option ℕ → List ℕ → ℕ → ℕ → List ℕ → Step
+after_literals last out token literals [] = stop (finish last literals out)
+after_literals last out token literals (low ∷ []) = stop none
+after_literals last out token literals (low ∷ high ∷ rest) = match_part out (low + 256 * high) (read_length (token % 16) rest)
+
+-- After the token and the literal count: take the literals, which must all be there.
+abbrev pub literals_part : Option ℕ → List ℕ → ℕ → Read → Step
+literals_part last out token bad = stop none
+literals_part last out token (got count rest) =
+  cond (leb count (length rest)) (after_literals last (out ++ take count rest) token count (drop count rest)) (stop none)
+
+-- One sequence, from its token. An input that ends where a token is due is invalid.
+abbrev pub step : Option ℕ → List ℕ → List ℕ → Step
+step last out [] = stop none
+step last out (token ∷ rest) = literals_part last out token (read_length (token / 16) rest)
+
+-- The sequences, at most `rounds` of them. Each sequence takes at least its token byte from the input, so
+-- `length src + 1` rounds are always enough, and running out (`zero`) is never reached from `decode`.
+abbrev pub sequences : ℕ → Option ℕ → List ℕ → List ℕ → Option (List ℕ)
+sequences zero last out src = none
+sequences (suc rounds) last out src =
+  elim (step last out src) [
+    | stop result ↦ result
+    | more start out2 src2 ↦ sequences rounds (some start) out2 src2
+  ]
+
+abbrev pub decode : List ℕ → Option (List ℕ)
+decode src = sequences (suc (length src)) none [] src

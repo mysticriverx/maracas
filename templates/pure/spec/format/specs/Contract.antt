@@ -1,0 +1,8 @@
+-- TEMPLATE pure function. The contract: on the domain, the result is exactly the reference's.
+
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ℕ
+from Rattle.reference.specs.Ref use clamp
+
+abbrev pub Computes : (x lo hi result : ℕ) → Type 0
+Computes x lo hi result = result ≡ clamp x lo hi

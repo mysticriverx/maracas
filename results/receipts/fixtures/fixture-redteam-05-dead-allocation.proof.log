@@ -1,0 +1,49 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+
+Analyzing: 2 targets (167 packages loaded, 8012 targets configured)
+
+INFO: Analyzed 2 targets (177 packages loaded, 8318 targets configured).
+[7 / 97] Running the interface step of @rattle//library/core:core; 0s processwrapper-sandbox ... (3 actions, 2 running)
+[34 / 97] Checking the logic of @rattle//bazel:checked_logic; 1s processwrapper-sandbox ... (3 actions, 2 running)
+ERROR: <work>/tree/lz4rt/BUILD.bazel:7:15: Running the object step of //lz4rt:lz4rt failed: (Exit 1): rattle failed: error executing RattleObject command (from _library rule target //lz4rt:lz4rt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle object --crate-name lz4rt --threads 1 --output bazel-out/k8-fastbuild/bin/lz4rt/lz4rt.rto --baseline --interface ... (remaining 8 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: nothing named `Vec` is in scope
+  --> lz4rt/src/lib.rt:15:18
+   |
+15 |         let big: Vec<u8> = Vec::with_capacity(0xFFFF_FFFF_FFFF);
+   |                  ^^^
+
+error: nothing named `Vec` is in scope
+  --> lz4rt/src/lib.rt:15:28
+   |
+15 |         let big: Vec<u8> = Vec::with_capacity(0xFFFF_FFFF_FFFF);
+   |                            ^^^
+
+found 2 errors
+ERROR: <work>/tree/lz4rt/BUILD.bazel:7:15: Running the bodies step of //lz4rt:lz4rt failed: (Exit 1): rattle failed: error executing RattleBodies command (from _library rule target //lz4rt:lz4rt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle bodies --crate-name lz4rt --threads 1 --output bazel-out/k8-fastbuild/bin/lz4rt/lz4rt.rtb --interface ... (remaining 10 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: nothing named `Vec` is in scope
+  --> lz4rt/src/lib.rt:15:18
+   |
+15 |         let big: Vec<u8> = Vec::with_capacity(0xFFFF_FFFF_FFFF);
+   |                  ^^^
+
+error: nothing named `Vec` is in scope
+  --> lz4rt/src/lib.rt:15:28
+   |
+15 |         let big: Vec<u8> = Vec::with_capacity(0xFFFF_FFFF_FFFF);
+   |                            ^^^
+
+found 2 errors
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 7.294s, Critical Path: 2.25s
+INFO: 47 processes: 14 internal, 33 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully

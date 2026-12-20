@@ -1,0 +1,41 @@
+//! The batch driver for `maracas diff` (docs/DIFF.md, the batch protocol).
+//!   driver batch IN OUT     IN: records `cap:u32le len:u32le src[len]`; OUT: per record `ok:u32le n:u32le out[..n]`.
+//! It may abort when an input file is malformed or memory runs out.
+//! Here: `api::validate(src)`; ok = 1 for true, 0 for false, no output bytes. `cap` is not used.
+use std::env;
+use std::fs::File;
+use std::io::{Read, Write};
+
+fn word(bytes: &[u8], at: usize) -> usize {
+    let b = bytes.get(at..at.checked_add(4).unwrap()).unwrap();
+    b[0] as usize | (b[1] as usize) << 8 | (b[2] as usize) << 16 | (b[3] as usize) << 24
+}
+
+fn put(out: &mut Vec<u8>, value: usize) {
+    out.push((value & 255) as u8);
+    out.push((value >> 8 & 255) as u8);
+    out.push((value >> 16 & 255) as u8);
+    out.push((value >> 24 & 255) as u8);
+}
+
+#[unconfined]
+fn main() {
+    let mut arguments = env::args().skip(1);
+    let task = arguments.next().unwrap();
+    let from = arguments.next().unwrap();
+    let to = arguments.next().unwrap();
+    let mut input = Vec::new();
+    File::open(&from).unwrap().read_to_end(&mut input).unwrap();
+    let mut output = Vec::new();
+    let mut at = 0;
+    while at < input.len() {
+        let cap = word(&input, at);
+        let len = word(&input, at + 4);
+        let end = at.checked_add(8).unwrap().checked_add(len).unwrap();
+        let src = input.get(at + 8..end).unwrap();
+        at = end;
+        put(&mut output, if api::validate(src) { 1 } else { 0 });
+        put(&mut output, 0);
+    }
+    File::create(&to).unwrap().write_all(&output).unwrap();
+}

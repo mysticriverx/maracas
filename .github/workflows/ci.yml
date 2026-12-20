@@ -1,0 +1,28 @@
+# Package tests on every PR (no proofs: those need the toolchain image). Untrusted PR code runs here with a read-only
+# token and no secrets; never change the trigger to pull_request_target.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Unit tests (Python 3.12, no dependencies)
+        run: python3 -m unittest discover -s tests -v
+      - name: CLI installs and runs
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q .
+          /tmp/v/bin/maracas --help
+          /tmp/v/bin/maracas lock --check
+# No proof gate job here: this repo's maracas.toml is the LZ4 experiment's gate, which needs C lz4 and the Silesia corpus that
+# the toolchain image doesn't carry. The Action is tested end to end in a separate repo made from examples/hello-contract
+# with `maracas ci install` (docs/QUICKSTART.md).

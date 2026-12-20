@@ -1,0 +1,23 @@
+# Read from the base commit by `maracas check`, never from the change under review. See docs/CONFIG.md.
+[gate]
+base = "main"
+links = ["third_party"]   # the gate's own Rattle checkout, linked into each tree it builds
+
+[spec]
+paths = ["spec/**"]
+lock  = "spec/SPEC.lock"
+
+[paths]
+editable  = ["worked/src/*.rt", "worked/proofs/*.antt"]
+protected = ["spec/**", "driver/**", "maracas.toml", "MODULE.bazel", "worked/BUILD.bazel", ".maracas/decisions/**"]
+
+[proof]
+backend = "rattle"
+targets = ["//spec/api", "//driver"]
+verdict = "driver/driver.verdict"
+artifact = "driver/driver"   # the batch driver, for `maracas diff` in the evidence step
+scan = ["worked/**"]
+
+[policy]
+no_recursion = { crate = "worked" }
+deps_allowlist = { crate = "worked", allow = ["reference"] }

@@ -1,0 +1,670 @@
+{
+ "generated_by": "scripts/gap_profile.py",
+ "date_utc": "2026-12-20T10:30:18Z",
+ "label": "r33",
+ "driver": "build/drivers/12eec78bc61c0e4ec3439ad4c5541132822ee36b",
+ "driver_sha256": "a7f9e37e90093af7590e12856188ff024b63c7cb389377350aed12f0f4eec4a8",
+ "bench_file": "results/gap_r33/bench.json",
+ "rounds": 7,
+ "aggregate": {
+  "c_mbps": 4190.7,
+  "lz4rt_mbps": 4145.3,
+  "lz4rt_vs_c": 0.9892
+ },
+ "files_slowest_first": [
+  "sao",
+  "mr",
+  "dickens",
+  "ooffice",
+  "reymont",
+  "x-ray",
+  "mozilla",
+  "webster",
+  "samba",
+  "osdb",
+  "xml",
+  "nci"
+ ],
+ "files": {
+  "dickens": {
+   "bytes": 10192446,
+   "block_bytes": 6403052,
+   "c_mbps": 3460.9,
+   "lz4rt_mbps": 2964.3,
+   "lz4rt_vs_c": 0.8565,
+   "c_mbps_range": [
+    3354.9,
+    3591.7
+   ],
+   "lz4rt_mbps_range": [
+    2879.0,
+    3022.6
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 10383807,
+     "instructions": 42456840,
+     "branch-misses": 33734,
+     "L1-dcache-load-misses": 35874
+    },
+    "lz4rt": {
+     "cycles": 12294583,
+     "instructions": 57738093,
+     "branch-misses": 27446,
+     "L1-dcache-load-misses": 49240
+    }
+   },
+   "cycles_per_byte": {
+    "c": 1.0188,
+    "lz4rt": 1.2062
+   },
+   "ipc": {
+    "c": 4.089,
+    "lz4rt": 4.696
+   },
+   "instructions_ratio": 1.36,
+   "shape": {
+    "sequences": 1062371,
+    "literal_bytes": 3183344,
+    "match_bytes": 7009102,
+    "literal_share_pct": 31.2,
+    "avg_literal_run": 3.0,
+    "avg_match": 6.6,
+    "lit_run_le16_pct": 98.4,
+    "lit_run_le32_pct": 99.9,
+    "match_le18_pct": 99.4,
+    "match_le36_pct": 100.0,
+    "offset_lt8_pct": 0.1,
+    "offset_lt16_pct": 0.4
+   }
+  },
+  "mozilla": {
+   "bytes": 51220480,
+   "block_bytes": 26374675,
+   "c_mbps": 3792.8,
+   "lz4rt_mbps": 3496.2,
+   "lz4rt_vs_c": 0.9218,
+   "c_mbps_range": [
+    3702.8,
+    3831.1
+   ],
+   "lz4rt_mbps_range": [
+    3399.3,
+    3547.8
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 47866639,
+     "instructions": 133976125,
+     "branch-misses": 605816,
+     "L1-dcache-load-misses": 80841
+    },
+    "lz4rt": {
+     "cycles": 52740585,
+     "instructions": 174053865,
+     "branch-misses": 399482,
+     "L1-dcache-load-misses": 94977
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.9345,
+    "lz4rt": 1.0297
+   },
+   "ipc": {
+    "c": 2.799,
+    "lz4rt": 3.3
+   },
+   "instructions_ratio": 1.299,
+   "shape": {
+    "sequences": 3071807,
+    "literal_bytes": 16667391,
+    "match_bytes": 34553089,
+    "literal_share_pct": 32.5,
+    "avg_literal_run": 5.43,
+    "avg_match": 11.25,
+    "lit_run_le16_pct": 94.3,
+    "lit_run_le32_pct": 98.1,
+    "match_le18_pct": 91.3,
+    "match_le36_pct": 98.1,
+    "offset_lt8_pct": 1.2,
+    "offset_lt16_pct": 6.9
+   }
+  },
+  "mr": {
+   "bytes": 9970564,
+   "block_bytes": 5425551,
+   "c_mbps": 4178.6,
+   "lz4rt_mbps": 3520.9,
+   "lz4rt_vs_c": 0.8426,
+   "c_mbps_range": [
+    3959.1,
+    4256.0
+   ],
+   "lz4rt_mbps_range": [
+    3368.5,
+    3634.0
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 8345628,
+     "instructions": 30003055,
+     "branch-misses": 77918,
+     "L1-dcache-load-misses": 29036
+    },
+    "lz4rt": {
+     "cycles": 10114725,
+     "instructions": 40730749,
+     "branch-misses": 89800,
+     "L1-dcache-load-misses": 38859
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.837,
+    "lz4rt": 1.0145
+   },
+   "ipc": {
+    "c": 3.595,
+    "lz4rt": 4.027
+   },
+   "instructions_ratio": 1.358,
+   "shape": {
+    "sequences": 707266,
+    "literal_bytes": 3246600,
+    "match_bytes": 6723964,
+    "literal_share_pct": 32.6,
+    "avg_literal_run": 4.59,
+    "avg_match": 9.51,
+    "lit_run_le16_pct": 94.9,
+    "lit_run_le32_pct": 97.3,
+    "match_le18_pct": 98.6,
+    "match_le36_pct": 98.6,
+    "offset_lt8_pct": 1.2,
+    "offset_lt16_pct": 2.1
+   }
+  },
+  "nci": {
+   "bytes": 33553445,
+   "block_bytes": 5427457,
+   "c_mbps": 5738.3,
+   "lz4rt_mbps": 7679.2,
+   "lz4rt_vs_c": 1.3382,
+   "c_mbps_range": [
+    5637.6,
+    5811.1
+   ],
+   "lz4rt_mbps_range": [
+    7479.7,
+    7833.6
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 20751760,
+     "instructions": 58260822,
+     "branch-misses": 397627,
+     "L1-dcache-load-misses": 134564
+    },
+    "lz4rt": {
+     "cycles": 15611996,
+     "instructions": 67338479,
+     "branch-misses": 66396,
+     "L1-dcache-load-misses": 163868
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.6185,
+    "lz4rt": 0.4653
+   },
+   "ipc": {
+    "c": 2.808,
+    "lz4rt": 4.313
+   },
+   "instructions_ratio": 1.156,
+   "shape": {
+    "sequences": 1203742,
+    "literal_bytes": 1277150,
+    "match_bytes": 32276295,
+    "literal_share_pct": 3.8,
+    "avg_literal_run": 1.06,
+    "avg_match": 26.81,
+    "lit_run_le16_pct": 99.9,
+    "lit_run_le32_pct": 100.0,
+    "match_le18_pct": 56.8,
+    "match_le36_pct": 71.9,
+    "offset_lt8_pct": 0.1,
+    "offset_lt16_pct": 0.6
+   }
+  },
+  "ooffice": {
+   "bytes": 6152192,
+   "block_bytes": 4338588,
+   "c_mbps": 3673.1,
+   "lz4rt_mbps": 3203.7,
+   "lz4rt_vs_c": 0.8722,
+   "c_mbps_range": [
+    3480.7,
+    3850.8
+   ],
+   "lz4rt_mbps_range": [
+    3063.5,
+    3300.4
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 5860758,
+     "instructions": 16093782,
+     "branch-misses": 102746,
+     "L1-dcache-load-misses": 6670
+    },
+    "lz4rt": {
+     "cycles": 6842419,
+     "instructions": 20182325,
+     "branch-misses": 103530,
+     "L1-dcache-load-misses": 7146
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.9526,
+    "lz4rt": 1.1122
+   },
+   "ipc": {
+    "c": 2.746,
+    "lz4rt": 2.95
+   },
+   "instructions_ratio": 1.254,
+   "shape": {
+    "sequences": 341746,
+    "literal_bytes": 3233482,
+    "match_bytes": 2918710,
+    "literal_share_pct": 52.6,
+    "avg_literal_run": 9.46,
+    "avg_match": 8.54,
+    "lit_run_le16_pct": 83.8,
+    "lit_run_le32_pct": 93.7,
+    "match_le18_pct": 95.4,
+    "match_le36_pct": 99.2,
+    "offset_lt8_pct": 3.6,
+    "offset_lt16_pct": 7.4
+   }
+  },
+  "osdb": {
+   "bytes": 10085684,
+   "block_bytes": 5241663,
+   "c_mbps": 3759.9,
+   "lz4rt_mbps": 4293.0,
+   "lz4rt_vs_c": 1.1418,
+   "c_mbps_range": [
+    3632.0,
+    3856.1
+   ],
+   "lz4rt_mbps_range": [
+    4058.2,
+    4377.3
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 9530795,
+     "instructions": 24573572,
+     "branch-misses": 196272,
+     "L1-dcache-load-misses": 24563
+    },
+    "lz4rt": {
+     "cycles": 8452016,
+     "instructions": 28891695,
+     "branch-misses": 105087,
+     "L1-dcache-load-misses": 28085
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.945,
+    "lz4rt": 0.838
+   },
+   "ipc": {
+    "c": 2.578,
+    "lz4rt": 3.418
+   },
+   "instructions_ratio": 1.176,
+   "shape": {
+    "sequences": 495152,
+    "literal_bytes": 3539357,
+    "match_bytes": 6546327,
+    "literal_share_pct": 35.1,
+    "avg_literal_run": 7.15,
+    "avg_match": 13.22,
+    "lit_run_le16_pct": 90.6,
+    "lit_run_le32_pct": 98.0,
+    "match_le18_pct": 70.3,
+    "match_le36_pct": 96.9,
+    "offset_lt8_pct": 2.8,
+    "offset_lt16_pct": 2.8
+   }
+  },
+  "reymont": {
+   "bytes": 6627202,
+   "block_bytes": 3157660,
+   "c_mbps": 3106.9,
+   "lz4rt_mbps": 2795.7,
+   "lz4rt_vs_c": 0.8998,
+   "c_mbps_range": [
+    2951.0,
+    3225.8
+   ],
+   "lz4rt_mbps_range": [
+    2682.3,
+    2866.9
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 7547157,
+     "instructions": 30920241,
+     "branch-misses": 27811,
+     "L1-dcache-load-misses": 42709
+    },
+    "lz4rt": {
+     "cycles": 8529562,
+     "instructions": 42058763,
+     "branch-misses": 1397,
+     "L1-dcache-load-misses": 60332
+    }
+   },
+   "cycles_per_byte": {
+    "c": 1.1388,
+    "lz4rt": 1.2871
+   },
+   "ipc": {
+    "c": 4.097,
+    "lz4rt": 4.931
+   },
+   "instructions_ratio": 1.36,
+   "shape": {
+    "sequences": 777606,
+    "literal_bytes": 798507,
+    "match_bytes": 5828695,
+    "literal_share_pct": 12.0,
+    "avg_literal_run": 1.03,
+    "avg_match": 7.5,
+    "lit_run_le16_pct": 100.0,
+    "lit_run_le32_pct": 100.0,
+    "match_le18_pct": 96.7,
+    "match_le36_pct": 99.6,
+    "offset_lt8_pct": 0.3,
+    "offset_lt16_pct": 1.2
+   }
+  },
+  "samba": {
+   "bytes": 21606400,
+   "block_bytes": 7631657,
+   "c_mbps": 4463.6,
+   "lz4rt_mbps": 4685.4,
+   "lz4rt_vs_c": 1.0497,
+   "c_mbps_range": [
+    4305.3,
+    4577.7
+   ],
+   "lz4rt_mbps_range": [
+    4556.4,
+    4773.5
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 17098932,
+     "instructions": 54666747,
+     "branch-misses": 236507,
+     "L1-dcache-load-misses": 70432
+    },
+    "lz4rt": {
+     "cycles": 16425676,
+     "instructions": 69718204,
+     "branch-misses": 77238,
+     "L1-dcache-load-misses": 90571
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.7914,
+    "lz4rt": 0.7602
+   },
+   "ipc": {
+    "c": 3.197,
+    "lz4rt": 4.244
+   },
+   "instructions_ratio": 1.275,
+   "shape": {
+    "sequences": 1246364,
+    "literal_bytes": 3648213,
+    "match_bytes": 17958187,
+    "literal_share_pct": 16.9,
+    "avg_literal_run": 2.93,
+    "avg_match": 14.41,
+    "lit_run_le16_pct": 98.7,
+    "lit_run_le32_pct": 99.8,
+    "match_le18_pct": 83.1,
+    "match_le36_pct": 95.7,
+    "offset_lt8_pct": 0.9,
+    "offset_lt16_pct": 1.7
+   }
+  },
+  "sao": {
+   "bytes": 7251944,
+   "block_bytes": 6790191,
+   "c_mbps": 5922.4,
+   "lz4rt_mbps": 4441.1,
+   "lz4rt_vs_c": 0.7499,
+   "c_mbps_range": [
+    5397.1,
+    6070.0
+   ],
+   "lz4rt_mbps_range": [
+    4137.1,
+    4606.0
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 4258245,
+     "instructions": 16112705,
+     "branch-misses": 68384,
+     "L1-dcache-load-misses": 7686
+    },
+    "lz4rt": {
+     "cycles": 5880620,
+     "instructions": 16635639,
+     "branch-misses": 101522,
+     "L1-dcache-load-misses": 5786
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.5872,
+    "lz4rt": 0.8109
+   },
+   "ipc": {
+    "c": 3.784,
+    "lz4rt": 2.829
+   },
+   "instructions_ratio": 1.032,
+   "shape": {
+    "sequences": 245963,
+    "literal_bytes": 5858984,
+    "match_bytes": 1392960,
+    "literal_share_pct": 80.8,
+    "avg_literal_run": 23.82,
+    "avg_match": 5.66,
+    "lit_run_le16_pct": 29.3,
+    "lit_run_le32_pct": 84.9,
+    "match_le18_pct": 100.0,
+    "match_le36_pct": 100.0,
+    "offset_lt8_pct": 0.0,
+    "offset_lt16_pct": 0.0
+   }
+  },
+  "webster": {
+   "bytes": 41458703,
+   "block_bytes": 19952826,
+   "c_mbps": 3640.1,
+   "lz4rt_mbps": 3715.8,
+   "lz4rt_vs_c": 1.0208,
+   "c_mbps_range": [
+    3583.6,
+    3683.0
+   ],
+   "lz4rt_mbps_range": [
+    3644.7,
+    3760.2
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 40612470,
+     "instructions": 142883379,
+     "branch-misses": 426824,
+     "L1-dcache-load-misses": 147282
+    },
+    "lz4rt": {
+     "cycles": 40000287,
+     "instructions": 186344673,
+     "branch-misses": 98932,
+     "L1-dcache-load-misses": 204146
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.9796,
+    "lz4rt": 0.9648
+   },
+   "ipc": {
+    "c": 3.518,
+    "lz4rt": 4.659
+   },
+   "instructions_ratio": 1.304,
+   "shape": {
+    "sequences": 3425927,
+    "literal_bytes": 9259915,
+    "match_bytes": 32198788,
+    "literal_share_pct": 22.3,
+    "avg_literal_run": 2.7,
+    "avg_match": 9.4,
+    "lit_run_le16_pct": 98.2,
+    "lit_run_le32_pct": 99.9,
+    "match_le18_pct": 90.6,
+    "match_le36_pct": 99.0,
+    "offset_lt8_pct": 0.1,
+    "offset_lt16_pct": 0.5
+   }
+  },
+  "x-ray": {
+   "bytes": 8474240,
+   "block_bytes": 8377118,
+   "c_mbps": 10774.5,
+   "lz4rt_mbps": 9777.2,
+   "lz4rt_vs_c": 0.9074,
+   "c_mbps_range": [
+    10143.3,
+    11240.5
+   ],
+   "lz4rt_mbps_range": [
+    9211.5,
+    10087.2
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 2520429,
+     "instructions": 5077831,
+     "branch-misses": 37935,
+     "L1-dcache-load-misses": 61587
+    },
+    "lz4rt": {
+     "cycles": 3084570,
+     "instructions": 5438139,
+     "branch-misses": 45076,
+     "L1-dcache-load-misses": 68553
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.2974,
+    "lz4rt": 0.364
+   },
+   "ipc": {
+    "c": 2.015,
+    "lz4rt": 1.763
+   },
+   "instructions_ratio": 1.071,
+   "shape": {
+    "sequences": 69512,
+    "literal_bytes": 8117951,
+    "match_bytes": 356289,
+    "literal_share_pct": 95.8,
+    "avg_literal_run": 116.78,
+    "avg_match": 5.13,
+    "lit_run_le16_pct": 67.8,
+    "lit_run_le32_pct": 83.7,
+    "match_le18_pct": 100.0,
+    "match_le36_pct": 100.0,
+    "offset_lt8_pct": 1.1,
+    "offset_lt16_pct": 2.1
+   }
+  },
+  "xml": {
+   "bytes": 5345280,
+   "block_bytes": 1176288,
+   "c_mbps": 4609.4,
+   "lz4rt_mbps": 5752.4,
+   "lz4rt_vs_c": 1.248,
+   "c_mbps_range": [
+    4306.9,
+    4778.4
+   ],
+   "lz4rt_mbps_range": [
+    5387.9,
+    5900.8
+   ],
+   "counters_per_call": {
+    "c": {
+     "cycles": 4128457,
+     "instructions": 11358416,
+     "branch-misses": 78275,
+     "L1-dcache-load-misses": 16098
+    },
+    "lz4rt": {
+     "cycles": 3290840,
+     "instructions": 14036825,
+     "branch-misses": 17303,
+     "L1-dcache-load-misses": 20286
+    }
+   },
+   "cycles_per_byte": {
+    "c": 0.7724,
+    "lz4rt": 0.6157
+   },
+   "ipc": {
+    "c": 2.751,
+    "lz4rt": 4.265
+   },
+   "instructions_ratio": 1.236,
+   "shape": {
+    "sequences": 247741,
+    "literal_bytes": 360631,
+    "match_bytes": 4984649,
+    "literal_share_pct": 6.7,
+    "avg_literal_run": 1.46,
+    "avg_match": 20.12,
+    "lit_run_le16_pct": 99.0,
+    "lit_run_le32_pct": 99.8,
+    "match_le18_pct": 73.0,
+    "match_le36_pct": 90.4,
+    "offset_lt8_pct": 0.4,
+    "offset_lt16_pct": 1.1
+   }
+  }
+ },
+ "hot_symbols": {
+  "c": [
+   {
+    "symbol": "LZ4_decompress_safe                    -      -",
+    "pct": 89.85
+   }
+  ],
+  "lz4rt": [
+   {
+    "symbol": "lz4::decompress                              -      -",
+    "pct": 90.14
+   }
+  ]
+ },
+ "method": "counters per call = (perf stat of 33 calls \u2212 of 3 calls) / 30, sudo perf, pinned CPU; shape parsed from the block",
+ "wall_seconds": 22.6
+}

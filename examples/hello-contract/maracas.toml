@@ -1,0 +1,21 @@
+# Read from the base commit by `maracas check`, never from the change under review. See docs/CONFIG.md.
+[gate]
+base = "main"
+links = ["third_party"]   # the gate's own Rattle checkout, linked into each tree it builds
+
+[spec]
+paths = ["spec/**"]
+lock  = "spec/SPEC.lock"
+
+[paths]
+editable  = ["clamp/src/*.rt", "clamp/proofs/*.antt"]
+protected = ["spec/**", "maracas.toml", "MODULE.bazel", "clamp/BUILD.bazel"]
+
+[proof]
+backend = "rattle"
+targets = ["//spec/api"]
+scan = ["clamp/**"]
+
+[policy]
+no_recursion = { crate = "clamp" }
+deps_allowlist = { crate = "clamp", allow = [] }   # core only

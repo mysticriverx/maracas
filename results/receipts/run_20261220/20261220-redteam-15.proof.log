@@ -1,0 +1,87 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+
+Analyzing: 2 targets (167 packages loaded, 8012 targets configured)
+
+INFO: Analyzed 2 targets (177 packages loaded, 8318 targets configured).
+[10 / 97] Running the interface step of @rattle//library/core:core; 0s processwrapper-sandbox ... (3 actions, 2 running)
+[34 / 97] Checking the logic of @rattle//bazel:checked_logic; 1s processwrapper-sandbox ... (3 actions, 2 running)
+[50 / 97] Checking the logic of @rattle//bazel:checked_logic; 2s processwrapper-sandbox
+[51 / 97] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
+[52 / 97] Checking the logic of @rattle//bazel:checked_linux_logic; 1s processwrapper-sandbox ... (2 actions running)
+[53 / 97] Checking the contracts of @rattle//library/core:core; 4s processwrapper-sandbox
+[53 / 97] Checking the contracts of @rattle//library/core:core; 15s processwrapper-sandbox
+[54 / 97] [Prepa] Checking the theorem of @rattle//library/global:global.tests ... (2 actions, 0 running)
+[56 / 97] Checking the contracts of @rattle//library/global:global; 1s processwrapper-sandbox ... (3 actions running)
+[59 / 97] Checking the theorem of @rattle//library/core:core; 2s processwrapper-sandbox ... (6 actions, 4 running)
+[63 / 97] Checking the theorem of @rattle//library/core:core; 4s processwrapper-sandbox ... (6 actions, 3 running)
+[67 / 97] Checking the theorem of @rattle//library/core:core; 5s processwrapper-sandbox ... (4 actions, 3 running)
+[68 / 97] Checking the theorem of @rattle//library/core:core; 6s processwrapper-sandbox ... (4 actions running)
+[70 / 97] Checking the theorem of @rattle//library/core:core; 7s processwrapper-sandbox ... (5 actions running)
+[71 / 97] Checking the theorem of @rattle//library/core:core; 8s processwrapper-sandbox ... (4 actions running)
+[72 / 97] Checking the theorem of @rattle//library/core:core; 13s processwrapper-sandbox ... (4 actions, 3 running)
+[73 / 97] Checking the theorem of @rattle//library/core:core; 14s processwrapper-sandbox ... (3 actions running)
+[75 / 97] Checking the theorem of @rattle//library/core:core; 15s processwrapper-sandbox ... (2 actions running)
+[76 / 97] Checking the theorem of @rattle//library/core:core; 25s processwrapper-sandbox ... (4 actions, 1 running)
+[80 / 97] Checking the theorem of @rattle//library/core:core; 26s processwrapper-sandbox ... (6 actions, 3 running)
+[85 / 97] Checking the theorem of @rattle//library/core:core; 28s processwrapper-sandbox ... (5 actions running)
+ERROR: <work>/tree/lz4rt/BUILD.bazel:7:15: Checking the theorem of //lz4rt:lz4rt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //lz4rt:lz4rt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name lz4rt --output bazel-out/k8-fastbuild/bin/lz4rt/lz4rt.theorem --threads 12 --logic-hashes ... (remaining 121 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `record {if-fuel-eq0 : record {is : Unequal {𝓁} (Natural {𝓁}) known.blocks.fuel 0}; len-else-fuel-eq0 : record {result : ℕ; ensures : record {value : slice-impl-RefSlice-a-T-3-len-ensures-as-written {𝓁} ℕ record {} known.this-call known.args.src result}; range : result < address_space known.target}; if-pos-len : record {is : Equal {𝓁} (Natural {𝓁}) known.blocks.pos len-else-fuel-eq0.result}}`
+  --> lz4rt/proofs/Decode.antt:41:31
+   |
+41 |               (inr (omega (way.len.ensures.value, way.if-pos-len.is))))
+   |                               ^^^^
+      has no field `len`
+      its fields are `if-fuel-eq0`, `len-else-fuel-eq0`, `if-pos-len`
+      (to paste this, add: from Rattle.core.contracts use slice-impl-RefSlice-a-T-3-len-ensures-as-written; from RattleLanguage.Target use address_space; from RattleTyping.Proofs.Citations use Equal, Natural; from RattleTyping.Scalars use Unequal)
+
+error: `decode` has goals that its tactic doesn't prove
+  --> lz4rt/src/lib.rt:20:1
+   |
+20 | fn decode(src: &[u8], dst: &mut [u8]) -> Option<usize>
+   | ^
+    given blocks : decode-blocks → Type κ
+    given blocks-measure : decode-blocks-measure → ℕ
+      -- decode-blocks is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; cap : ℕ; len : ℕ; len-initial : ℕ; pos : ℕ; pos-initial : ℕ; last : option-Option-Value ℕ; last-initial : option-Option-Value ℕ; fuel : ℕ; fuel-initial : ℕ; target : Target; }
+      -- decode-blocks-measure is { args : { src : List ℕ; dst : List ℕ; }; src : List ℕ; dst : List ℕ; cap : ℕ; len : ℕ; pos : ℕ; last : option-Option-Value ℕ; fuel : ℕ; }
+      this-call : ThisCall
+      args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { src-length : (2 * (length args.src.now)) < (address_space target); src-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.src.now; dst-last_length : length args.dst.new ≡ length args.dst.old; dst-length : (2 * (length args.dst.old)) < (address_space target); dst-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.dst.old; }
+      len-cap : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = { now = args.dst.old; }, result = len-cap.result; }; range : len-cap.result < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.src, result = len.result; }; range : len.result < (address_space target); }
+      if-len-ge3 : { is : 3 ≤ len.result; }
+      element-src : { value : ℕ; is : get_elem? args.src.now 0 ≡ Some element-src.value; }
+      ranges-src : { value : element-src.value < (2 ^ 8); }
+      if-src-eq31 : { is : element-src.value ≡ 31; }
+      element-src-2 : { value : ℕ; is : get_elem? args.src.now 1 ≡ Some element-src-2.value; }
+      ranges-src-2 : { value : element-src-2.value < (2 ^ 8); }
+      if-src-eq76 : { is : element-src-2.value ≡ 76; }
+      element-src-3 : { value : ℕ; is : get_elem? args.src.now 2 ≡ Some element-src-3.value; }
+      ranges-src-3 : { value : element-src-3.value < (2 ^ 8); }
+      if-src-eq90 : { is : element-src-3.value ≡ 90; }
+      end-dst : args.dst.new ≡ args.dst.old
+    goal returns-then-src-eq90, line 35 : ⟦elim result [ | Some n ↦ (n ≤ length dst.new) × (lz4.decode src.now ≡ Some (take n dst.new)) | None ↦ (all : List ℕ) → lz4.decode src.now ≡ Some all → length dst.old < length all ]⟧ where src = args.src, dst = args.dst, result = option-Option-make-Some ℕ 0
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.lz4rt.crate.needs use decode-returns-then-src-eq90-goal
+      pub decode-returns-then-src-eq90 {𝓁} : decode-returns-then-src-eq90-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      decode-returns-then-src-eq90 known = grind_qf
+
+found 2 errors
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 59.726s, Critical Path: 54.75s
+INFO: 90 processes: 16 internal, 74 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully

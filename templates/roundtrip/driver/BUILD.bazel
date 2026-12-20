@@ -1,0 +1,13 @@
+# The batch driver for `maracas diff`: a proved program over the contract crate //spec/api. Written by the template, not by agents.
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "driver",
+    fallback = False,
+    o3 = True,
+    whole_program = True,
+    deps = [
+        "//spec/api",
+        "@rattle//library/std",
+    ],
+)

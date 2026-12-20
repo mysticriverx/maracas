@@ -1,0 +1,38 @@
+-- TEMPLATE round-trip. The reference model: an encoder and a decoder. Replace both with your format, written as plainly as you
+-- can; proofs/Contract.antt proves that decoding undoes encoding.
+-- Worked example: hex. The decoder takes pairs of hex digits (0-9, a-f, A-F), each pair one byte, high digit first; an odd
+-- length is invalid. The encoder writes each byte as two lowercase digits.
+
+from native.Bool use leb, ltb
+from std.Bool use Bool, cond, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌
+
+abbrev pub is_hex : ℕ → Bool
+is_hex c = (leb 48 c && leb c 57) || (leb 97 c && leb c 102) || (leb 65 c && leb c 70)
+
+abbrev pub value : ℕ → ℕ
+value c = cond (leb c 57) (c - 48) (cond (leb c 70) (c - 55) (c - 87))
+
+-- The pairs after `out`, each appended to it.
+abbrev pub hex_from : List ℕ → List ℕ → Option (List ℕ)
+hex_from out [] = some out
+hex_from out (a ∷ []) = none
+hex_from out (a ∷ b ∷ rest) = cond (is_hex a && is_hex b) (hex_from (out ++ [ value a * 16 + value b ]) rest) none
+
+abbrev pub decode : List ℕ → Option (List ℕ)
+decode src = hex_from [] src
+
+-- The encoder: each byte as two lowercase hex digits, high digit first.
+abbrev pub digit : ℕ → ℕ
+digit v = cond (ltb v 10) (v + 48) (v + 87)
+
+abbrev pub encode : List ℕ → List ℕ
+encode [] = []
+encode (b ∷ rest) = digit (b / 16) ∷ digit (b % 16) ∷ encode rest
+
+-- Every item is a byte.
+abbrev pub Bytes : List ℕ → Type 0
+Bytes [] = Unit {0}
+Bytes (b ∷ rest) = (b < 256) × Bytes rest

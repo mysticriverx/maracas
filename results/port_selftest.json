@@ -1,0 +1,118 @@
+{
+  "generated_by": "scripts/port_selftest.py",
+  "date_utc": "2026-12-20T16:59:04Z",
+  "clean": {
+    "final_phase": "done",
+    "exit_codes": [
+      4,
+      4,
+      4,
+      0
+    ],
+    "decisions_answered": [
+      "ascii-p0-0",
+      "ascii-q-empty-input",
+      "ascii-contract-0"
+    ],
+    "seconds": 346.5,
+    "proof": {
+      "detail": "exit 0, driver.verdict present, no axioms report; bazel 139.687 s; policies: 1 fns, no recursion; ascii_port deps ['//spec/format:reference'] allowed; 139.9 s",
+      "round": 0,
+      "utc": "2026-12-20T17:04:50Z"
+    },
+    "diff": {
+      "inputs": 200000,
+      "records": 272137,
+      "outcomes": {
+        "agree_reject": 221871,
+        "agree_accept": 50266
+      },
+      "declared": {},
+      "undeclared": 0,
+      "undeclared_by_class": {},
+      "seconds": 1.1
+    },
+    "guard_branch": "maracas/port-ascii",
+    "guard_files": [
+      " 32 files changed, 917 insertions(+)"
+    ],
+    "events": [
+      "assessed",
+      "stand-in agent p1.md",
+      "characterized: 1 quirk(s)",
+      "scaffolded 23 files from template validator",
+      "stand-in agent p2.md",
+      "contract check: proved: exit 0, no axioms report; bazel 138.206 s; policies: 1 fns, no recursion; ascii_port deps ['//spec/format:reference'] allowed; 138.5 s",
+      "stand-in agent p2w.md",
+      "spec-weakness check: The agent's attempt does not prove (bazel exit 1: error: `validate-given` takes 1 level argument(s), 2 given; error: `validate` has goals that its tactic doesn't prove; goal returns, line 10 : \u27e6result",
+      "contract approved and locked (spec/SPEC.lock)",
+      "stand-in agent p3.md",
+      "proof check: PROVED: exit 0, driver.verdict present, no axioms report; bazel 139.687 s; policies: 1 fns, no recursion; ascii_port deps ['//spec/format:reference'] allowed; 139.9 s",
+      "diff: 200000 inputs, 0 undeclared, declared {}",
+      "guard proposed on local branch maracas/port-ascii and in .maracas/port/ascii/guard.patch (32 files); nothing was pushed"
+    ],
+    "main_untouched": true
+  },
+  "planted-divergence": {
+    "final_phase": "done",
+    "exit_codes": [
+      4,
+      4,
+      4,
+      4,
+      0
+    ],
+    "decisions_answered": [
+      "ascii-p0-0",
+      "ascii-q-empty-input",
+      "ascii-contract-0",
+      "ascii-div-0-byte-200"
+    ],
+    "seconds": 347.5,
+    "proof": {
+      "detail": "exit 0, driver.verdict present, no axioms report; bazel 140.619 s; policies: 1 fns, no recursion; ascii_port deps ['//spec/format:reference'] allowed; 140.9 s",
+      "round": 0,
+      "utc": "2026-12-20T17:10:35Z"
+    },
+    "diff": {
+      "inputs": 200000,
+      "records": 272133,
+      "outcomes": {
+        "agree_reject": 222054,
+        "agree_accept": 49894,
+        "orig_accept_port_reject": 185
+      },
+      "declared": {
+        "orig_accept_port_reject:byte-200": 185
+      },
+      "undeclared": 0,
+      "undeclared_by_class": {},
+      "seconds": 1.2
+    },
+    "guard_branch": "maracas/port-ascii",
+    "guard_files": [
+      " 33 files changed, 947 insertions(+)"
+    ],
+    "events": [
+      "assessed",
+      "stand-in agent p1.md",
+      "characterized: 1 quirk(s)",
+      "scaffolded 23 files from template validator",
+      "stand-in agent p2.md",
+      "contract check: proved: exit 0, no axioms report; bazel 138.005 s; policies: 1 fns, no recursion; ascii_port deps ['//spec/format:reference'] allowed; 138.3 s",
+      "stand-in agent p2w.md",
+      "spec-weakness check: The agent's attempt does not prove (bazel exit 1: error: `validate-given` takes 1 level argument(s), 2 given; error: `validate` has goals that its tactic doesn't prove; goal returns, line 10 : \u27e6result",
+      "contract approved and locked (spec/SPEC.lock)",
+      "stand-in agent p3.md",
+      "proof check: PROVED: exit 0, driver.verdict present, no axioms report; bazel 140.619 s; policies: 1 fns, no recursion; ascii_port deps ['//spec/format:reference'] allowed; 140.9 s",
+      "diff: 200000 inputs, 192 undeclared, declared {}",
+      "stand-in agent p4.md",
+      "triage opened 1 decision(s); the human applies accepted changes to maracas.toml (protected)",
+      "declared divergence byte-200 (decision ascii-div-0-byte-200)",
+      "diff: 200000 inputs, 0 undeclared, declared {'orig_accept_port_reject:byte-200': 185}",
+      "guard proposed on local branch maracas/port-ascii and in .maracas/port/ascii/guard.patch (33 files); nothing was pushed"
+    ],
+    "main_untouched": true
+  },
+  "ok": true
+}

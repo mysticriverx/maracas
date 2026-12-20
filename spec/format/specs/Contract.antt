@@ -1,0 +1,18 @@
+-- The contract of `decompress` (spec/api/src/lib.rt), as `LZ4_decompress_safe` with dstCapacity = the length of `dst`.
+-- `Ok n` only if the block is valid and its output fits in `dst`, and then `dst` starts with exactly that output.
+-- `Err` only if the block is invalid or its output is longer than `dst`. After `Err`, `dst` may hold anything.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.lz4format.specs.Lz4 use decode
+from native.List use length, take
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub Decompresses : (src dst : List ℕ) → Result ℕ ⊤ → Type 0
+Decompresses src dst result =
+  elim result [
+    | Ok n ↦ (n ≤ length dst) × (decode src ≡ some (take n dst))
+    | Err _ ↦ (out : List ℕ) → decode src ≡ some out → length dst < length out
+  ]

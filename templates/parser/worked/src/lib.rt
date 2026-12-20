@@ -1,0 +1,24 @@
+//! The implementation (worked example: a decimal u32). An agent may change worked/src and worked/proofs, nothing else.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Ref as reference };
+
+pub fn parse(src: &[u8]) -> Option<u32>
+    ensures { result ≡ reference.parse src.now }
+{
+    if src.len() == 0 {
+        return None;
+    }
+    let mut acc: u64 = 0;
+    for &c in src {
+        if c < 48 || c > 57 {
+            return None;
+        }
+        acc = acc * 10 + (c - 48) as u64;
+        if acc > 4294967295 {
+            return None;
+        }
+    }
+    Some(acc as u32)
+}

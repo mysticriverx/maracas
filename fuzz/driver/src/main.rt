@@ -1,0 +1,78 @@
+//! Drives `lz4::decompress` (the contract crate, which calls lz4rt) for fuzzing and benchmarks.
+//!
+//!   driver batch IN OUT          IN: records `cap:u32le len:u32le src[len]`; OUT: per record `ok:u32le n:u32le dst[..n]`
+//!                                (ok = 1 for Ok(n), 0 for Err with n = 0). `dst` starts as `cap` bytes of 0xAA.
+//!   driver bench REPS CAP FILE.. times REPS calls per block file, inside this process; prints `nanos n` per call to stdout.
+//! It may abort when an input file is malformed or memory runs out.
+
+use std::env;
+use std::fs::File;
+use std::io::{Read, Write};
+use std::time::Instant;
+
+fn word(bytes: &[u8], at: usize) -> usize {
+    let b = bytes.get(at..at.checked_add(4).unwrap()).unwrap();
+    b[0] as usize | (b[1] as usize) << 8 | (b[2] as usize) << 16 | (b[3] as usize) << 24
+}
+
+fn put(out: &mut Vec<u8>, value: usize) {
+    out.push((value & 255) as u8);
+    out.push((value >> 8 & 255) as u8);
+    out.push((value >> 16 & 255) as u8);
+    out.push((value >> 24 & 255) as u8);
+}
+
+#[unconfined]
+fn main() {
+    let mut arguments = env::args().skip(1);
+    let task = arguments.next().unwrap();
+    if task == "batch" {
+        let from = arguments.next().unwrap();
+        let to = arguments.next().unwrap();
+        let mut input = Vec::new();
+        File::open(&from).unwrap().read_to_end(&mut input).unwrap();
+        let mut output = Vec::new();
+        let mut at = 0;
+        while at < input.len() {
+            let cap = word(&input, at);
+            let len = word(&input, at + 4);
+            let end = at.checked_add(8).unwrap().checked_add(len).unwrap();
+            let src = input.get(at + 8..end).unwrap();
+            at = end;
+            let mut dst = vec![0xAA; cap];
+            match lz4::decompress(src, &mut dst) {
+                Ok(n) => {
+                    put(&mut output, 1);
+                    put(&mut output, n);
+                    output.extend_from_slice(dst.get(..n).unwrap());
+                }
+                Err(()) => {
+                    put(&mut output, 0);
+                    put(&mut output, 0);
+                }
+            }
+        }
+        File::create(&to).unwrap().write_all(&output).unwrap();
+    } else {
+        let reps: usize = arguments.next().unwrap().parse().unwrap();
+        let cap: usize = arguments.next().unwrap().parse().unwrap();
+        let mut dst = vec![0; cap];
+        let mut report = Vec::new();
+        while let Some(path) = arguments.next() {
+            let mut src = Vec::new();
+            File::open(&path).unwrap().read_to_end(&mut src).unwrap();
+            let mut i = 0;
+            while i < reps {
+                let start = Instant::now();
+                let n = match lz4::decompress(&src, &mut dst) {
+                    Ok(n) => n,
+                    Err(()) => usize::MAX,
+                };
+                let time = start.elapsed();
+                report.extend_from_slice(format!("{} {}\n", time.as_nanos(), n).as_bytes());
+                i += 1;
+            }
+        }
+        std::io::stdout().write_all(&report).unwrap();
+    }
+}

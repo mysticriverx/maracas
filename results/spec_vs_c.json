@@ -1,0 +1,36 @@
+{
+ "blocks": 1581,
+ "spec_ok": 649,
+ "spec_none": 932,
+ "agree_reject": 923,
+ "reverse_diffs": 0,
+ "c_only": 9,
+ "c_only_by_class": {
+  "end_rules": 5,
+  "offset0": 4
+ },
+ "roundtrip_mismatch": 0,
+ "generated_by": "scripts/spec_vs_c.py",
+ "seed": 20261219,
+ "lz4": "v1.11.1",
+ "spec_sha256": "efd9ac35cf1cc8695ccaed1a6de5d7b757029df0d82bc43922442b7665845e5c",
+ "date_utc": "2026-12-19T22:20:23Z",
+ "seconds": 613.3,
+ "probes": {
+  "A": null,
+  "B": null,
+  "C": "6162636461626364535455565758595a",
+  "empty0": "-",
+  "empty0F": null,
+  "noinput": null,
+  "F0": null,
+  "lit1": "61",
+  "lit1_ml": "61",
+  "rule2_4lits": null,
+  "rule3_11": null,
+  "rule3_12": "6162636461626364535455565758595a",
+  "offset_beyond": null,
+  "trailing_byte": null,
+  "offset_1byte": null
+ }
+}

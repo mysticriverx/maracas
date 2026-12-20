@@ -1,0 +1,64 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs (1 packages loaded, 0 targets configured)
+Analyzing: target //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs (1 packages loaded, 5 targets configured).
+[7 / 9] Checking the theorem of //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs; 1s processwrapper-sandbox
+ERROR: replay/_v1_9_3_fixed_proofs/BUILD.bazel:4:15: Checking the theorem of //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name _v1_9_3_fixed_proofs --output bazel-out/k8-fastbuild/bin/replay/_v1_9_3_fixed_proofs/_v1_9_3_fixed_proofs.theorem --threads 12 ... (remaining 112 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `decompress_generic` has goals that its tactic doesn't prove
+  --> replay/_v1_9_3_fixed_proofs/src/lib.rt:26:1
+   |
+26 | fn decompress_generic(src: &[u8], dst: &mut [u8], output_size: i32) -> Result<usize, ()>
+   | ^
+    given sequences : decompress_generic-sequences → Type κ
+    given sequences-measure : decompress_generic-sequences-measure → ℕ
+    given lits : decompress_generic-lits → Type κ
+    given lits-measure : decompress_generic-lits-measure → ℕ
+    given mats : decompress_generic-mats → Type κ
+    given mats-measure : decompress_generic-mats-measure → ℕ
+    given part : decompress_generic-part → Type κ
+    given part-measure : decompress_generic-part-measure → ℕ
+    given whole : decompress_generic-whole → Type κ
+    given whole-measure : decompress_generic-whole-measure → ℕ
+      -- decompress_generic-sequences is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; ip-initial : ℤ; op : ℤ; op-initial : ℤ; oend : ℤ; target : Target; }
+      -- decompress_generic-sequences-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; }
+      -- decompress_generic-lits is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; ip-initial : ℤ; op : ℤ; oend : ℤ; token : ℤ; length : ℤ; length-initial : ℤ; lencheck : ℤ; target : Target; }
+      -- decompress_generic-lits-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; token : ℤ; length : ℤ; lencheck : ℤ; }
+      -- decompress_generic-mats is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; ip-initial : ℤ; op : ℤ; oend : ℤ; token : ℤ; length : ℤ; length-initial : ℤ; cpy : ℤ; ilen : ℤ; offset : ℤ; mpos : ℤ; lencheck : ℤ; target : Target; }
+      -- decompress_generic-mats-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; length : ℤ; cpy : ℤ; mpos : ℤ; lencheck : ℤ; }
+      -- decompress_generic-part is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; op : ℤ; op-initial : ℤ; oend : ℤ; token : ℤ; cpy : ℤ; ilen : ℤ; offset : ℤ; mpos : ℤ; mpos-initial : ℤ; full : ℤ; end : ℤ; room : ℤ; mlen : ℤ; copy_end : ℤ; target : Target; }
+      -- decompress_generic-part-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; cpy : ℤ; mpos : ℤ; copy_end : ℤ; }
+      -- decompress_generic-whole is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; op : ℤ; op-initial : ℤ; oend : ℤ; token : ℤ; cpy : ℤ; ilen : ℤ; offset : ℤ; mpos : ℤ; mpos-initial : ℤ; full : ℤ; end : ℤ; target : Target; }
+      -- decompress_generic-whole-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; cpy : ℤ; mpos : ℤ; }
+      this-call : ThisCall
+      args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }
+      requires : ⟦output_size ≤ℤ pos (length dst.old)⟧ where dst = args.dst, output_size = args.output_size
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { src-length : (2 * (length args.src.now)) < (address_space target); src-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.src.now; dst-last_length : length args.dst.new ≡ length args.dst.old; dst-length : (2 * (length args.dst.old)) < (address_space target); dst-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.dst.old; output_size : InRange (int_sort i32) args.output_size; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.src, result = len.result; }; range : len.result < (address_space target); }
+      iend : { result : ℤ; is : iend.result ≡ pos len.result; range : InRange (int_sort i64) iend.result; }
+      oend : { result : ℤ; is : oend.result ≡ (pos 0) +ℤ args.output_size; range : InRange (int_sort i64) oend.result; }
+      if-output_size-eq0 : { is : ¬ (args.output_size ≡ pos 0); }
+      if-iend-eq0 : { is : ¬ (iend.result ≡ pos 0); }
+    goal sequences-init, line 38 : decompress_generic.sequences { this-call = this-call; args = args; src = args.src; dst = args.dst; output_size = args.output_size; iend = iend.result; ip = pos 0; op = pos 0; oend = oend.result; dst-initial = args.dst; ip-initial = pos 0; op-initial = pos 0; target = target; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle._v1_9_3_fixed_proofs.crate.needs use decompress_generic-sequences-init-goal
+      pub decompress_generic-sequences-init {𝓁} : decompress_generic-sequences-init-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      decompress_generic-sequences-init known = grind_qf
+
+found 1 error
+Target //replay/_v1_9_3_fixed_proofs:_v1_9_3_fixed_proofs failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.008s, Critical Path: 4.81s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully

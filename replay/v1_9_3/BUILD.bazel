@@ -1,0 +1,7 @@
+# CVE-2021-3520 replay, v1.9.3: the port of LZ4_decompress_safe_partial's logic, without the fix. Must FAIL to prove; see replay/run.sh.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "v1_9_3",
+    deps = ["@rattle//library/std"],
+)

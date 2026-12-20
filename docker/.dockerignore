@@ -1,0 +1,4 @@
+# The build context is docker/ only, and only these files from it.
+*
+!Dockerfile
+!LICENSE-NOTICE

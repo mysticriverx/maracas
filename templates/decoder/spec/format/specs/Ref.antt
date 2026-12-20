@@ -1,0 +1,24 @@
+-- TEMPLATE decoder. The reference model: what an input decodes to, or `none` if it is invalid. Replace it with your format,
+-- written as plainly as you can: it is what a reviewer reads instead of the code.
+-- Worked example: hex. Pairs of hex digits (0-9, a-f, A-F), each pair one byte, high digit first. An odd length is invalid.
+
+from native.Bool use leb
+from std.Bool use Bool, cond, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌
+
+abbrev pub is_hex : ℕ → Bool
+is_hex c = (leb 48 c && leb c 57) || (leb 97 c && leb c 102) || (leb 65 c && leb c 70)
+
+abbrev pub value : ℕ → ℕ
+value c = cond (leb c 57) (c - 48) (cond (leb c 70) (c - 55) (c - 87))
+
+-- The pairs after `out`, each appended to it.
+abbrev pub hex_from : List ℕ → List ℕ → Option (List ℕ)
+hex_from out [] = some out
+hex_from out (a ∷ []) = none
+hex_from out (a ∷ b ∷ rest) = cond (is_hex a && is_hex b) (hex_from (out ++ [ value a * 16 + value b ]) rest) none
+
+abbrev pub decode : List ℕ → Option (List ℕ)
+decode src = hex_from [] src

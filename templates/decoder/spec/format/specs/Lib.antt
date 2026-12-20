@@ -1,0 +1,3 @@
+-- The reference model (Ref) and the contract (Contract). Human-owned, hash-pinned in spec/SPEC.lock.
+pub mod Ref
+pub mod Contract

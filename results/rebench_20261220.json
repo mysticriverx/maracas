@@ -1,0 +1,210 @@
+{
+ "generated_by": "scripts/rebench.py",
+ "run": "20261220",
+ "date_utc": "2026-12-20T08:57:25Z",
+ "rounds_per_driver": 3,
+ "wall_seconds": 257.7,
+ "series": [
+  {
+   "driver_sha256": "25cf16203309ec5a72b20458cce6176a12fc030aa3d63b874460b5a0afa2406d",
+   "label": "v0",
+   "round": null,
+   "commit": "eb4a7cb0540b033f9b26d9dac531843f5f055512 (lz4rt/ only)",
+   "lz4rt_mbps": 867.8,
+   "c_mbps": 4172.1,
+   "lz4rt_vs_c": 0.208,
+   "file": "results/rebench_20261220/v0.json"
+  },
+  {
+   "driver_sha256": "99c80b499563f92eb9e6c572f3a893a7071bbcc2b10265862526d932cfd3ed48",
+   "label": "r01",
+   "round": 1,
+   "commit": "f5fedfc0470ace4ad3d3838396147acab9c1f183",
+   "lz4rt_mbps": 915.4,
+   "c_mbps": 4188.0,
+   "lz4rt_vs_c": 0.2186,
+   "file": "results/rebench_20261220/r01.json"
+  },
+  {
+   "driver_sha256": "21ba6300783570c238f7d92b80cb2978f2ef55691d26a9c8bbd18b01a2ecdd7a",
+   "label": "r04",
+   "round": 4,
+   "commit": "9d36d00bb30897b364bac4ef83f519ff76acc32a",
+   "lz4rt_mbps": 1016.9,
+   "c_mbps": 4195.2,
+   "lz4rt_vs_c": 0.2424,
+   "file": "results/rebench_20261220/r04.json"
+  },
+  {
+   "driver_sha256": "c27b5713d8d687d3fbc6ded348e1d5600dff7642f99ea9f414dcda5894d1d9a8",
+   "label": "r05",
+   "round": 5,
+   "commit": "11e58c70c3f308936fec19d24f066c1972582514",
+   "lz4rt_mbps": 1061.9,
+   "c_mbps": 4185.9,
+   "lz4rt_vs_c": 0.2537,
+   "file": "results/rebench_20261220/r05.json"
+  },
+  {
+   "driver_sha256": "76395949a74d9d72e82b374357f52409143e8afb84e8b9ea32e79ee942fc97da",
+   "label": "r06",
+   "round": 6,
+   "commit": "9b0cc98d77f79ecb257edc2b517c256d0ee1955b",
+   "lz4rt_mbps": 1205.7,
+   "c_mbps": 4193.9,
+   "lz4rt_vs_c": 0.2875,
+   "file": "results/rebench_20261220/r06.json"
+  },
+  {
+   "driver_sha256": "1613cc8473bcfd628d809a946b5946aa921119518a4571bf0cc30bf922b66342",
+   "label": "r08",
+   "round": 8,
+   "commit": "465d9c14eb549c2d555685d29bf0ce626947cadf",
+   "lz4rt_mbps": 1438.3,
+   "c_mbps": 4189.3,
+   "lz4rt_vs_c": 0.3433,
+   "file": "results/rebench_20261220/r08.json"
+  },
+  {
+   "driver_sha256": "6fc5f276041a2cded43576730c332f7b06572e4133039c83307037b81e0ccae1",
+   "label": "r09",
+   "round": 9,
+   "commit": "f53c0e29fae12d2a76eae9098b3b72a18aac54a3",
+   "lz4rt_mbps": 2702.1,
+   "c_mbps": 4197.2,
+   "lz4rt_vs_c": 0.6438,
+   "file": "results/rebench_20261220/r09.json"
+  },
+  {
+   "driver_sha256": "54a0b9c1df861b7ec29ae824609105f7ea86b4a0834ccd5df9119eab2275e16f",
+   "label": "r13",
+   "round": 13,
+   "commit": "ebe9740d2f88d27553bffdcfa9d85d6b5506f28b",
+   "lz4rt_mbps": 2828.5,
+   "c_mbps": 4188.8,
+   "lz4rt_vs_c": 0.6753,
+   "file": "results/rebench_20261220/r13.json"
+  },
+  {
+   "driver_sha256": "e908371c995e657ff82ef8bae81dba89cdc219e24945c5b594bc3cacd5d7695f",
+   "label": "r14",
+   "round": 14,
+   "commit": "54c81728d518c0e932731a167416c48b775a7461",
+   "lz4rt_mbps": 2851.2,
+   "c_mbps": 4192.3,
+   "lz4rt_vs_c": 0.6801,
+   "file": "results/rebench_20261220/r14.json"
+  },
+  {
+   "driver_sha256": "fcdef230753519704a3e54e3141f02d60953425787f49f0460eaa01d1a5bb325",
+   "label": "r17",
+   "round": 17,
+   "commit": "f813c8912c6fc06fd61c3e79969a0ba4d191991b",
+   "lz4rt_mbps": 3067.0,
+   "c_mbps": 4197.5,
+   "lz4rt_vs_c": 0.7307,
+   "file": "results/rebench_20261220/r17.json"
+  },
+  {
+   "driver_sha256": "73d0cb6173f35866cd1710b4e8f7bc3da1eb6161a4aaebb0f5d56af0e2a589a5",
+   "label": "r18",
+   "round": 18,
+   "commit": "2c807b0b19daeabdcd58381b253a53f91b6347a6",
+   "lz4rt_mbps": 3151.2,
+   "c_mbps": 4192.5,
+   "lz4rt_vs_c": 0.7516,
+   "file": "results/rebench_20261220/r18.json"
+  },
+  {
+   "driver_sha256": "428cac56b020c185a1a60a0c3f0b6f6caa8b2f7f0c383932f9f759a8d4d2de6d",
+   "label": "r19",
+   "round": 19,
+   "commit": "cbc6aab392dc9d5b645139c3e9f4a9b747c89a81",
+   "lz4rt_mbps": 3312.2,
+   "c_mbps": 4193.8,
+   "lz4rt_vs_c": 0.7898,
+   "file": "results/rebench_20261220/r19.json"
+  },
+  {
+   "driver_sha256": "c3c17a18886cba94dbfdcd2e02c088ac573dc2b24febc2f621dd76ac2482b729",
+   "label": "r20",
+   "round": 20,
+   "commit": "c0a9f6cdfae7b7ff25b0c3edd754c1f8ec4ba24f",
+   "lz4rt_mbps": 3379.4,
+   "c_mbps": 4196.6,
+   "lz4rt_vs_c": 0.8053,
+   "file": "results/rebench_20261220/r20.json"
+  },
+  {
+   "driver_sha256": "e07a42a2fd085acea708f8562c4708d7291688939935646f9def6a7f1d644c71",
+   "label": "r21",
+   "round": 21,
+   "commit": "7ca63f9a8a0ee6b6125c41f673fcbc7e7d6da02f",
+   "lz4rt_mbps": 3489.2,
+   "c_mbps": 4189.5,
+   "lz4rt_vs_c": 0.8328,
+   "file": "results/rebench_20261220/r21.json"
+  },
+  {
+   "driver_sha256": "bb55da47b0587f34418b727f4dbcd24faf89b44531455185054085b8be8e77e5",
+   "label": "r22",
+   "round": 22,
+   "commit": "8ec80e200361b15c51cd9a48e65ee8bf5d6c5c1d",
+   "lz4rt_mbps": 3628.2,
+   "c_mbps": 4189.8,
+   "lz4rt_vs_c": 0.866,
+   "file": "results/rebench_20261220/r22.json"
+  },
+  {
+   "driver_sha256": "cf553986443cdd19063fa13b8c23aac61307fdda189f0fca687b06b41698f504",
+   "label": "r24",
+   "round": 24,
+   "commit": "ccf6d1381309374496ff90e0db3a7df48d062c30",
+   "lz4rt_mbps": 3718.5,
+   "c_mbps": 4189.8,
+   "lz4rt_vs_c": 0.8875,
+   "file": "results/rebench_20261220/r24.json"
+  },
+  {
+   "driver_sha256": "cc87250b5b0a61f4c1b3985c91fbc847e50f5d39ce9942c6eff7c3980a0e161e",
+   "label": "r25",
+   "round": 25,
+   "commit": "db1e08c603492293de0f716a1d4e42d517bd3b33",
+   "lz4rt_mbps": 3783.5,
+   "c_mbps": 4192.4,
+   "lz4rt_vs_c": 0.9025,
+   "file": "results/rebench_20261220/r25.json"
+  },
+  {
+   "driver_sha256": "c66c7806dbaf26d912c72f01aeec48623d00e86b65f551406473813c318898df",
+   "label": "r26",
+   "round": 26,
+   "commit": "878e23964c9659be81ec2b7cf36a28f7ce2d9afb",
+   "lz4rt_mbps": 3918.9,
+   "c_mbps": 4187.5,
+   "lz4rt_vs_c": 0.9359,
+   "file": "results/rebench_20261220/r26.json"
+  },
+  {
+   "driver_sha256": "51c3820e7b436e735c3c3863e866bc0b067092784974b26e99465b11f7154c6f",
+   "label": "r29",
+   "round": 29,
+   "commit": "2d33ab763b5ffde0a37dcf4cdcd36080fefd22e1",
+   "lz4rt_mbps": 4099.1,
+   "c_mbps": 4189.8,
+   "lz4rt_vs_c": 0.9784,
+   "file": "results/rebench_20261220/r29.json"
+  },
+  {
+   "driver_sha256": "a7f9e37e90093af7590e12856188ff024b63c7cb389377350aed12f0f4eec4a8",
+   "label": "r33",
+   "round": 33,
+   "commit": "12eec78bc61c0e4ec3439ad4c5541132822ee36b",
+   "lz4rt_mbps": 4152.8,
+   "c_mbps": 4189.1,
+   "lz4rt_vs_c": 0.9913,
+   "file": "results/rebench_20261220/r33.json"
+  }
+ ],
+ "v0_to_final_speedup": 4.7854
+}

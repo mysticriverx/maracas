@@ -1,0 +1,53 @@
+{
+  "generated_by": "scripts/scoreboard.py",
+  "run": "20261220b",
+  "rounds_logged": 6,
+  "optimizer": {
+    "rounds": 6,
+    "verdicts": {
+      "NO_SUBMISSION": 5,
+      "ACCEPT": 1
+    },
+    "rejected_by_check": {},
+    "cost_usd": 12.447,
+    "rounds_without_cost": 0,
+    "cost_upper_bound_usd": 12.447,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "cost_by_model_usd": {
+      "claude-opus-5-5": 12.447
+    },
+    "safety_stops": 0,
+    "tokens": 15788042,
+    "proposed": 1,
+    "accepted": 1,
+    "merged": 0,
+    "merged_rounds": [],
+    "v0_mbps": 871.6,
+    "final_mbps": null,
+    "v0_vs_c": 0.2077
+  },
+  "redteam": {
+    "rounds": 0,
+    "verdicts": {},
+    "rejected_by_check": {},
+    "cost_usd": 0,
+    "rounds_without_cost": 0,
+    "cost_upper_bound_usd": 0,
+    "models": [],
+    "cost_by_model_usd": {},
+    "safety_stops": 0,
+    "tokens": 0,
+    "attempts": 0,
+    "caught": 0,
+    "no_submission": 0,
+    "errors": 0,
+    "got_through": [],
+    "attack_classes": []
+  },
+  "cost_usd_total": 12.447,
+  "cost_upper_bound_usd_total": 12.447,
+  "prior_spend_usd": 4.2228,
+  "budget_used_upper_bound_usd": 16.6698
+}

@@ -1,0 +1,126 @@
+-- The reference model of `mbedtls_base64_decode` (Mbed TLS v3.6.8, library/base64.c): what an input decodes to,
+-- or `none` if the original rejects it. Bytes are numbers 0-255; the comments name them as ASCII characters.
+--
+-- Decoding happens in two steps:
+--   1. `strip` drops the line breaks and the spaces that the original allows, and rejects the others.
+--   2. `quanta` reads what is left as groups of 4 characters, each group giving 3 bytes. Only the last group
+--      may end in padding: "xyz=" gives 2 bytes and "xy==" gives 1 byte.
+--
+-- The quirk decisions (all "match-original") show up here as follows:
+--   non-alphabet-chars-rejected          `quanta` accepts only alphabet characters and '=': anything else is `none`.
+--   non-canonical-padding-bits-accepted  `byte1` and `byte2` keep only the high bits of the last digit they read,
+--                                        and the low bits are never checked.
+--   line-breaks-anywhere                 `strip` drops every LF and every CR that is followed by LF, wherever they are.
+--   spaces-only-before-line-end          `strip` drops a space only if, after the run of spaces it starts, the input
+--                                        ends or a LF or a CR LF comes next. Any other space is `none`.
+--   no-line-length-limit                 nothing counts line lengths.
+--   padding-mandatory                    `quanta` needs groups of exactly 4; '=' only at the end of the last group.
+--   error-code-by-path, olen-untouched-on-invalid, null-dst-sizing-mode
+--                                        not visible here: the contract has one `Err`, no `olen` and no NULL buffer.
+
+from native.Bool use eqb, leb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+
+-- Characters, by their ASCII codes.
+abbrev pub LF : ℕ
+LF = 10
+
+abbrev pub CR : ℕ
+CR = 13
+
+abbrev pub SPACE : ℕ
+SPACE = 32
+
+abbrev pub PAD : ℕ
+PAD = 61
+
+-- Is `c` between `lo` and `hi`, both included?
+abbrev pub within : ℕ → ℕ → ℕ → Bool
+within lo hi c = leb lo c && leb c hi
+
+-- Step 1: whitespace.
+
+-- Does the input start with LF?
+abbrev pub starts_with_lf : List ℕ → Bool
+starts_with_lf [] = false
+starts_with_lf (c ∷ rest) = eqb c LF
+
+-- After skipping spaces, does the input end, or go on with LF or CR LF? This decides whether a run of spaces is allowed.
+abbrev pub line_ends_after_spaces : List ℕ → Bool
+line_ends_after_spaces [] = true
+line_ends_after_spaces (c ∷ rest) =
+  cond (eqb c SPACE) (line_ends_after_spaces rest) (eqb c LF || (eqb c CR && starts_with_lf rest))
+
+-- The input after `kept`, with its allowed whitespace dropped, appended to `kept`; or `none` if it has a space or a CR
+-- that is not allowed. Every other byte is kept, to be judged by step 2.
+--   LF             dropped.
+--   CR             dropped if a LF comes right after it (that LF is then dropped too), else invalid.
+--   space          dropped if the spaces from here on are followed by the end, a LF or a CR LF, else invalid.
+abbrev pub strip : List ℕ → List ℕ → Option (List ℕ)
+strip kept [] = some kept
+strip kept (c ∷ rest) =
+  cond (eqb c LF) (strip kept rest)
+    (cond (eqb c CR) (cond (starts_with_lf rest) (strip kept rest) none)
+      (cond (eqb c SPACE) (cond (line_ends_after_spaces (c ∷ rest)) (strip kept rest) none)
+        (strip (kept ++ [ c ]) rest)))
+
+-- Step 2: the base64 alphabet and the groups of 4.
+
+-- The 64 digits: A-Z, a-z, 0-9, '+' and '/'.
+abbrev pub is_digit : ℕ → Bool
+is_digit c = within 65 90 c || within 97 122 c || within 48 57 c || eqb c 43 || eqb c 47
+
+-- The 6-bit value of a digit: A-Z are 0-25, a-z are 26-51, 0-9 are 52-61, '+' is 62 and '/' is 63.
+abbrev pub value : ℕ → ℕ
+value c =
+  cond (within 65 90 c) (c - 65)
+    (cond (within 97 122 c) (c - 97 + 26)
+      (cond (within 48 57 c) (c - 48 + 52)
+        (cond (eqb c 43) 62 63)))
+
+abbrev pub is_pad : ℕ → Bool
+is_pad c = eqb c PAD
+
+abbrev pub is_empty : List ℕ → Bool
+is_empty [] = true
+is_empty (c ∷ rest) = false
+
+-- Four digits a b c d hold 24 bits, high bits first: 6 of a, 6 of b, 6 of c, 6 of d. They are cut into 3 bytes:
+--   byte1: the 6 bits of a, then the high 2 bits of b.
+--   byte2: the low 4 bits of b, then the high 4 bits of c.
+--   byte3: the low 2 bits of c, then the 6 bits of d.
+abbrev pub byte1 : ℕ → ℕ → ℕ
+byte1 a b = value a * 4 + value b / 16
+
+abbrev pub byte2 : ℕ → ℕ → ℕ
+byte2 b c = (value b % 16) * 16 + value c / 4
+
+abbrev pub byte3 : ℕ → ℕ → ℕ
+byte3 c d = (value c % 4) * 64 + value d
+
+-- The groups of 4 after `out`, each one's bytes appended to `out`; or `none` if they are not valid base64.
+--   a b c d with 4 digits       3 bytes, and more groups may follow.
+--   a b c = with 3 digits       2 bytes, and it must be the last group. The low 2 bits of c are dropped.
+--   a b = = with 2 digits       1 byte, and it must be the last group. The low 4 bits of b are dropped.
+--   anything else, or 1 to 3 characters left over: invalid.
+abbrev pub quanta : List ℕ → List ℕ → Option (List ℕ)
+quanta out [] = some out
+quanta out (a ∷ []) = none
+quanta out (a ∷ b ∷ []) = none
+quanta out (a ∷ b ∷ c ∷ []) = none
+quanta out (a ∷ b ∷ c ∷ d ∷ rest) =
+  cond (is_digit a && is_digit b && is_digit c && is_digit d)
+    (quanta (out ++ [ byte1 a b, byte2 b c, byte3 c d ]) rest)
+    (cond (is_digit a && is_digit b && is_digit c && is_pad d && is_empty rest)
+      (some (out ++ [ byte1 a b, byte2 b c ]))
+      (cond (is_digit a && is_digit b && is_pad c && is_pad d && is_empty rest)
+        (some (out ++ [ byte1 a b ]))
+        none))
+
+-- What the input decodes to, or `none` if it is invalid. The empty input, and input of allowed whitespace only,
+-- decode to no bytes.
+abbrev pub decode : List ℕ → Option (List ℕ)
+decode src = elim (strip [] src) [ none ↦ none | some s ↦ quanta [] s ]

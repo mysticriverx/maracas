@@ -1,0 +1,34 @@
+{
+  "generated_by": "scripts/m2_checks.sh",
+  "date_utc": "2026-12-20T00:07:36Z",
+  "commit": "0f09708edb0b0813925601ccf681c2f7faef66a1",
+  "worktree_dirty": false,
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_lock_check_exit": 0,
+  "cold_proof": {"target": "//spec/api:lz4", "exit": 0, "bazel_elapsed_s": 136.737, "actions": 86,
+                 "verdict_files": 0, "theorem_files": 2,
+                 "note": "libraries get no NAME.verdict, so no axioms report either; hatches are checked in the sources"},
+  "axioms_report": {"lz4rt": false, "spec_api": false},
+  "escape_hatch_matches": 0,
+  "break_offset0": {"planted": true, "exit": 1, "unproved_goals": "copy_back-requires ", "log": "results/m2/break_offset0.log"},
+  "size_nonblank_noncomment_lines": {"lz4rt_src": 113, "lz4rt_proofs": 607},
+  "session_usage": {
+  "transcript": "3d2afafb-7784-4639-b761-cb8192b61640.jsonl",
+  "since": "2026-12-19T23:46:39.338Z",
+  "until": null,
+  "first_message": "2026-12-19T23:46:46.030Z",
+  "last_message": "2026-12-20T00:05:12.147Z",
+  "assistant_messages": 69,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "tokens": {
+    "input_tokens": 140,
+    "output_tokens": 90107,
+    "cache_creation_input_tokens": 194026,
+    "cache_read_input_tokens": 15753801
+  },
+  "usd": null,
+  "usd_note": "not computed: the transcript carries no prices"
+}
+}

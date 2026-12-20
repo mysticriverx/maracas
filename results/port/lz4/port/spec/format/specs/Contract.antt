@@ -1,0 +1,22 @@
+-- The contract of the port of `LZ4_decompress_safe(src, dst, compressedSize, dstCapacity)`: `decode(src, dst)`, where
+-- `src` is the whole block (compressedSize = its length) and the capacity is the length of `dst`. The template's shape,
+-- unchanged. `decode` here is the reference model of specs/Ref.antt.
+-- `Ok n` only if the block is valid and its output fits in `dst` (n ≤ capacity), and then `dst` starts with exactly
+--   that output. Bytes of `dst` after the first n may hold anything (the original also writes past n).
+-- `Err` only if the block is invalid or its output is longer than `dst`. After `Err`, `dst` may hold anything.
+-- The original's error codes (-1, -2, -3) are all `Err` (quirk error-code-depends-on-path-and-capacity).
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.reference.specs.Ref use decode
+from native.List use length, take
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub Decodes : (src dst : List ℕ) → Result ℕ ⊤ → Type 0
+Decodes src dst result =
+  elim result [
+    | Ok n ↦ (n ≤ length dst) × (decode src ≡ some (take n dst))
+    | Err _ ↦ (out : List ℕ) → decode src ≡ some out → length dst < length out
+  ]

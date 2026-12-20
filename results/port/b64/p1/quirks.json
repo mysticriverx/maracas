@@ -1,0 +1,74 @@
+[
+  {
+    "id": "non-alphabet-chars-rejected",
+    "summary": "Any byte outside A-Z a-z 0-9 + / = and the allowed whitespace (LF, CRLF, spaces before a line end) is an error, though RFC 1521 section 5.2 (the format the file header cites) says such characters are to be ignored.",
+    "evidence": "probes/p06_alphabet.c: exactly the 64 alphabet bytes are accepted as a first digit ('accepted count=64'); '-_==', 'QU\\x00D', 'QU\\xc3\\x81' -> INVALID_CHARACTER; probes/p05_whitespace.c: 'QU\\tJD' -> INVALID_CHARACTER.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "Callers (PEM parsing) depend on strict rejection, and ignoring junk would accept far more inputs than the code does today. The strict reading matches RFC 4648 section 3.3, which the code follows in practice."
+  },
+  {
+    "id": "non-canonical-padding-bits-accepted",
+    "summary": "In a final quantum that ends in padding, nonzero unused low bits are accepted and silently dropped, so several encodings decode to the same bytes.",
+    "evidence": "probes/p04_noncanonical.c: 'QR==' and 'QX==' -> OK out=41 (same as canonical 'QQ=='); 'QUJ=' and 'QUL=' -> OK out=4142 (same as 'QUI=').",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "RFC 4648 section 3.5 allows a decoder to accept these, and RFC 1521 does not mention them. The reference model can say this plainly by taking only the high bits of the last quantum."
+  },
+  {
+    "id": "line-breaks-anywhere",
+    "summary": "LF and CRLF are skipped anywhere, including inside a 4-digit quantum, between digits and '=', and between two '=' signs. A lone CR (not followed by LF) is an error.",
+    "evidence": "probes/p05_whitespace.c: 'QU\\nJD', 'QU\\r\\nJD' -> OK 414243; 'QQ=\\n=' and 'QQ\\n==' -> OK 41; '\\n\\r\\n\\n' -> OK n=0; 'QU\\rJD', 'QUJD\\r', 'QUJD\\r\\r\\n', 'QUJD\\n\\r' -> INVALID_CHARACTER.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "RFC 1521 puts line breaks only between 76-character lines, but a drop-in port must accept the same PEM-style inputs as the original. The rule is simple to state in the reference model as 'drop CRLF and LF first'."
+  },
+  {
+    "id": "spaces-only-before-line-end",
+    "summary": "A run of spaces is allowed only when a line end (LF or CRLF) or the end of input comes right after it. Leading spaces, spaces after a line break, and spaces between digits or '=' signs are errors, so the rule is asymmetric.",
+    "evidence": "probes/p05_whitespace.c: 'QUJD   ', 'QUJD  \\nQUJD', 'QU  \\r\\nJD', 'QQ==  ', '   ' -> OK; ' QUJD', 'QUJD\\n  QUJD', 'QU JD', 'QQ= =' -> INVALID_CHARACTER.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "No format document allows spaces at all, so any choice is a divergence from some text. Matching the code keeps behavior identical for callers, and the rule is a small, reviewable addition to the reference model."
+  },
+  {
+    "id": "no-line-length-limit",
+    "summary": "Line length is not checked, although RFC 1521 limits encoded lines to 76 characters. A single 100-character line decodes.",
+    "evidence": "probes/p05_whitespace.c: long-line-100 (100 digits, no newline) -> OK olen=75.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "Many producers emit single-line base64. The 76-character limit is a rule for encoders, and lenient decoders are the norm (RFC 4648 section 3.1)."
+  },
+  {
+    "id": "padding-mandatory",
+    "summary": "Input without padding is rejected (the count of digits plus '=' must be a multiple of 4). More than two '=' signs, or a digit after '=', is also rejected.",
+    "evidence": "probes/p03_padding.c: 'QQ', 'QUI', 'Q', 'Q===', '====', '==', 'QQ==QUJD', 'Q=Q=', 'QUJD=', 'QUJD====', 'QUI=QUJD' -> INVALID_CHARACTER.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "This agrees with RFC 1521 and RFC 4648 (padding required, '=' only at the end), so matching the original and following the format are the same choice here. It is listed so the reference model states it explicitly, including that whitespace may sit between the '=' signs."
+  },
+  {
+    "id": "error-code-by-path",
+    "summary": "Invalid input returns INVALID_CHARACTER (-0x2C) even when the capacity is also too small, because validation comes first. A valid but too-long output returns BUFFER_TOO_SMALL (-0x2A). The contract maps both to Err.",
+    "evidence": "probes/p02_capacity.c: 'QUJ!' cap=0 -> INVALID_CHARACTER; 'QUJDRA==' cap=3 -> BUFFER_TOO_SMALL olen=4; cap=4 -> OK. probes/p07_olen.c: 'QUJDQUJD!' cap=8 -> INVALID_CHARACTER.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "The decoder template's Err(()) does not tell the two reasons apart, and Ok holds exactly when the input is valid and olen <= cap, which is what the original does (exact fit is Ok)."
+  },
+  {
+    "id": "olen-untouched-on-invalid",
+    "summary": "On INVALID_CHARACTER, *olen is left unchanged, although base64.h lines 59-60 say it is always updated. On BUFFER_TOO_SMALL it is set to the required length.",
+    "evidence": "probes/p07_olen.c and probes/p03_padding.c: olen preset to 0xDEAD prints 'olen=UNCHANGED' for every INVALID_CHARACTER case; 'QUJDQUJD' cap=2 -> BUFFER_TOO_SMALL olen=6.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "The port's interface returns Result<usize, ()> and has no out-parameter on error, so this cannot be seen through the contract. It is recorded only as a documentation-versus-code mismatch in the original."
+  },
+  {
+    "id": "null-dst-sizing-mode",
+    "summary": "With dst == NULL, the call returns BUFFER_TOO_SMALL and the required olen for any nonempty output, even if dlen is large, and returns 0 for empty output.",
+    "evidence": "probes/p02_capacity.c: null-dst-sizing (cap=0) and null-dst-big-cap (cap=100) -> BUFFER_TOO_SMALL olen=3; null-dst-empty -> OK olen=0.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "match-original",
+    "why": "A Rattle slice cannot be NULL, so the port cannot reach this mode. For a zero-capacity buffer the port's verdict (Ok iff output is empty) equals the original's, so the diff shim is not affected even if malloc(0) returns NULL."
+  }
+]

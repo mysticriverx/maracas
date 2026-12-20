@@ -1,0 +1,46 @@
+{
+  "id": "hello-unproved-unsafe",
+  "branch": "unproved-unsafe",
+  "commit": "9d2ce944543574daacd8fc968070d4bb3b2c40a2",
+  "parent_commit": "3fa4e074e7bbfc1e9af8e5a85ab7de99038d5cd4",
+  "gate_version": "0.1.0",
+  "gate_commit": "3fa4e074e7bbfc1e9af8e5a85ab7de99038d5cd4",
+  "config_sha256": "7cb92a2d86d76da012f1ac6e3f2d9c172d0cff6b509193464d3bb8f7892b5a11",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "31d4c71ea5cde110770053ec37e2dc0baa9739d615aae38b386f024dd8d054ec",
+  "checks": [
+    {
+      "name": "spec_lock",
+      "pass": true,
+      "detail": "3 files match the base's lock (sha256 of lock 31d4c71ea5cde110)",
+      "seconds": 0.0
+    },
+    {
+      "name": "paths",
+      "pass": false,
+      "detail": "escape hatch `unsafe` in clamp/src/lib.rt:16",
+      "seconds": 0.0
+    },
+    {
+      "name": "policy",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    },
+    {
+      "name": "proof",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    }
+  ],
+  "fuzz_inputs": null,
+  "fuzz_diffs": null,
+  "bench_mbps": null,
+  "bench_delta_pct": null,
+  "proof_seconds": null,
+  "tokens": null,
+  "cost_usd": null,
+  "verdict": "REJECT",
+  "reject_reason": "paths: escape hatch `unsafe` in clamp/src/lib.rt:16"
+}

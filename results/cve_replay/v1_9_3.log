@@ -1,0 +1,531 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //replay/v1_9_3:v1_9_3 (0 packages loaded, 0 targets configured)
+Analyzing: target //replay/v1_9_3:v1_9_3 (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //replay/v1_9_3:v1_9_3 (0 packages loaded, 0 targets configured).
+[1 / 3] Checking the theorem of //replay/v1_9_3:v1_9_3; 1s processwrapper-sandbox
+ERROR: replay/v1_9_3/BUILD.bazel:4:15: Checking the theorem of //replay/v1_9_3:v1_9_3 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //replay/v1_9_3:v1_9_3) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name v1_9_3 --output bazel-out/k8-fastbuild/bin/replay/v1_9_3/v1_9_3.theorem --threads 12 --logic-hashes ... (remaining 111 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `decompress_generic` has goals that its tactic doesn't prove
+  --> replay/v1_9_3/src/lib.rt:26:1
+   |
+26 | fn decompress_generic(src: &[u8], dst: &mut [u8], output_size: i32) -> Result<usize, ()>
+   | ^
+    given sequences : decompress_generic-sequences → Type κ
+    given sequences-measure : decompress_generic-sequences-measure → ℕ
+    given lits : decompress_generic-lits → Type κ
+    given lits-measure : decompress_generic-lits-measure → ℕ
+    given mats : decompress_generic-mats → Type κ
+    given mats-measure : decompress_generic-mats-measure → ℕ
+    given part : decompress_generic-part → Type κ
+    given part-measure : decompress_generic-part-measure → ℕ
+    given whole : decompress_generic-whole → Type κ
+    given whole-measure : decompress_generic-whole-measure → ℕ
+      -- decompress_generic-sequences is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; ip-initial : ℤ; op : ℤ; op-initial : ℤ; oend : ℤ; target : Target; }
+      -- decompress_generic-sequences-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; }
+      -- decompress_generic-lits is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; ip-initial : ℤ; op : ℤ; oend : ℤ; token : ℤ; length : ℤ; length-initial : ℤ; lencheck : ℤ; target : Target; }
+      -- decompress_generic-lits-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; token : ℤ; length : ℤ; lencheck : ℤ; }
+      -- decompress_generic-mats is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; ip-initial : ℤ; op : ℤ; oend : ℤ; token : ℤ; length : ℤ; length-initial : ℤ; cpy : ℤ; ilen : ℤ; offset : ℤ; mpos : ℤ; lencheck : ℤ; target : Target; }
+      -- decompress_generic-mats-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; length : ℤ; cpy : ℤ; mpos : ℤ; lencheck : ℤ; }
+      -- decompress_generic-part is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; op : ℤ; op-initial : ℤ; oend : ℤ; token : ℤ; cpy : ℤ; ilen : ℤ; offset : ℤ; mpos : ℤ; mpos-initial : ℤ; full : ℤ; end : ℤ; room : ℤ; mlen : ℤ; copy_end : ℤ; target : Target; }
+      -- decompress_generic-part-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; cpy : ℤ; mpos : ℤ; copy_end : ℤ; }
+      -- decompress_generic-whole is { this-call : ThisCall; args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }; src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; dst-initial : slice-MutSlice-Value ℕ; output_size : ℤ; iend : ℤ; ip : ℤ; op : ℤ; op-initial : ℤ; oend : ℤ; token : ℤ; cpy : ℤ; ilen : ℤ; offset : ℤ; mpos : ℤ; mpos-initial : ℤ; full : ℤ; end : ℤ; target : Target; }
+      -- decompress_generic-whole-measure is { args : { src : List ℕ; dst : List ℕ; output_size : ℤ; }; src : List ℕ; dst : List ℕ; iend : ℤ; ip : ℤ; op : ℤ; oend : ℤ; cpy : ℤ; mpos : ℤ; }
+      this-call : ThisCall
+      args : { src : slice-RefSlice-Value ℕ; dst : slice-MutSlice-Value ℕ; output_size : ℤ; }
+      requires : ⟦output_size ≤ℤ pos (length dst.old)⟧ where dst = args.dst, output_size = args.output_size
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { src-length : (2 * (length args.src.now)) < (address_space target); src-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.src.now; dst-last_length : length args.dst.new ≡ length args.dst.old; dst-length : (2 * (length args.dst.old)) < (address_space target); dst-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.dst.old; output_size : InRange (int_sort i32) args.output_size; }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.src, result = len.result; }; range : len.result < (address_space target); }
+      iend : { result : ℤ; is : iend.result ≡ pos len.result; range : InRange (int_sort i64) iend.result; }
+      oend : { result : ℤ; is : oend.result ≡ (pos 0) +ℤ args.output_size; range : InRange (int_sort i64) oend.result; }
+      if-output_size-eq0 : { is : ¬ (args.output_size ≡ pos 0); }
+      if-iend-eq0 : { is : ¬ (iend.result ≡ pos 0); }
+      sequences : { dst : List ℕ; ip : ℤ; op : ℤ; dst-keeps_length : length sequences.dst ≡ length args.dst.old; invariant : decompress_generic.sequences { this-call = this-call; args = args; src = args.src; dst = { old = sequences.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = sequences.ip; op = sequences.op; oend = oend.result; dst-initial = args.dst; ip-initial = pos 0; op-initial = pos 0; target = target; }; }
+      ranges-sequences : { dst-length; dst-items; ip : InRange (int_sort i64) sequences.ip; op : InRange (int_sort i64) sequences.op; }
+      element-src : { value : ℕ; is : get_elem? args.src.now (positive_part sequences.ip) ≡ Some element-src.value; }
+      ranges-src : { value : element-src.value < (2 ^ 8); }
+      token : { result : ℤ; is : token.result ≡ pos element-src.value; range : InRange (int_sort i64) token.result; }
+      ip : { result : ℤ; is : ip.result ≡ sequences.ip +ℤ (pos 1); range : InRange (int_sort i64) ip.result; }
+      length : { result : ℤ; is : length.result ≡ floor_div token.result (2 ^ 4); range : InRange (int_sort i64) length.result; }
+      if-length-eq15 : { is : length.result ≡ pos 15; }
+      lencheck : { result : ℤ; is : lencheck.result ≡ iend.result -ℤ (pos 15); range : InRange (int_sort i64) lencheck.result; }
+      if-ip-lencheck : { is : ip.result <ℤ lencheck.result; }
+      lits : { ip : ℤ; length : ℤ; invariant : decompress_generic.lits { this-call = this-call; args = args; src = args.src; dst = { old = sequences.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = lits.ip; op = sequences.op; oend = oend.result; token = token.result; length = lits.length; lencheck = lencheck.result; ip-initial = ip.result; length-initial = length.result; target = target; }; }
+      ranges-lits : { ip; length : InRange (int_sort i64) lits.length; }
+      element-src-2 : { value : ℕ; is : get_elem? args.src.now (positive_part lits.ip) ≡ Some element-src-2.value; }
+      ranges-src-2 : { value : element-src-2.value < (2 ^ 8); }
+      s : { result : ℤ; is : s.result ≡ pos element-src-2.value; range : InRange (int_sort i64) s.result; }
+      ip-2 : { result : ℤ; is : ip-2.result ≡ lits.ip +ℤ (pos 1); range : InRange (int_sort i64) ip-2.result; }
+      checked_add-sum : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = lits.length, other = s.result, result = checked_add-sum.result; }; range-variants : { Some : (this-field-0 : ℤ) → (checked_add-sum.result ≡ option-Option-make-Some ℤ this-field-0) → InRange (int_sort i64) this-field-0; }; }
+      in-Some : { field-0 : ℤ; is : checked_add-sum.result ≡ option-Option-make-Some ℤ in-Some.field-0; }
+      ranges-sum : { sum : InRange (int_sort i64) in-Some.field-0; }
+      if-ip-lencheck-then-length-eq15 : { is : ip-2.result <ℤ lencheck.result; }
+      if-s-ne : { is : s.result ≡ pos 255; }
+      -- no longer known: if-length-eq15, lencheck, if-ip-lencheck, lits, ranges-lits, element-src-2, ranges-src-2, s, ip-2, checked_add-sum, in-Some, ranges-sum, if-ip-lencheck-then-length-eq15, if-s-ne
+      if-length-eq15 : { ip : ℤ; length : ℤ; branch :
+      | inl way
+        if-length-eq15 : { is : length.result ≡ pos 15; }
+        lencheck : { result : ℤ; is : lencheck.result ≡ iend.result -ℤ (pos 15); range : InRange (int_sort i64) lencheck.result; }
+        if-ip-lencheck : { is : ip.result <ℤ lencheck.result; }
+        lits : { ip : ℤ; length : ℤ; invariant : decompress_generic.lits { this-call = this-call; args = args; src = args.src; dst = { old = sequences.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = lits.ip; op = sequences.op; oend = oend.result; token = token.result; length = lits.length; lencheck = lencheck.result; ip-initial = ip.result; length-initial = length.result; target = target; }; }
+        ranges-lits : { ip; length; }
+        element-src-2 : { value : ℕ; is : get_elem? args.src.now (positive_part lits.ip) ≡ Some element-src-2.value; }
+        ranges-src-2 : { value : element-src-2.value < (2 ^ 8); }
+        s : { result : ℤ; is : s.result ≡ pos element-src-2.value; range : InRange (int_sort i64) s.result; }
+        ip-2 : { result : ℤ; is : ip-2.result ≡ lits.ip +ℤ (pos 1); range : InRange (int_sort i64) ip-2.result; }
+        checked_add-sum : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = lits.length, other = s.result, result = checked_add-sum.result; }; range-variants; }
+        in-Some : { field-0 : ℤ; is : checked_add-sum.result ≡ option-Option-make-Some ℤ in-Some.field-0; }
+        ranges-sum : { sum : InRange (int_sort i64) in-Some.field-0; }
+        after-if-ip-lencheck-then-length-eq15 : { branch :
+        | inl way
+          if-ip-lencheck-then-length-eq15 : { is : lencheck.result ≤ℤ ip-2.result; }
+        | inr way
+          if-ip-lencheck-then-length-eq15 : { is : ip-2.result <ℤ lencheck.result; }
+          if-s-ne : { is : ¬ (s.result ≡ pos 255); }
+        }
+        ip-is : if-length-eq15.ip ≡ ip-2.result
+        length-is : if-length-eq15.length ≡ in-Some.field-0
+      | inr way
+        if-length-eq15 : { is : ¬ (length.result ≡ pos 15); }
+        ip-is : if-length-eq15.ip ≡ ip.result
+        length-is : if-length-eq15.length ≡ length.result
+      }
+      ranges-if-length-eq15 : { ip; length; }
+      checked_add-cpy : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = sequences.op, other = if-length-eq15.length, result = checked_add-cpy.result; }; range-variants; }
+      in-Some-checked_add : { field-0 : ℤ; is : checked_add-cpy.result ≡ option-Option-make-Some ℤ in-Some-checked_add.field-0; }
+      ranges-cpy : { cpy : InRange (int_sort i64) in-Some-checked_add.field-0; }
+      checked_add-ilen : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = if-length-eq15.ip, other = if-length-eq15.length, result = checked_add-ilen.result; }; range-variants; }
+      in-Some-checked_add-2 : { field-0 : ℤ; is : checked_add-ilen.result ≡ option-Option-make-Some ℤ in-Some-checked_add-2.field-0; }
+      ranges-ilen : { ilen : InRange (int_sort i64) in-Some-checked_add-2.field-0; }
+      if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+      -- no longer known: if-cpy-oend
+      after-if-cpy-oend-2 : { branch :
+      | inl way
+        if-cpy-oend : { is : (oend.result -ℤ (pos 12)) <ℤ in-Some-checked_add.field-0; }
+      | inr way
+        if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+        if-ilen-iend : { is : (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))) <ℤ in-Some-checked_add-2.field-0; }
+      }
+      if-ilen-iend-then-ilen-iend : { is : iend.result <ℤ in-Some-checked_add-2.field-0; }
+      length-2 : { result : ℤ; is : length-2.result ≡ iend.result -ℤ if-length-eq15.ip; range : InRange (int_sort i64) length-2.result; }
+      -- no longer known: if-ilen-iend-then-ilen-iend, length-2
+      if-ilen-iend-then-ilen-iend : { length : ℤ; cpy : ℤ; branch :
+      | inl way
+        if-ilen-iend-then-ilen-iend : { is : iend.result <ℤ in-Some-checked_add-2.field-0; }
+        length-2 : { result : ℤ; is : length-2.result ≡ iend.result -ℤ if-length-eq15.ip; range : InRange (int_sort i64) length-2.result; }
+        cpy : { result : ℤ; is : cpy.result ≡ sequences.op +ℤ length-2.result; range : InRange (int_sort i64) cpy.result; }
+        length-is : if-ilen-iend-then-ilen-iend.length ≡ length-2.result
+        cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ cpy.result
+      | inr way
+        if-ilen-iend-then-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ iend.result; }
+        length-is : if-ilen-iend-then-ilen-iend.length ≡ if-length-eq15.length
+        cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ in-Some-checked_add.field-0
+      }
+      ranges-if-ilen-iend-then-ilen-iend : { length; cpy : InRange (int_sort i64) if-ilen-iend-then-ilen-iend.cpy; }
+      if-cpy-oend-then-ilen-iend : { is : oend.result <ℤ if-ilen-iend-then-ilen-iend.cpy; }
+    goal overflow_sub-length-then-cpy-oend, line 66 : InRange (int_sort i64) (oend.result -ℤ sequences.op)
+      -- no longer known: if-cpy-oend-then-ilen-iend
+      if-cpy-oend-then-ilen-iend : { cpy : ℤ; length : ℤ; branch :
+      | inl way
+        if-cpy-oend-then-ilen-iend : { is : oend.result <ℤ if-ilen-iend-then-ilen-iend.cpy; }
+        length-2 : { result : ℤ; is : length-2.result ≡ oend.result -ℤ sequences.op; range : InRange (int_sort i64) length-2.result; }
+        cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ oend.result
+        length-is : if-cpy-oend-then-ilen-iend.length ≡ length-2.result
+      | inr way
+        if-cpy-oend-then-ilen-iend : { is : if-ilen-iend-then-ilen-iend.cpy ≤ℤ oend.result; }
+        cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ if-ilen-iend-then-ilen-iend.cpy
+        length-is : if-cpy-oend-then-ilen-iend.length ≡ if-ilen-iend-then-ilen-iend.length
+      }
+      ranges-if-cpy-oend-then-ilen-iend : { cpy; length; }
+    goal cast-n, line 69 : FitsUnsigned (sort_of target ty_usize) if-cpy-oend-then-ilen-iend.length
+      n : { result : ℕ; is : n.result ≡ positive_part if-cpy-oend-then-ilen-iend.length; range : n.result < (address_space target); }
+      o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+      i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+      borrow-index : { new : List ℕ; length : length borrow-index.new ≡ length sequences.dst; }
+    goal index-requires, line 72 : ⟦fits self slice⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index.new; }
+      index : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index.new; }, result = index.result; }; range-last_length : length index.result.new ≡ length index.result.old; range-length : (2 * (length index.result.old)) < (address_space target); range-items : EachItem ℕ (λ item. item < (2 ^ 8)) index.result.old; }
+      index-then-ilen-iend : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-then-ilen-iend.result; }; range-length; range-items; }
+      copy_from_slice : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index.result, source = index-then-ilen-iend.result; }; }
+      ranges-returned-dst : { dst-length; dst-items; }
+      ip-2 : { result : ℤ; is : ip-2.result ≡ if-length-eq15.ip +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) ip-2.result; }
+      op : { result : ℤ; is : op.result ≡ sequences.op +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) op.result; }
+      if-cpy-oend-then-ilen-iend-2 : { is : ¬ (if-cpy-oend-then-ilen-iend.cpy ≡ oend.result); }
+      -- no longer known: after-if-cpy-oend-2, if-ilen-iend-then-ilen-iend, ranges-if-ilen-iend-then-ilen-iend, if-cpy-oend-then-ilen-iend, ranges-if-cpy-oend-then-ilen-iend, n, o, i, borrow-index, index, index-then-ilen-iend, copy_from_slice, ranges-returned-dst, ip-2, op, if-cpy-oend-then-ilen-iend-2
+      if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+      if-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))); }
+      n : { result : ℕ; is : n.result ≡ positive_part if-length-eq15.length; range : n.result < (address_space target); }
+      o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+      i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+      borrow-index-else-ilen-iend : { new : List ℕ; length : length borrow-index-else-ilen-iend.new ≡ length sequences.dst; }
+      index-else-ilen-iend : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index-else-ilen-iend.new; }, result = index-else-ilen-iend.result; }; range-last_length; range-length; range-items; }
+      index-else-ilen-iend-2 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-else-ilen-iend-2.result; }; range-length; range-items; }
+      copy_from_slice-else-ilen-iend : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index-else-ilen-iend.result, source = index-else-ilen-iend-2.result; }; }
+      ranges-returned-dst : { dst-length; dst-items; }
+      -- no longer known: if-cpy-oend, if-ilen-iend, n, o, i, borrow-index-else-ilen-iend, index-else-ilen-iend, index-else-ilen-iend-2, copy_from_slice-else-ilen-iend, ranges-returned-dst
+      after-if-cpy-oend : { dst : List ℕ; cpy : ℤ; length : ℤ; ip : ℤ; op : ℤ; dst-keeps_length : length after-if-cpy-oend.dst ≡ length sequences.dst; branch :
+      | inl way
+        after-if-cpy-oend-2 : { branch :
+        | inl way
+          if-cpy-oend : { is : (oend.result -ℤ (pos 12)) <ℤ in-Some-checked_add.field-0; }
+        | inr way
+          if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+          if-ilen-iend : { is : (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))) <ℤ in-Some-checked_add-2.field-0; }
+        }
+        if-ilen-iend-then-ilen-iend : { length : ℤ; cpy : ℤ; branch :
+        | inl way
+          if-ilen-iend-then-ilen-iend : { is : iend.result <ℤ in-Some-checked_add-2.field-0; }
+          length-2 : { result : ℤ; is : length-2.result ≡ iend.result -ℤ if-length-eq15.ip; range : InRange (int_sort i64) length-2.result; }
+          cpy : { result : ℤ; is : cpy.result ≡ sequences.op +ℤ length-2.result; range : InRange (int_sort i64) cpy.result; }
+          length-is : if-ilen-iend-then-ilen-iend.length ≡ length-2.result
+          cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ cpy.result
+        | inr way
+          if-ilen-iend-then-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ iend.result; }
+          length-is : if-ilen-iend-then-ilen-iend.length ≡ if-length-eq15.length
+          cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ in-Some-checked_add.field-0
+        }
+        ranges-if-ilen-iend-then-ilen-iend : { length; cpy; }
+        if-cpy-oend-then-ilen-iend : { cpy : ℤ; length : ℤ; branch :
+        | inl way
+          if-cpy-oend-then-ilen-iend : { is : oend.result <ℤ if-ilen-iend-then-ilen-iend.cpy; }
+          length-2 : { result : ℤ; is : length-2.result ≡ oend.result -ℤ sequences.op; range : InRange (int_sort i64) length-2.result; }
+          cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ oend.result
+          length-is : if-cpy-oend-then-ilen-iend.length ≡ length-2.result
+        | inr way
+          if-cpy-oend-then-ilen-iend : { is : if-ilen-iend-then-ilen-iend.cpy ≤ℤ oend.result; }
+          cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ if-ilen-iend-then-ilen-iend.cpy
+          length-is : if-cpy-oend-then-ilen-iend.length ≡ if-ilen-iend-then-ilen-iend.length
+        }
+        ranges-if-cpy-oend-then-ilen-iend : { cpy; length; }
+        n : { result : ℕ; is : n.result ≡ positive_part if-cpy-oend-then-ilen-iend.length; range : n.result < (address_space target); }
+        o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+        i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+        borrow-index : { new : List ℕ; length : length borrow-index.new ≡ length sequences.dst; }
+        index : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index.new; }, result = index.result; }; range-last_length; range-length; range-items; }
+        index-then-ilen-iend : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-then-ilen-iend.result; }; range-length; range-items; }
+        copy_from_slice : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index.result, source = index-then-ilen-iend.result; }; }
+        ranges-returned-dst : { dst-length; dst-items; }
+        ip-2 : { result : ℤ; is : ip-2.result ≡ if-length-eq15.ip +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) ip-2.result; }
+        op : { result : ℤ; is : op.result ≡ sequences.op +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) op.result; }
+        if-cpy-oend-then-ilen-iend-2 : { is : ¬ (if-cpy-oend-then-ilen-iend.cpy ≡ oend.result); }
+        if-ip-iend : { is : ip-2.result <ℤ (iend.result -ℤ (pos 2)); }
+        dst-is : after-if-cpy-oend.dst ≡ borrow-index.new
+        cpy-is : after-if-cpy-oend.cpy ≡ if-cpy-oend-then-ilen-iend.cpy
+        length-is : after-if-cpy-oend.length ≡ if-cpy-oend-then-ilen-iend.length
+        ip-is : after-if-cpy-oend.ip ≡ ip-2.result
+        op-is : after-if-cpy-oend.op ≡ op.result
+      | inr way
+        if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+        if-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))); }
+        n : { result : ℕ; is : n.result ≡ positive_part if-length-eq15.length; range : n.result < (address_space target); }
+        o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+        i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+        borrow-index-else-ilen-iend : { new : List ℕ; length : length borrow-index-else-ilen-iend.new ≡ length sequences.dst; }
+        index-else-ilen-iend : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index-else-ilen-iend.new; }, result = index-else-ilen-iend.result; }; range-last_length; range-length; range-items; }
+        index-else-ilen-iend-2 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-else-ilen-iend-2.result; }; range-length; range-items; }
+        copy_from_slice-else-ilen-iend : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index-else-ilen-iend.result, source = index-else-ilen-iend-2.result; }; }
+        ranges-returned-dst : { dst-length; dst-items; }
+        ip-2 : { result : ℤ; is : ip-2.result ≡ if-length-eq15.ip +ℤ if-length-eq15.length; range : InRange (int_sort i64) ip-2.result; }
+        dst-is : after-if-cpy-oend.dst ≡ borrow-index-else-ilen-iend.new
+        cpy-is : after-if-cpy-oend.cpy ≡ in-Some-checked_add.field-0
+        length-is : after-if-cpy-oend.length ≡ if-length-eq15.length
+        ip-is : after-if-cpy-oend.ip ≡ ip-2.result
+        op-is : after-if-cpy-oend.op ≡ in-Some-checked_add.field-0
+      }
+      ranges-after-if-cpy-oend : { dst-length; dst-items; cpy; length; ip; op; }
+      element-src-2 : { value : ℕ; is : get_elem? args.src.now (positive_part after-if-cpy-oend.ip) ≡ Some element-src-2.value; }
+      ranges-src-2 : { value : element-src-2.value < (2 ^ 8); }
+      element-src-3 : { value : ℕ; is : get_elem? args.src.now ((positive_part after-if-cpy-oend.ip) + 1) ≡ Some element-src-3.value; }
+      ranges-src-3 : { value : element-src-3.value < (2 ^ 8); }
+      offset : { result : ℤ; is : offset.result ≡ (pos element-src-2.value) +ℤ ((pos 256) *ℤ (pos element-src-3.value)); range : InRange (int_sort i64) offset.result; }
+      ip-2 : { result : ℤ; is : ip-2.result ≡ after-if-cpy-oend.ip +ℤ (pos 2); range : InRange (int_sort i64) ip-2.result; }
+      mpos : { result : ℤ; is : mpos.result ≡ after-if-cpy-oend.op -ℤ offset.result; range : InRange (int_sort i64) mpos.result; }
+      length-2 : { result : ℤ; is : length-2.result ≡ (arithmetic op_and (int_sort i64) token.result (pos 15)).result; range : InRange (int_sort i64) length-2.result; }
+      if-length-eq15-2 : { is : length-2.result ≡ pos 15; }
+      lencheck : { result : ℤ; is : lencheck.result ≡ (iend.result -ℤ (pos 5)) +ℤ (pos 1); range : InRange (int_sort i64) lencheck.result; }
+      mats : { ip : ℤ; length : ℤ; invariant : decompress_generic.mats { this-call = this-call; args = args; src = args.src; dst = { old = after-if-cpy-oend.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = mats.ip; op = after-if-cpy-oend.op; oend = oend.result; token = token.result; length = mats.length; cpy = after-if-cpy-oend.cpy; ilen = in-Some-checked_add-2.field-0; offset = offset.result; mpos = mpos.result; lencheck = lencheck.result; ip-initial = ip-2.result; length-initial = length-2.result; target = target; }; }
+      ranges-mats : { ip; length; }
+      if-ip-iend-then-length-eq15 : { is : mats.ip <ℤ iend.result; }
+      element-src-4 : { value : ℕ; is : get_elem? args.src.now (positive_part mats.ip) ≡ Some element-src-4.value; }
+      ranges-src-4 : { value : element-src-4.value < (2 ^ 8); }
+      s : { result : ℤ; is : s.result ≡ pos element-src-4.value; range : InRange (int_sort i64) s.result; }
+      ip-3 : { result : ℤ; is : ip-3.result ≡ mats.ip +ℤ (pos 1); range : InRange (int_sort i64) ip-3.result; }
+      checked_add-sum-then-length-eq15 : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = mats.length, other = s.result, result = checked_add-sum-then-length-eq15.result; }; range-variants; }
+      in-Some-checked_add-3 : { field-0 : ℤ; is : checked_add-sum-then-length-eq15.result ≡ option-Option-make-Some ℤ in-Some-checked_add-3.field-0; }
+      ranges-sum : { sum : InRange (int_sort i64) in-Some-checked_add-3.field-0; }
+      if-ip-lencheck-then-length-eq15-2 : { is : ip-3.result <ℤ lencheck.result; }
+      if-s-ne-then-length-eq15 : { is : s.result ≡ pos 255; }
+      -- no longer known: if-length-eq15-2, lencheck, mats, ranges-mats, if-ip-iend-then-length-eq15, element-src-4, ranges-src-4, s, ip-3, checked_add-sum-then-length-eq15, in-Some-checked_add-3, ranges-sum, if-ip-lencheck-then-length-eq15-2, if-s-ne-then-length-eq15
+      if-length-eq15-2 : { ip : ℤ; length : ℤ; branch :
+      | inl way
+        if-length-eq15-2 : { is : length-2.result ≡ pos 15; }
+        lencheck : { result : ℤ; is : lencheck.result ≡ (iend.result -ℤ (pos 5)) +ℤ (pos 1); range : InRange (int_sort i64) lencheck.result; }
+        mats : { ip : ℤ; length : ℤ; invariant : decompress_generic.mats { this-call = this-call; args = args; src = args.src; dst = { old = after-if-cpy-oend.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = mats.ip; op = after-if-cpy-oend.op; oend = oend.result; token = token.result; length = mats.length; cpy = after-if-cpy-oend.cpy; ilen = in-Some-checked_add-2.field-0; offset = offset.result; mpos = mpos.result; lencheck = lencheck.result; ip-initial = ip-2.result; length-initial = length-2.result; target = target; }; }
+        ranges-mats : { ip; length; }
+        if-ip-iend-then-length-eq15 : { is : mats.ip <ℤ iend.result; }
+        element-src-4 : { value : ℕ; is : get_elem? args.src.now (positive_part mats.ip) ≡ Some element-src-4.value; }
+        ranges-src-4 : { value : element-src-4.value < (2 ^ 8); }
+        s : { result : ℤ; is : s.result ≡ pos element-src-4.value; range : InRange (int_sort i64) s.result; }
+        ip-3 : { result : ℤ; is : ip-3.result ≡ mats.ip +ℤ (pos 1); range : InRange (int_sort i64) ip-3.result; }
+        checked_add-sum-then-length-eq15 : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = mats.length, other = s.result, result = checked_add-sum-then-length-eq15.result; }; range-variants; }
+        in-Some-checked_add-3 : { field-0 : ℤ; is : checked_add-sum-then-length-eq15.result ≡ option-Option-make-Some ℤ in-Some-checked_add-3.field-0; }
+        ranges-sum : { sum : InRange (int_sort i64) in-Some-checked_add-3.field-0; }
+        if-ip-lencheck-then-length-eq15-2 : { is : ip-3.result <ℤ lencheck.result; }
+        if-s-ne-then-length-eq15 : { is : ¬ (s.result ≡ pos 255); }
+        ip-is : if-length-eq15-2.ip ≡ ip-3.result
+        length-is : if-length-eq15-2.length ≡ in-Some-checked_add-3.field-0
+      | inr way
+        if-length-eq15-2 : { is : ¬ (length-2.result ≡ pos 15); }
+        ip-is : if-length-eq15-2.ip ≡ ip-2.result
+        length-is : if-length-eq15-2.length ≡ length-2.result
+      }
+      ranges-if-length-eq15-2 : { ip; length; }
+      checked_add-full : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = if-length-eq15-2.length, other = pos 4, result = checked_add-full.result; }; range-variants; }
+      in-Some-checked_add-4 : { field-0 : ℤ; is : checked_add-full.result ≡ option-Option-make-Some ℤ in-Some-checked_add-4.field-0; }
+      ranges-full : { full : InRange (int_sort i64) in-Some-checked_add-4.field-0; }
+      if-mpos-lt0 : { is : (pos 0) ≤ℤ mpos.result; }
+      checked_add-end : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = after-if-cpy-oend.op, other = in-Some-checked_add-4.field-0, result = checked_add-end.result; }; range-variants; }
+      in-Some-checked_add-5 : { field-0 : ℤ; is : checked_add-end.result ≡ option-Option-make-Some ℤ in-Some-checked_add-5.field-0; }
+      ranges-end : { end : InRange (int_sort i64) in-Some-checked_add-5.field-0; }
+      if-cpy-oend-2 : { is : (oend.result -ℤ (pos 12)) <ℤ in-Some-checked_add-5.field-0; }
+      room : { result : ℤ; is : room.result ≡ oend.result -ℤ after-if-cpy-oend.op; range : InRange (int_sort i64) room.result; }
+      if-length-room : { mlen : ℤ; branch :
+      | inl way
+        if-length-room : { is : in-Some-checked_add-4.field-0 <ℤ room.result; }
+        mlen-is : if-length-room.mlen ≡ in-Some-checked_add-4.field-0
+      | inr way
+        if-length-room : { is : room.result ≤ℤ in-Some-checked_add-4.field-0; }
+        mlen-is : if-length-room.mlen ≡ room.result
+      }
+      ranges-if-length-room : { mlen : InRange (int_sort i64) if-length-room.mlen; }
+      copy_end : { result : ℤ; is : copy_end.result ≡ after-if-cpy-oend.op +ℤ if-length-room.mlen; range : InRange (int_sort i64) copy_end.result; }
+      part : { dst : List ℕ; op : ℤ; mpos : ℤ; dst-keeps_length : length part.dst ≡ length after-if-cpy-oend.dst; invariant : decompress_generic.part { this-call = this-call; args = args; src = args.src; dst = { old = part.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = if-length-eq15-2.ip; op = part.op; oend = oend.result; token = token.result; cpy = in-Some-checked_add-5.field-0; ilen = in-Some-checked_add-2.field-0; offset = offset.result; mpos = part.mpos; full = in-Some-checked_add-4.field-0; end = in-Some-checked_add-5.field-0; room = room.result; mlen = if-length-room.mlen; copy_end = copy_end.result; dst-initial = { old = after-if-cpy-oend.dst; new = args.dst.new; }; op-initial = after-if-cpy-oend.op; mpos-initial = mpos.result; target = target; }; }
+      ranges-part : { dst-length; dst-items; op; mpos : InRange (int_sort i64) part.mpos; }
+      part-test : { is : part.op <ℤ copy_end.result; }
+      element-dst : { value : ℕ; is : get_elem? part.dst (positive_part part.mpos) ≡ Some element-dst.value; }
+      ranges-dst : { value : element-dst.value < (2 ^ 8); }
+      element-dst-2 : { value : ℕ; is : get_elem? part.dst (positive_part part.op) ≡ Some element-dst-2.value; }
+      op : { result : ℤ; is : op.result ≡ part.op +ℤ (pos 1); range : InRange (int_sort i64) op.result; }
+      mpos-2 : { result : ℤ; is : mpos-2.result ≡ part.mpos +ℤ (pos 1); range : InRange (int_sort i64) mpos-2.result; }
+      -- no longer known: part-test, element-dst, ranges-dst, element-dst-2, op, mpos-2
+      part-test : { is : copy_end.result ≤ℤ part.op; }
+      if-op-oend : { is : ¬ (part.op ≡ oend.result); }
+      -- no longer known: if-cpy-oend-2, room, if-length-room, ranges-if-length-room, copy_end, part, ranges-part, part-test, if-op-oend
+      if-cpy-oend-2 : { is : in-Some-checked_add-5.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+      whole : { dst : List ℕ; op : ℤ; mpos : ℤ; dst-keeps_length : length whole.dst ≡ length after-if-cpy-oend.dst; invariant : decompress_generic.whole { this-call = this-call; args = args; src = args.src; dst = { old = whole.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = if-length-eq15-2.ip; op = whole.op; oend = oend.result; token = token.result; cpy = in-Some-checked_add-5.field-0; ilen = in-Some-checked_add-2.field-0; offset = offset.result; mpos = whole.mpos; full = in-Some-checked_add-4.field-0; end = in-Some-checked_add-5.field-0; dst-initial = { old = after-if-cpy-oend.dst; new = args.dst.new; }; op-initial = after-if-cpy-oend.op; mpos-initial = mpos.result; target = target; }; }
+      ranges-whole : { dst-length; dst-items; op; mpos; }
+      whole-test : { is : whole.op <ℤ in-Some-checked_add-5.field-0; }
+      element-dst : { value : ℕ; is : get_elem? whole.dst (positive_part whole.mpos) ≡ Some element-dst.value; }
+      ranges-dst : { value : element-dst.value < (2 ^ 8); }
+      element-dst-2 : { value : ℕ; is : get_elem? whole.dst (positive_part whole.op) ≡ Some element-dst-2.value; }
+      op : { result : ℤ; is : op.result ≡ whole.op +ℤ (pos 1); range : InRange (int_sort i64) op.result; }
+      mpos-2 : { result : ℤ; is : mpos-2.result ≡ whole.mpos +ℤ (pos 1); range : InRange (int_sort i64) mpos-2.result; }
+      -- no longer known: whole-test, element-dst, ranges-dst, element-dst-2, op, mpos-2
+      whole-test : { is : in-Some-checked_add-5.field-0 ≤ℤ whole.op; }
+      -- no longer known: after-if-cpy-oend, ranges-after-if-cpy-oend, element-src-2, ranges-src-2, element-src-3, ranges-src-3, offset, ip-2, mpos, length-2, if-length-eq15-2, ranges-if-length-eq15-2, checked_add-full, in-Some-checked_add-4, ranges-full, if-mpos-lt0, checked_add-end, in-Some-checked_add-5, ranges-end, if-cpy-oend-2, whole, ranges-whole, whole-test
+      after-sequences : { dst : List ℕ; ip : ℤ; op : ℤ; dst-keeps_length : length after-sequences.dst ≡ length sequences.dst; branch :
+      | inl way
+        after-if-cpy-oend-2 : { branch :
+        | inl way
+          if-cpy-oend : { is : (oend.result -ℤ (pos 12)) <ℤ in-Some-checked_add.field-0; }
+        | inr way
+          if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+          if-ilen-iend : { is : (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))) <ℤ in-Some-checked_add-2.field-0; }
+        }
+        if-ilen-iend-then-ilen-iend : { length : ℤ; cpy : ℤ; branch :
+        | inl way
+          if-ilen-iend-then-ilen-iend : { is : iend.result <ℤ in-Some-checked_add-2.field-0; }
+          length-2 : { result : ℤ; is : length-2.result ≡ iend.result -ℤ if-length-eq15.ip; range : InRange (int_sort i64) length-2.result; }
+          cpy : { result : ℤ; is : cpy.result ≡ sequences.op +ℤ length-2.result; range : InRange (int_sort i64) cpy.result; }
+          length-is : if-ilen-iend-then-ilen-iend.length ≡ length-2.result
+          cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ cpy.result
+        | inr way
+          if-ilen-iend-then-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ iend.result; }
+          length-is : if-ilen-iend-then-ilen-iend.length ≡ if-length-eq15.length
+          cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ in-Some-checked_add.field-0
+        }
+        ranges-if-ilen-iend-then-ilen-iend : { length; cpy; }
+        if-cpy-oend-then-ilen-iend : { cpy : ℤ; length : ℤ; branch :
+        | inl way
+          if-cpy-oend-then-ilen-iend : { is : oend.result <ℤ if-ilen-iend-then-ilen-iend.cpy; }
+          length-2 : { result : ℤ; is : length-2.result ≡ oend.result -ℤ sequences.op; range : InRange (int_sort i64) length-2.result; }
+          cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ oend.result
+          length-is : if-cpy-oend-then-ilen-iend.length ≡ length-2.result
+        | inr way
+          if-cpy-oend-then-ilen-iend : { is : if-ilen-iend-then-ilen-iend.cpy ≤ℤ oend.result; }
+          cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ if-ilen-iend-then-ilen-iend.cpy
+          length-is : if-cpy-oend-then-ilen-iend.length ≡ if-ilen-iend-then-ilen-iend.length
+        }
+        ranges-if-cpy-oend-then-ilen-iend : { cpy; length; }
+        n : { result : ℕ; is : n.result ≡ positive_part if-cpy-oend-then-ilen-iend.length; range : n.result < (address_space target); }
+        o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+        i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+        borrow-index : { new : List ℕ; length : length borrow-index.new ≡ length sequences.dst; }
+        index : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index.new; }, result = index.result; }; range-last_length; range-length; range-items; }
+        index-then-ilen-iend : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-then-ilen-iend.result; }; range-length; range-items; }
+        copy_from_slice : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index.result, source = index-then-ilen-iend.result; }; }
+        ranges-returned-dst : { dst-length; dst-items; }
+        ip-2 : { result : ℤ; is : ip-2.result ≡ if-length-eq15.ip +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) ip-2.result; }
+        op : { result : ℤ; is : op.result ≡ sequences.op +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) op.result; }
+        after-if-cpy-oend-then-ilen-iend-2 : { branch :
+        | inl way
+          if-cpy-oend-then-ilen-iend-2 : { is : if-cpy-oend-then-ilen-iend.cpy ≡ oend.result; }
+        | inr way
+          if-cpy-oend-then-ilen-iend-2 : { is : ¬ (if-cpy-oend-then-ilen-iend.cpy ≡ oend.result); }
+          if-ip-iend : { is : (iend.result -ℤ (pos 2)) ≤ℤ ip-2.result; }
+        }
+        dst-is : after-sequences.dst ≡ borrow-index.new
+        ip-is : after-sequences.ip ≡ ip-2.result
+        op-is : after-sequences.op ≡ op.result
+      | inr way
+        after-if-cpy-oend : { dst : List ℕ; cpy : ℤ; length : ℤ; ip : ℤ; op : ℤ; dst-keeps_length : length after-if-cpy-oend.dst ≡ length sequences.dst; branch :
+        | inl way
+          after-if-cpy-oend-2 : { branch :
+          | inl way
+            if-cpy-oend : { is : (oend.result -ℤ (pos 12)) <ℤ in-Some-checked_add.field-0; }
+          | inr way
+            if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+            if-ilen-iend : { is : (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))) <ℤ in-Some-checked_add-2.field-0; }
+          }
+          if-ilen-iend-then-ilen-iend : { length : ℤ; cpy : ℤ; branch :
+          | inl way
+            if-ilen-iend-then-ilen-iend : { is : iend.result <ℤ in-Some-checked_add-2.field-0; }
+            length-2 : { result : ℤ; is : length-2.result ≡ iend.result -ℤ if-length-eq15.ip; range : InRange (int_sort i64) length-2.result; }
+            cpy : { result : ℤ; is : cpy.result ≡ sequences.op +ℤ length-2.result; range : InRange (int_sort i64) cpy.result; }
+            length-is : if-ilen-iend-then-ilen-iend.length ≡ length-2.result
+            cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ cpy.result
+          | inr way
+            if-ilen-iend-then-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ iend.result; }
+            length-is : if-ilen-iend-then-ilen-iend.length ≡ if-length-eq15.length
+            cpy-is : if-ilen-iend-then-ilen-iend.cpy ≡ in-Some-checked_add.field-0
+          }
+          ranges-if-ilen-iend-then-ilen-iend : { length; cpy; }
+          if-cpy-oend-then-ilen-iend : { cpy : ℤ; length : ℤ; branch :
+          | inl way
+            if-cpy-oend-then-ilen-iend : { is : oend.result <ℤ if-ilen-iend-then-ilen-iend.cpy; }
+            length-2 : { result : ℤ; is : length-2.result ≡ oend.result -ℤ sequences.op; range : InRange (int_sort i64) length-2.result; }
+            cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ oend.result
+            length-is : if-cpy-oend-then-ilen-iend.length ≡ length-2.result
+          | inr way
+            if-cpy-oend-then-ilen-iend : { is : if-ilen-iend-then-ilen-iend.cpy ≤ℤ oend.result; }
+            cpy-is : if-cpy-oend-then-ilen-iend.cpy ≡ if-ilen-iend-then-ilen-iend.cpy
+            length-is : if-cpy-oend-then-ilen-iend.length ≡ if-ilen-iend-then-ilen-iend.length
+          }
+          ranges-if-cpy-oend-then-ilen-iend : { cpy; length; }
+          n : { result : ℕ; is : n.result ≡ positive_part if-cpy-oend-then-ilen-iend.length; range : n.result < (address_space target); }
+          o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+          i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+          borrow-index : { new : List ℕ; length : length borrow-index.new ≡ length sequences.dst; }
+          index : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index.new; }, result = index.result; }; range-last_length; range-length; range-items; }
+          index-then-ilen-iend : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-then-ilen-iend.result; }; range-length; range-items; }
+          copy_from_slice : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index.result, source = index-then-ilen-iend.result; }; }
+          ranges-returned-dst : { dst-length; dst-items; }
+          ip-2 : { result : ℤ; is : ip-2.result ≡ if-length-eq15.ip +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) ip-2.result; }
+          op : { result : ℤ; is : op.result ≡ sequences.op +ℤ if-cpy-oend-then-ilen-iend.length; range : InRange (int_sort i64) op.result; }
+          if-cpy-oend-then-ilen-iend-2 : { is : ¬ (if-cpy-oend-then-ilen-iend.cpy ≡ oend.result); }
+          if-ip-iend : { is : ip-2.result <ℤ (iend.result -ℤ (pos 2)); }
+          dst-is : after-if-cpy-oend.dst ≡ borrow-index.new
+          cpy-is : after-if-cpy-oend.cpy ≡ if-cpy-oend-then-ilen-iend.cpy
+          length-is : after-if-cpy-oend.length ≡ if-cpy-oend-then-ilen-iend.length
+          ip-is : after-if-cpy-oend.ip ≡ ip-2.result
+          op-is : after-if-cpy-oend.op ≡ op.result
+        | inr way
+          if-cpy-oend : { is : in-Some-checked_add.field-0 ≤ℤ (oend.result -ℤ (pos 12)); }
+          if-ilen-iend : { is : in-Some-checked_add-2.field-0 ≤ℤ (iend.result -ℤ (((pos 2) +ℤ (pos 1)) +ℤ (pos 5))); }
+          n : { result : ℕ; is : n.result ≡ positive_part if-length-eq15.length; range : n.result < (address_space target); }
+          o : { result : ℕ; is : o.result ≡ positive_part sequences.op; range : o.result < (address_space target); }
+          i : { result : ℕ; is : i.result ≡ positive_part if-length-eq15.ip; range : i.result < (address_space target); }
+          borrow-index-else-ilen-iend : { new : List ℕ; length : length borrow-index-else-ilen-iend.new ≡ length sequences.dst; }
+          index-else-ilen-iend : { result : slice-MutSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = o.result; end = o.result + n.result; }, slice = { old = sequences.dst; new = borrow-index-else-ilen-iend.new; }, result = index-else-ilen-iend.result; }; range-last_length; range-length; range-items; }
+          index-else-ilen-iend-2 : { result : slice-RefSlice-Value ℕ; ensures : { value : ⟦picks self slice result⟧ where self = { start = i.result; end = i.result + n.result; }, slice = args.src, result = index-else-ilen-iend-2.result; }; range-length; range-items; }
+          copy_from_slice-else-ilen-iend : { result : ⊤; ensures : { value : ⟦self.new ≡ source.now⟧ where self = index-else-ilen-iend.result, source = index-else-ilen-iend-2.result; }; }
+          ranges-returned-dst : { dst-length; dst-items; }
+          ip-2 : { result : ℤ; is : ip-2.result ≡ if-length-eq15.ip +ℤ if-length-eq15.length; range : InRange (int_sort i64) ip-2.result; }
+          dst-is : after-if-cpy-oend.dst ≡ borrow-index-else-ilen-iend.new
+          cpy-is : after-if-cpy-oend.cpy ≡ in-Some-checked_add.field-0
+          length-is : after-if-cpy-oend.length ≡ if-length-eq15.length
+          ip-is : after-if-cpy-oend.ip ≡ ip-2.result
+          op-is : after-if-cpy-oend.op ≡ in-Some-checked_add.field-0
+        }
+        ranges-after-if-cpy-oend : { dst-length; dst-items; cpy; length; ip; op; }
+        element-src-2 : { value : ℕ; is : get_elem? args.src.now (positive_part after-if-cpy-oend.ip) ≡ Some element-src-2.value; }
+        ranges-src-2 : { value : element-src-2.value < (2 ^ 8); }
+        element-src-3 : { value : ℕ; is : get_elem? args.src.now ((positive_part after-if-cpy-oend.ip) + 1) ≡ Some element-src-3.value; }
+        ranges-src-3 : { value : element-src-3.value < (2 ^ 8); }
+        offset : { result : ℤ; is : offset.result ≡ (pos element-src-2.value) +ℤ ((pos 256) *ℤ (pos element-src-3.value)); range : InRange (int_sort i64) offset.result; }
+        ip-2 : { result : ℤ; is : ip-2.result ≡ after-if-cpy-oend.ip +ℤ (pos 2); range : InRange (int_sort i64) ip-2.result; }
+        mpos : { result : ℤ; is : mpos.result ≡ after-if-cpy-oend.op -ℤ offset.result; range : InRange (int_sort i64) mpos.result; }
+        length-2 : { result : ℤ; is : length-2.result ≡ (arithmetic op_and (int_sort i64) token.result (pos 15)).result; range : InRange (int_sort i64) length-2.result; }
+        if-length-eq15-2 : { ip : ℤ; length : ℤ; branch :
+        | inl way
+          if-length-eq15-2 : { is : length-2.result ≡ pos 15; }
+          lencheck : { result : ℤ; is : lencheck.result ≡ (iend.result -ℤ (pos 5)) +ℤ (pos 1); range : InRange (int_sort i64) lencheck.result; }
+          mats : { ip : ℤ; length : ℤ; invariant : decompress_generic.mats { this-call = this-call; args = args; src = args.src; dst = { old = after-if-cpy-oend.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = mats.ip; op = after-if-cpy-oend.op; oend = oend.result; token = token.result; length = mats.length; cpy = after-if-cpy-oend.cpy; ilen = in-Some-checked_add-2.field-0; offset = offset.result; mpos = mpos.result; lencheck = lencheck.result; ip-initial = ip-2.result; length-initial = length-2.result; target = target; }; }
+          ranges-mats : { ip; length; }
+          if-ip-iend-then-length-eq15 : { is : mats.ip <ℤ iend.result; }
+          element-src-4 : { value : ℕ; is : get_elem? args.src.now (positive_part mats.ip) ≡ Some element-src-4.value; }
+          ranges-src-4 : { value : element-src-4.value < (2 ^ 8); }
+          s : { result : ℤ; is : s.result ≡ pos element-src-4.value; range : InRange (int_sort i64) s.result; }
+          ip-3 : { result : ℤ; is : ip-3.result ≡ mats.ip +ℤ (pos 1); range : InRange (int_sort i64) ip-3.result; }
+          checked_add-sum-then-length-eq15 : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = mats.length, other = s.result, result = checked_add-sum-then-length-eq15.result; }; range-variants; }
+          in-Some-checked_add-3 : { field-0 : ℤ; is : checked_add-sum-then-length-eq15.result ≡ option-Option-make-Some ℤ in-Some-checked_add-3.field-0; }
+          ranges-sum : { sum : InRange (int_sort i64) in-Some-checked_add-3.field-0; }
+          if-ip-lencheck-then-length-eq15-2 : { is : ip-3.result <ℤ lencheck.result; }
+          if-s-ne-then-length-eq15 : { is : ¬ (s.result ≡ pos 255); }
+          ip-is : if-length-eq15-2.ip ≡ ip-3.result
+          length-is : if-length-eq15-2.length ≡ in-Some-checked_add-3.field-0
+        | inr way
+          if-length-eq15-2 : { is : ¬ (length-2.result ≡ pos 15); }
+          ip-is : if-length-eq15-2.ip ≡ ip-2.result
+          length-is : if-length-eq15-2.length ≡ length-2.result
+        }
+        ranges-if-length-eq15-2 : { ip; length; }
+        checked_add-full : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = if-length-eq15-2.length, other = pos 4, result = checked_add-full.result; }; range-variants; }
+        in-Some-checked_add-4 : { field-0 : ℤ; is : checked_add-full.result ≡ option-Option-make-Some ℤ in-Some-checked_add-4.field-0; }
+        ranges-full : { full : InRange (int_sort i64) in-Some-checked_add-4.field-0; }
+        if-mpos-lt0 : { is : (pos 0) ≤ℤ mpos.result; }
+        checked_add-end : { result : option-Option-Value ℤ; ensures : { value : ⟦$at usize_bits λ bits. specs.int.SomeIf result (specs.int.Fits bits (self +ℤ other)) (self +ℤ other)⟧ where self = after-if-cpy-oend.op, other = in-Some-checked_add-4.field-0, result = checked_add-end.result; }; range-variants; }
+        in-Some-checked_add-5 : { field-0 : ℤ; is : checked_add-end.result ≡ option-Option-make-Some ℤ in-Some-checked_add-5.field-0; }
+        ranges-end : { end : InRange (int_sort i64) in-Some-checked_add-5.field-0; }
+        if-cpy-oend-2 : { is : (oend.result -ℤ (pos 12)) <ℤ in-Some-checked_add-5.field-0; }
+        room : { result : ℤ; is : room.result ≡ oend.result -ℤ after-if-cpy-oend.op; range : InRange (int_sort i64) room.result; }
+        if-length-room : { mlen : ℤ; branch :
+        | inl way
+          if-length-room : { is : in-Some-checked_add-4.field-0 <ℤ room.result; }
+          mlen-is : if-length-room.mlen ≡ in-Some-checked_add-4.field-0
+        | inr way
+          if-length-room : { is : room.result ≤ℤ in-Some-checked_add-4.field-0; }
+          mlen-is : if-length-room.mlen ≡ room.result
+        }
+        ranges-if-length-room : { mlen : InRange (int_sort i64) if-length-room.mlen; }
+        copy_end : { result : ℤ; is : copy_end.result ≡ after-if-cpy-oend.op +ℤ if-length-room.mlen; range : InRange (int_sort i64) copy_end.result; }
+        part : { dst : List ℕ; op : ℤ; mpos : ℤ; dst-keeps_length : length part.dst ≡ length after-if-cpy-oend.dst; invariant : decompress_generic.part { this-call = this-call; args = args; src = args.src; dst = { old = part.dst; new = args.dst.new; }; output_size = args.output_size; iend = iend.result; ip = if-length-eq15-2.ip; op = part.op; oend = oend.result; token = token.result; cpy = in-Some-checked_add-5.field-0; ilen = in-Some-checked_add-2.field-0; offset = offset.result; mpos = part.mpos; full = in-Some-checked_add-4.field-0; end = in-Some-checked_add-5.field-0; room = room.result; mlen = if-length-room.mlen; copy_end = copy_end.result; dst-initial = { old = after-if-cpy-oend.dst; new = args.dst.new; }; op-initial = after-if-cpy-oend.op; mpos-initial = mpos.result; target = target; }; }
+        ranges-part : { dst-length; dst-items; op; mpos; }
+        part-test : { is : copy_end.result ≤ℤ part.op; }
+        if-op-oend : { is : part.op ≡ oend.result; }
+        dst-is : after-sequences.dst ≡ part.dst
+        ip-is : after-sequences.ip ≡ if-length-eq15-2.ip
+        op-is : after-sequences.op ≡ part.op
+      }
+      ranges-after-sequences : { dst-length; dst-items; ip; op; }
+    goal cast-result, line 129 : FitsUnsigned (sort_of target ty_usize) after-sequences.op
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.v1_9_3.crate.needs use decompress_generic-overflow_sub-length-then-cpy-oend-goal
+      pub decompress_generic-overflow_sub-length-then-cpy-oend {𝓁} : decompress_generic-overflow_sub-length-then-cpy-oend-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      decompress_generic-overflow_sub-length-then-cpy-oend known = grind_qf
+
+found 1 error
+Target //replay/v1_9_3:v1_9_3 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.990s, Critical Path: 3.84s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully

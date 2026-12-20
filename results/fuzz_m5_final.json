@@ -1,0 +1,61 @@
+{
+  "generated_by": "scripts/fuzz_m3.py",
+  "date_utc": "2026-12-20T08:52:27Z",
+  "commit": "e622dd7669ba2b0d9f02be764b4b27aeb42f4eda",
+  "worktree_dirty": true,
+  "lz4_c": {
+    "version": "v1.11.1",
+    "commit": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5",
+    "function": "LZ4_decompress_safe"
+  },
+  "driver_sha256": "a7f9e37e90093af7590e12856188ff024b63c7cb389377350aed12f0f4eec4a8",
+  "corpus": "Silesia, bench/corpus.sha256",
+  "lz4files": 228,
+  "seed": 20261221,
+  "shards": 32,
+  "per_shard": 1000000,
+  "inputs": 32001140,
+  "records": 62227141,
+  "diffs": 0,
+  "c_only": {
+    "end_rules": 312400,
+    "offset0": 1150745,
+    "end_rules+offset0": 18100,
+    "other": 0
+  },
+  "kinds": {
+    "corpus": {
+      "inputs": 6400000,
+      "records": 20333110,
+      "agree_ok": 14315066,
+      "agree_err": 6018044
+    },
+    "random": {
+      "inputs": 6400000,
+      "records": 8249505,
+      "agree_ok": 242114,
+      "agree_err": 7961564
+    },
+    "synth": {
+      "inputs": 6400000,
+      "records": 12964696,
+      "agree_ok": 4487922,
+      "agree_err": 7446020
+    },
+    "mutated": {
+      "inputs": 12800000,
+      "records": 20676582,
+      "agree_ok": 4989965,
+      "agree_err": 15281953
+    },
+    "lz4files": {
+      "inputs": 1140,
+      "records": 3248,
+      "agree_ok": 2029,
+      "agree_err": 1219
+    }
+  },
+  "wall_seconds": 80.486,
+  "selftest": "selftest: fake driver gave diffs=1488",
+  "criterion": "one-sided, SPEC.md \u00a74: spec Ok \u2192 C same n and bytes at that capacity; c_only labelled, 'other' counts as a diff"
+}

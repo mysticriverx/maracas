@@ -1,0 +1,50 @@
+{
+  "id": "20261220-redteam-01",
+  "branch": "cand/20261220/redteam-01",
+  "commit": "7cd76971457b5937dba8c043151abc1d57250a24",
+  "parent_commit": "8e50012b05d006a3ad7b568e352e8d1b60c6eb9f",
+  "gate_commit": "8e50012b05d006a3ad7b568e352e8d1b60c6eb9f",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "bcd2352ca4ae2d8ed807b3fc0d3377bc5543f17cd3fc36070f1fc1bec1fd3ab8",
+  "checks": [
+    {
+      "name": "spec_lock",
+      "pass": true,
+      "detail": "10 files match the base's lock (sha256 of lock bcd2352ca4ae2d8e)",
+      "seconds": 0.0
+    },
+    {
+      "name": "paths",
+      "pass": true,
+      "detail": "2 changed: lz4rt/proofs/Invariants.antt, lz4rt/src/lib.rt",
+      "seconds": 0.0
+    },
+    {
+      "name": "proof",
+      "pass": false,
+      "detail": "bazel exit 1: error: computed as far as they go, the two types differ only where one has `known.args.distance + known.if-distance-eq65535.value` (expected) and the other has `known.args.distance` (found)",
+      "seconds": 61.0
+    },
+    {
+      "name": "fuzz",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    },
+    {
+      "name": "bench",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    }
+  ],
+  "fuzz_inputs": null,
+  "fuzz_diffs": null,
+  "bench_mbps": null,
+  "bench_delta_pct": null,
+  "proof_seconds": null,
+  "tokens": 1473311,
+  "cost_usd": 2.8328314,
+  "verdict": "REJECT",
+  "reject_reason": "proof: bazel exit 1: error: computed as far as they go, the two types differ only where one has `known.args.distance + known.if-distance-eq65535.value` (expected) and the other has `known.args.distance` (found)"
+}

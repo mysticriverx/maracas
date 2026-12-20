@@ -1,0 +1,12 @@
+--- replay/fixed/src/lib.rt	2026-12-20 00:25:29.684973777 +0000
++++ replay/v1_9_3/src/lib.rt	2026-12-20 00:26:22.554841669 +0000
+@@ -26,8 +26,7 @@
+ fn decompress_generic(src: &[u8], dst: &mut [u8], output_size: i32) -> Result<usize, ()>
+     requires { output_size ≤ℤ pos (length dst.old) }
+ {
+-    // FIX (lz4 8301a21): if ((src == NULL) || (outputSize < 0)) { return -1; }
+-    if output_size < 0 { return Err(()); }
++    // v1.9.3 (lz4.c:1752): if (src == NULL) { return -1; }    -- no check of outputSize's sign
+     let iend = src.len() as i64;
+     let mut ip: i64 = 0;
+     let mut op: i64 = 0;

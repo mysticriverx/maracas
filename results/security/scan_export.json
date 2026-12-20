@@ -1,0 +1,97 @@
+{
+  "generated_by": "scripts/security_scan.py",
+  "label": "export",
+  "public": true,
+  "private_patterns": 3,
+  "public_patterns_skip": [
+    ".github/workflows/toolchain-image.yml",
+    "ci/github/workflows/toolchain-image.yml",
+    "scripts/export_public.py",
+    "scripts/security_scan.py"
+  ],
+  "tools": {
+    "gitleaks": {
+      "exit": 0,
+      "findings": 0,
+      "mode": "dir",
+      "locations": []
+    },
+    "trufflehog": {
+      "exit": 0,
+      "findings": 0,
+      "mode": "filesystem",
+      "locations": []
+    }
+  },
+  "grep": {
+    "aws_key_id": {
+      "count": 0,
+      "locations": []
+    },
+    "aws_arn": {
+      "count": 0,
+      "locations": []
+    },
+    "aws_account_id": {
+      "count": 0,
+      "locations": []
+    },
+    "aws_instance_id": {
+      "count": 0,
+      "locations": []
+    },
+    "ipv4": {
+      "count": 0,
+      "locations": []
+    },
+    "ipv6": {
+      "count": 0,
+      "locations": []
+    },
+    "cloud_hostname": {
+      "count": 0,
+      "locations": []
+    },
+    "anthropic_key": {
+      "count": 0,
+      "locations": []
+    },
+    "github_token": {
+      "count": 0,
+      "locations": []
+    },
+    "authorization_header": {
+      "count": 0,
+      "locations": []
+    },
+    "private_key": {
+      "count": 0,
+      "locations": []
+    },
+    "email": {
+      "count": 0,
+      "locations": []
+    },
+    "home_path": {
+      "count": 0,
+      "locations": []
+    },
+    "username_ubuntu": {
+      "count": 0,
+      "locations": []
+    },
+    "private_0": {
+      "count": 0,
+      "locations": []
+    },
+    "private_1": {
+      "count": 0,
+      "locations": []
+    },
+    "private_2": {
+      "count": 0,
+      "locations": []
+    }
+  },
+  "total_findings": 0
+}

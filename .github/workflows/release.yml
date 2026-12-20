@@ -1,0 +1,22 @@
+# Publishes maracas-gate to PyPI with trusted publishing (OIDC): no API token exists anywhere. Runs when a human
+# publishes a GitHub release, and needs approval of the protected `pypi` environment.
+name: release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build sdist and wheel
+        run: python3 -m pip install -q build==1.3.0 && python3 -m build
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

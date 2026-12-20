@@ -1,0 +1,11 @@
+//! TEMPLATE parser. The public function and its contract (spec/format/specs/Contract.antt). The gate proves `worked` meets it.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Contract as spec };
+
+pub fn parse(src: &[u8]) -> Option<u32>
+    ensures { spec.Parses src.now result }
+{
+    worked::parse(src)
+}

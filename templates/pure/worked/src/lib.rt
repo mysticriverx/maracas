@@ -1,0 +1,18 @@
+//! The implementation (worked example: clamp). An agent may change worked/src and worked/proofs, nothing else.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Ref as reference };
+
+pub fn compute(x: u32, lo: u32, hi: u32) -> u32
+    requires { reference.domain lo hi }
+    ensures { result ≡ reference.clamp x lo hi }
+{
+    if x < lo {
+        lo
+    } else if x > hi {
+        hi
+    } else {
+        x
+    }
+}

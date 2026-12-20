@@ -1,0 +1,97 @@
+# Maracas: a merge gate that accepts a pull request only if it's proven. Use on `pull_request` only; see docs/QUICKSTART.md.
+#
+#   on: pull_request
+#   permissions: { contents: read }
+#   jobs:
+#     gate:
+#       runs-on: ubuntu-latest
+#       steps:
+#         - uses: mysticriverx/maracas@<full commit sha>
+#           with:
+#             toolchain-image: ghcr.io/mysticriverx/rattle-toolchain@sha256:<digest>
+#
+# Security (docs/THREAT_MODEL.md): never use this with `pull_request_target`, never give the job secrets or write tokens,
+# never run it on a self-hosted runner for fork PRs. The candidate's proved code runs inside the job (fuzz, bench).
+name: Maracas proof gate
+description: Accept a change only if the prover proves it against a human-owned, hash-locked spec.
+inputs:
+  toolchain-image:
+    description: The toolchain image, pinned by digest (NAME@sha256:...). A tag is refused.
+    required: true
+  config:
+    description: Path of the config file, read from the base commit.
+    default: maracas.toml
+  network:
+    description: Docker network for the gate container. `none` (default) is safest; `bridge` if Bazel must fetch your deps.
+    default: none
+  args:
+    description: Extra arguments for `maracas check` (e.g. --fuzz-per-seed 100000).
+    default: ""
+outputs:
+  verdict:
+    description: ACCEPT, REJECT or ERROR.
+    value: ${{ steps.gate.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - name: Refuse unsafe triggers
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        IMAGE: ${{ inputs.toolchain-image }}
+      run: |
+        if [ "$EVENT" != pull_request ]; then
+          echo "::error::Maracas runs on pull_request only (got $EVENT). Never pull_request_target."; exit 1
+        fi
+        case "$IMAGE" in *@sha256:????????????????????????????????????????????????????????????????) ;; *)
+          echo "::error::toolchain-image must be pinned by digest (NAME@sha256:<64 hex>)"; exit 1 ;; esac
+    - name: Check out the pull request (no credentials left on disk)
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        fetch-depth: 0
+        persist-credentials: false
+        path: maracas-work
+    - name: Gate
+      id: gate
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.toolchain-image }}
+        NETWORK: ${{ inputs.network }}
+        CONFIG: ${{ inputs.config }}
+        ARGS: ${{ inputs.args }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        ACTION_PATH: ${{ github.action_path }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -o pipefail
+        cd maracas-work
+        git config --local --unset-all http.https://github.com/.extraheader || true
+        mkdir -p .maracas/receipts
+        status=0
+        # The container gets the checkout and the gate package, read-only; no env vars, no token, no network by default.
+        docker run --rm --network "$NETWORK" --user "$(id -u):$(id -g)" \
+          -v "$PWD:/work" -v "$ACTION_PATH/maracas:/opt/maracas-gate/maracas:ro" -w /work \
+          -e PYTHONPATH=/opt/maracas-gate -e HOME=/home/maracas -e USER=maracas \
+          "$IMAGE" bash -c '
+            git config --global --add safe.directory /work
+            [ -e third_party ] || ln -s /opt/toolchain third_party
+            exec python3 -m maracas check "$0" --base "$1" --config "$2" --id "pr-$3-${0:0:12}" --receipts .maracas/receipts $4' \
+          "$HEAD_SHA" "$BASE_SHA" "$CONFIG" "$PR" "$ARGS" || status=$?
+        receipt=".maracas/receipts/pr-$PR-${HEAD_SHA:0:12}"
+        if [ -f "$receipt.md" ]; then
+          cat "$receipt.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "verdict=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["verdict"])' "$receipt.json")" >> "$GITHUB_OUTPUT"
+        else
+          echo "verdict=ERROR" >> "$GITHUB_OUTPUT"
+          echo "Maracas wrote no receipt (exit $status)" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $status
+    - name: Upload receipts
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: maracas-receipts-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+        path: maracas-work/.maracas/receipts/
+        if-no-files-found: warn

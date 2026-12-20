@@ -1,0 +1,15 @@
+//! The port of `LZ4_decompress_safe` (lz4 v1.11.1, lib/lz4.c): decode one LZ4 block, `src`, into `dst`.
+//! The capacity is `dst.len()`. `Ok(n)`: the block is valid and its output is the first `n` bytes of `dst`.
+//! `Err(())`: the block is invalid (doc/lz4_Block_format.md, with its end-of-block rules enforced and offset 0 invalid),
+//! or its output is longer than `dst`; `dst` then holds unspecified bytes. The original's -1, -2 and -3 are all `Err`.
+//! Contract: spec/format/specs/Contract.antt, reference: spec/format/specs/Ref.antt. The gate proves `lz4_port` meets it.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Contract as spec };
+
+pub fn decode(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
+    ensures { spec.Decodes src.now dst.new result }
+{
+    lz4_port::decode(src, dst)
+}

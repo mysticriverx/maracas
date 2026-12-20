@@ -1,0 +1,54 @@
+# Read from the base commit by `maracas check`, never from the change under review. See docs/CONFIG.md.
+[gate]
+base = "main"
+links = ["third_party"]   # the gate's own Rattle checkout, linked into each tree it builds
+
+[spec]
+paths = ["spec/**"]
+lock  = "spec/SPEC.lock"
+
+[paths]
+editable  = ["b64_port/src/*.rt", "b64_port/proofs/*.antt"]
+protected = ["spec/**", "driver/**", "maracas.toml", "MODULE.bazel", "b64_port/BUILD.bazel", ".maracas/decisions/**"]
+
+[proof]
+backend = "rattle"
+targets = ["//spec/api", "//driver"]
+verdict = "driver/driver.verdict"
+artifact = "driver/driver"   # the batch driver, for `maracas diff` in the evidence step
+scan = ["b64_port/**"]
+
+[policy]
+no_recursion = { crate = "b64_port" }
+deps_allowlist = { crate = "b64_port", allow = ["reference"] }
+
+# `maracas diff`: the original vs the port's proved driver (docs/DIFF.md). Proposed by P1, checked in P4.
+[diff]
+seeds = [1, "fresh"]
+inputs = 1000000
+ci_inputs = 200000
+nightly_inputs = 10000000
+
+[diff.original]
+adapter = "cshim"
+sources = ["library/base64.c"]
+include = ["include", "library"]
+headers = ["mbedtls/base64.h"]
+cflags = ["-O1", "-g", "-std=c99"]
+call = "mbedtls_base64_decode(dst, cap, &olen, src, len)"
+ok = "r == 0 && olen <= cap"
+n = "olen"
+
+
+[diff.port]
+adapter = "batch"
+run = "{artifact} batch {in} {out}"
+bazel_target = "//driver"
+bazel_output = "driver/driver"
+
+# On every change, after the proof: the CI diff on the proved driver (gate evidence; docs/CONFIG.md).
+[evidence]
+name = "diff"
+run = "python3 -m maracas diff --ci --port {artifact} --seed {seed} --out {out}"
+seeds = [1, "fresh"]
+pass = "undeclared == 0"

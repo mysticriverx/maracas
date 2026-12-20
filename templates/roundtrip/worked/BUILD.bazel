@@ -1,0 +1,11 @@
+# The implementation. The encoder returns a Vec, so this crate has `std` (and can allocate); the decoder writes into the
+# caller's buffer. deps_allowlist in maracas.toml names both deps.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "worked",
+    deps = [
+        "//spec/format:reference",
+        "@rattle//library/std",
+    ],
+)

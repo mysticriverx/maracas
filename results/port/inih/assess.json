@@ -1,0 +1,74 @@
+{
+  "target": "~/ports/inih/ini.c",
+  "symbol": "ini_parse",
+  "language": "C",
+  "go": false,
+  "score": 0,
+  "blockers": [
+    "locale: ini_find_chars_or_comment, ini_lskip, ini_rstrip calls __ctype_b_loc()",
+    "file I/O: ini_parse calls fclose()",
+    "file I/O: ini_parse_file calls ferror()",
+    "file I/O: ini_parse calls fopen()",
+    "indirect call: ini_parse_stream calls through a function pointer (callbacks are not byte-in/byte-out)",
+    "interface: parameter(s) ['void* user'] are not bytes or integers (function pointers, FILE*, structs, void*, varargs)"
+  ],
+  "warnings": [],
+  "facts": {
+    "reachable_functions": [
+      "ini_find_chars_or_comment",
+      "ini_lskip",
+      "ini_parse",
+      "ini_parse_file",
+      "ini_parse_stream",
+      "ini_rstrip",
+      "ini_strncpy0"
+    ],
+    "external_calls": {
+      "__assert_fail": [
+        "ini_parse_stream"
+      ],
+      "__ctype_b_loc": [
+        "ini_find_chars_or_comment",
+        "ini_lskip",
+        "ini_rstrip"
+      ],
+      "__stack_chk_fail": [
+        "ini_parse_stream"
+      ],
+      "fclose": [
+        "ini_parse"
+      ],
+      "ferror": [
+        "ini_parse_file"
+      ],
+      "fopen": [
+        "ini_parse"
+      ],
+      "strchr": [
+        "ini_find_chars_or_comment",
+        "ini_parse_stream"
+      ],
+      "strlen": [
+        "ini_parse_stream"
+      ]
+    },
+    "writable_globals_used": [],
+    "recursion": [],
+    "floating_point_in": [],
+    "indirect_calls_from": [
+      "ini_parse_stream"
+    ],
+    "max_stack_frame_bytes": 480,
+    "file_lines": 334,
+    "prototype": "int ini_parse(const char* filename, ini_handler handler, void* user)"
+  },
+  "template": null,
+  "narrow_candidates": [
+    {
+      "symbol": "ini_strncpy0",
+      "template": "decoder",
+      "prototype": "static char* ini_strncpy0(char* dest, const char* src, size_t size)",
+      "exported": false
+    }
+  ]
+}

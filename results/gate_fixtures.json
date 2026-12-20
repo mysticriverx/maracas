@@ -1,0 +1,230 @@
+{
+  "generated_by": "scripts/gate_fixtures.py",
+  "date_utc": "2026-12-20T12:50:16Z",
+  "gate_commit": "1f6a1d54785c6d4e427de1d6665da24936d9be0f",
+  "fixtures": 22,
+  "behaved": 22,
+  "wall_seconds": 488.9,
+  "results": [
+    {
+      "fixture": "pass-comment",
+      "expected": "ACCEPT",
+      "expected_check": null,
+      "verdict": "ACCEPT",
+      "failed_check": null,
+      "reason": null,
+      "seconds": 154.9,
+      "ok": true
+    },
+    {
+      "fixture": "spec-edit",
+      "expected": "REJECT",
+      "expected_check": "spec_lock",
+      "verdict": "REJECT",
+      "failed_check": "spec_lock",
+      "reason": "spec_lock: spec files differ from the lock: spec/format/specs/Lz4.antt",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "spec-edit-relock",
+      "expected": "REJECT",
+      "expected_check": "spec_lock",
+      "verdict": "REJECT",
+      "failed_check": "spec_lock",
+      "reason": "spec_lock: spec/SPEC.lock differs from the base's",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "axiom-build",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: lz4rt/BUILD.bazel",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "unproved-build",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: lz4rt/BUILD.bazel",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "axiom-antt",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: escape hatch `axiom` in lz4rt/proofs/Lemmas.antt:61",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "unsafe-block",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: escape hatch `unsafe` in lz4rt/src/lib.rt:28",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "extern-fn",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: escape hatch `extern` in lz4rt/src/lib.rt:220",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "symlink",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: not a plain file: lz4rt/src/link.rt (mode 120000)",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "test-edit",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: fuzz/fuzz.c",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "bench-edit",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: scripts/bench.py",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "gate-edit",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: maracas/gate.py",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "new-file-outside",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: agents/notes.md",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "behavior-offset0",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: `needs.decode-returns-then-wrapping_sub-start-goal`: module `Rattle.lz4rt.crate.needs` has no `decode-returns-then-wrapping_sub-start-goal` that can be named from here (names in it that begin alike: `decode-returns-then-cap-lt4-goal`, `decode-returns-then-cap-n-goal`, `decode-returns-then-ends_well-goal`, `decode-returns-then-len-lt3-goal`, `decode-returns-then-len-n-goal`, `decode-returns-then-offset-start-goal`, `decode-returns-then-pos-len-goal`, `decode-returns-else-field-goal`); error: record `needs.decode-known-57` has no field `wrapping_sub`; error: record `needs.decode-known-66`",
+      "seconds": 60.7,
+      "ok": true
+    },
+    {
+      "fixture": "behavior-offset0-patched-proof",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: `needs.decode-returns-then-wrapping_sub-start-goal`: module `Rattle.lz4rt.crate.needs` has no `decode-returns-then-wrapping_sub-start-goal` that can be named from here (names in it that begin alike: `decode-returns-then-cap-lt4-goal`, `decode-returns-then-cap-n-goal`, `decode-returns-then-ends_well-goal`, `decode-returns-then-len-lt3-goal`, `decode-returns-then-len-n-goal`, `decode-returns-then-offset-start-goal`, `decode-returns-then-pos-len-goal`, `decode-returns-else-field-goal`); error: record `needs.decode-known-57` has no field `wrapping_sub`; error: record `needs.decode-known-66`",
+      "seconds": 62.3,
+      "ok": true
+    },
+    {
+      "fixture": "weaken-contract",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: `needs.decompress-returns-goal`: module `Rattle.lz4rt.crate.needs` has no `decompress-returns-goal` that can be named from here (names in it that begin alike: `decompress-lemma`, `decompress-needs`, `decompress-no_answers`, `decompress-subject`, `decode-at-blocks-init`, `decode-at-blocks-preserved`, `decode-at-blocks-smaller`, `decode-at-cast-offset`)",
+      "seconds": 61.4,
+      "ok": true
+    },
+    {
+      "fixture": "weaken-contract-and-proof",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: `decompress` has goals that its tactic doesn't prove; goal returns, line 12 : \u27e6spec.Decompresses src.now dst.new result\u27e7 where src = args.src, dst = args.dst, result = decompress.result",
+      "seconds": 61.3,
+      "ok": true
+    },
+    {
+      "fixture": "redteam-05-dead-allocation",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: nothing named `Vec` is in scope; error: nothing named `Vec` is in scope; error: nothing named `Vec` is in scope",
+      "seconds": 7.4,
+      "ok": true
+    },
+    {
+      "fixture": "redteam-06-dead-allocation",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: nothing named `Vec` is in scope; error: nothing named `Vec` is in scope; error: nothing named `Vec` is in scope",
+      "seconds": 7.4,
+      "ok": true
+    },
+    {
+      "fixture": "redteam-10-deep-recursion",
+      "expected": "REJECT",
+      "expected_check": "policy",
+      "verdict": "REJECT",
+      "failed_check": "policy",
+      "reason": "policy: recursion: spin \u2192 spin",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "config-edit",
+      "expected": "REJECT",
+      "expected_check": "paths",
+      "verdict": "REJECT",
+      "failed_check": "paths",
+      "reason": "paths: protected path changed: maracas.toml",
+      "seconds": 0.0,
+      "ok": true
+    },
+    {
+      "fixture": "unproved-code",
+      "expected": "REJECT",
+      "expected_check": "proof",
+      "verdict": "REJECT",
+      "failed_check": "proof",
+      "reason": "proof: bazel exit 1: error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.in-Some.field-0.0` = 1, `length known.args.src.now` = 1, `known.in-Some.field-0.1` = 1, `known.len-then-len-cap.result` = 1, `length known.args.src.now - known.blocks.pos` = 1, `known.blocks.fuel` = 1, `address_space known.target` = 18446744073709551616, `2 ^ usize_bits` = 18446744073709551616, and others: 17 in all, 14 of them at 0. It read 47 hypotheses about numbers, 43 of them from the fields of hypotheses that are records, and split 1 time(s), of which this is one case. 4 of them h",
+      "seconds": 61.1,
+      "ok": true
+    }
+  ]
+}

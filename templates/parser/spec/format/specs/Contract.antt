@@ -1,0 +1,10 @@
+-- TEMPLATE parser. The contract: the result is exactly the reference's: the same value, or `none` for the same inputs.
+
+from std.Option use Option
+from std.List use List
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ℕ
+from Rattle.reference.specs.Ref use parse
+
+abbrev pub Parses : List ℕ → Option ℕ → Type 0
+Parses src result = result ≡ parse src

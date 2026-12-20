@@ -1,0 +1,149 @@
+{
+  "name": "lz4",
+  "target": "lib/lz4.c",
+  "symbol": "LZ4_decompress_safe",
+  "template": "decoder",
+  "phase": "done",
+  "started_utc": "2026-12-20T14:30:18Z",
+  "report_utc": "2026-12-20T16:59:24Z",
+  "phase_seconds": {
+    "P0": 0.7,
+    "P1": 560.2,
+    "P2": 1219.4,
+    "P3": 1193.7,
+    "P4": 256.6,
+    "P6": 0.0
+  },
+  "cost_usd": 10.324,
+  "costs_by_phase": {
+    "P1": 1.466,
+    "P2": 2.3147,
+    "P2w": 0.9514,
+    "P3": 5.1571,
+    "P4": 0.4348
+  },
+  "cost_all_reported": true,
+  "agent_runs": 9,
+  "models": [
+    "claude-opus-5-5"
+  ],
+  "decisions_asked": 9,
+  "decisions": [
+    {
+      "id": "lz4-contract-1",
+      "kind": "contract-approval",
+      "answer": "approve",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-div-0-empty-block-nibble-at-zero-cap",
+      "kind": "accept-divergence",
+      "answer": "accept",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-p0-0",
+      "kind": "proceed",
+      "answer": "proceed",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-q-empty-block-nibble-at-zero-capacity",
+      "kind": "accept-divergence",
+      "answer": "follow-format",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-q-end-rule-checked-against-capacity",
+      "kind": "accept-divergence",
+      "answer": "follow-format",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-q-error-code-depends-on-path-and-capacity",
+      "kind": "accept-divergence",
+      "answer": "follow-format",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-q-int-sized-arguments",
+      "kind": "accept-divergence",
+      "answer": "follow-format",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-q-last-literals-rule-not-enforced",
+      "kind": "accept-divergence",
+      "answer": "follow-format",
+      "answered_by": "human"
+    },
+    {
+      "id": "lz4-q-offset-zero-zero-fill",
+      "kind": "accept-divergence",
+      "answer": "follow-format",
+      "answered_by": "human"
+    }
+  ],
+  "proof": {
+    "detail": "exit 0, driver.verdict present, no axioms report; bazel 140.899 s; policies: 4 fns, no recursion; lz4_port deps ['//spec/format:reference'] allowed; 141.3 s",
+    "round": 2,
+    "utc": "2026-12-20T16:38:53Z"
+  },
+  "diff": {
+    "inputs": 2000000,
+    "records": 2554613,
+    "outcomes": {
+      "agree_reject": 2487870,
+      "agree_accept": 61418,
+      "orig_reject_port_accept": 5325
+    },
+    "declared": {
+      "orig_reject_port_accept:empty-block-nibble-at-zero-capacity": 5325
+    },
+    "undeclared": 0,
+    "undeclared_by_class": {},
+    "seconds": 8.3
+  },
+  "guard": {
+    "branch": "maracas/port-lz4",
+    "patch": ".maracas/port/lz4/guard.patch",
+    "files": 40
+  },
+  "weakness": [
+    "The agent wrote no implementation ($0.95). Its notes: .maracas/port/lz4/p2/weakness.md"
+  ],
+  "p2_rounds": 2,
+  "p3_rounds": 3,
+  "p4_rounds": 2,
+  "upstream": "lz4/lz4 v1.11.1 aa4647fad575d01a874aaaadcdbe8e6a40e072f5 (lib/lz4.c, lib/lz4.h, lib/LICENSE, doc/lz4_Block_format.md)",
+  "human_decisions": 9,
+  "human_decision_ids": [
+    "lz4-contract-1",
+    "lz4-div-0-empty-block-nibble-at-zero-cap",
+    "lz4-p0-0",
+    "lz4-q-empty-block-nibble-at-zero-capacity",
+    "lz4-q-end-rule-checked-against-capacity",
+    "lz4-q-error-code-depends-on-path-and-capacity",
+    "lz4-q-int-sized-arguments",
+    "lz4-q-last-literals-rule-not-enforced",
+    "lz4-q-offset-zero-zero-fill"
+  ],
+  "decisions_by_blanket_recommendation": [
+    "lz4-contract-1",
+    "lz4-div-0-empty-block-nibble-at-zero-cap",
+    "lz4-p0-0",
+    "lz4-q-empty-block-nibble-at-zero-capacity",
+    "lz4-q-end-rule-checked-against-capacity",
+    "lz4-q-error-code-depends-on-path-and-capacity",
+    "lz4-q-int-sized-arguments",
+    "lz4-q-last-literals-rule-not-enforced",
+    "lz4-q-offset-zero-zero-fill"
+  ],
+  "agent_sessions": 9,
+  "cost_recorded_usd": 10.324,
+  "cost_upper_usd": 10.324,
+  "unreported_sessions": [],
+  "operator_events": [],
+  "wall_seconds": 3230.6,
+  "wall_note": "sum of phase_seconds; a session recovered after a crash, or a check run by the operator, is not in it"
+}

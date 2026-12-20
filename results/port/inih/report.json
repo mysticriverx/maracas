@@ -1,0 +1,48 @@
+{
+  "name": "inih",
+  "target": "ini.c",
+  "symbol": "ini_parse",
+  "template": null,
+  "phase": "stopped",
+  "started_utc": "2026-12-20T14:30:18Z",
+  "report_utc": "2026-12-20T16:59:24Z",
+  "phase_seconds": {
+    "P0": 0.0
+  },
+  "cost_usd": 0,
+  "costs_by_phase": {},
+  "cost_all_reported": true,
+  "agent_runs": 0,
+  "models": [],
+  "decisions_asked": 1,
+  "decisions": [
+    {
+      "id": "inih-p0-0",
+      "kind": "proceed",
+      "answer": "stop",
+      "answered_by": "human"
+    }
+  ],
+  "proof": null,
+  "diff": null,
+  "guard": null,
+  "weakness": null,
+  "p2_rounds": 0,
+  "p3_rounds": 0,
+  "p4_rounds": 0,
+  "upstream": "benhoyt/inih r63 611ab51f8dd7ec583543815b0de693495045fbf8 (ini.c, ini.h, LICENSE.txt, README.md)",
+  "human_decisions": 1,
+  "human_decision_ids": [
+    "inih-p0-0"
+  ],
+  "decisions_by_blanket_recommendation": [
+    "inih-p0-0"
+  ],
+  "agent_sessions": 0,
+  "cost_recorded_usd": 0,
+  "cost_upper_usd": 0,
+  "unreported_sessions": [],
+  "operator_events": [],
+  "wall_seconds": 0.0,
+  "wall_note": null
+}

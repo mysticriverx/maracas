@@ -1,0 +1,2 @@
+//! The reference model, in `specs/Ref.antt`, and the contract, in `specs/Contract.antt`. This crate has no code.
+#![targets("x86_64-linux")]

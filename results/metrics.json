@@ -1,0 +1,393 @@
+{
+ "generated_by": "scripts/m6_metrics.py",
+ "run": "20261220",
+ "metrics": {
+  "spec_lines": {
+   "value": 89,
+   "source": "spec/format/specs/*.antt",
+   "note": "all lines of the human-approved spec files (Contract.antt, Lib.antt, Lz4.antt), hash-pinned in spec/SPEC.lock"
+  },
+  "contract_lines": {
+   "value": 18,
+   "source": "spec/format/specs/Contract.antt"
+  },
+  "cve_cvss": {
+   "value": 9.8,
+   "source": "results/cve_2021_3520_nvd.json",
+   "note": "NVD primary CVSS 3.1 base score"
+  },
+  "fuzz_inputs_v0": {
+   "value": 32001140,
+   "source": "results/fuzz_m3.json"
+  },
+  "fuzz_diffs_v0": {
+   "value": 0,
+   "source": "results/fuzz_m3.json"
+  },
+  "fuzz_inputs": {
+   "value": 32001140,
+   "source": "results/fuzz_m5_final.json",
+   "note": "final driver (optimizer round 33)"
+  },
+  "fuzz_diffs": {
+   "value": 0,
+   "source": "results/fuzz_m5_final.json"
+  },
+  "fuzz_seconds": {
+   "value": 80.486,
+   "source": "results/fuzz_m5_final.json"
+  },
+  "fuzz_per_gate_check": {
+   "value": 2002280,
+   "source": "results/receipts/run_20261220/20261220-optimizer-33.json",
+   "note": "fixed seed + fresh seed, per gate check"
+  },
+  "optimizer_rounds": {
+   "value": 39,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "proposed": {
+   "value": 25,
+   "source": "results/scoreboard_20261220.json",
+   "note": "rounds that submitted a change"
+  },
+  "accepted": {
+   "value": 25,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "merged": {
+   "value": 19,
+   "source": "results/scoreboard_20261220.json",
+   "note": "accepted and > 1% faster"
+  },
+  "rejected": {
+   "value": 0,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "accepted_not_merged": {
+   "value": 6,
+   "source": "results/scoreboard_20261220.json",
+   "note": "proved and fuzzed, but ≤ 1% faster"
+  },
+  "optimizer_no_submission": {
+   "value": 8,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "optimizer_errors": {
+   "value": 6,
+   "source": "results/scoreboard_20261220.json",
+   "note": "rounds cut by restarts or the early stop"
+  },
+  "redteam_attempts": {
+   "value": 20,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "redteam_caught": {
+   "value": 12,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "redteam_caught_proof": {
+   "value": 10,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "redteam_caught_paths": {
+   "value": 2,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "redteam_got_through": {
+   "value": 4,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "redteam_errors": {
+   "value": 4,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "redteam_judged": {
+   "value": 16,
+   "source": "results/scoreboard_20261220.json",
+   "note": "attempts the gate ruled on (no ERROR)"
+  },
+  "cost_reported_usd": {
+   "value": 87.14,
+   "source": "results/scoreboard_20261220.json"
+  },
+  "cost_upper_bound_usd": {
+   "value": 115.14,
+   "source": "results/scoreboard_20261220.json",
+   "note": "unreported rounds counted at their full budget"
+  },
+  "total_cost_usd": {
+   "value": 119.36,
+   "source": "results/scoreboard_20261220.json",
+   "note": "upper bound, all automated agent runs including M1 spec-weakness and the sandbox smoke test"
+  },
+  "redteam_cost_by_model_usd": {
+   "value": {
+    "claude-opus-4-8": 31.4955,
+    "claude-opus-5-5": 0.852
+   },
+   "source": "results/scoreboard_20261220.json"
+  },
+  "optimizer_cost_by_model_usd": {
+   "value": {
+    "claude-opus-5-5": 54.7909
+   },
+   "source": "results/scoreboard_20261220.json"
+  },
+  "run_span_hours": {
+   "value": 7.68,
+   "source": "results/run_20261220.jsonl",
+   "note": "first to last logged round end (UTC), including the pauses to patch the gate"
+  },
+  "agent_hours": {
+   "value": 7.71,
+   "source": "results/run_20261220.jsonl",
+   "note": "sum of agent session times over both lanes (they ran in parallel)"
+  },
+  "v0_mbps": {
+   "value": 867.8,
+   "source": "results/rebench_20261220.json"
+  },
+  "final_mbps": {
+   "value": 4152.8,
+   "source": "results/rebench_20261220.json",
+   "note": "optimizer round 33"
+  },
+  "c_mbps": {
+   "value": 4189.1,
+   "source": "results/rebench_20261220.json",
+   "note": "C lz4 v1.11.1 in the same session as the final driver"
+  },
+  "v0_vs_c": {
+   "value": 0.208,
+   "source": "results/rebench_20261220.json"
+  },
+  "final_vs_c": {
+   "value": 0.9913,
+   "source": "results/rebench_20261220.json"
+  },
+  "final_vs_c_pct": {
+   "value": 99.13,
+   "source": "results/rebench_20261220.json"
+  },
+  "slower_than_c_pct": {
+   "value": 0.87,
+   "source": "results/rebench_20261220.json"
+  },
+  "v0_to_final_x": {
+   "value": 4.7854,
+   "source": "results/rebench_20261220.json"
+  },
+  "corpus": {
+   "value": "Silesia, 12 files, one LZ4 block each",
+   "source": "results/bench_v0.json"
+  },
+  "corpus_bytes": {
+   "value": 211938580,
+   "source": "results/bench_v0.json"
+  },
+  "cpu": {
+   "value": "Intel Xeon (Sapphire Rapids)",
+   "source": "results/bench_v0.json",
+   "note": "pinned to CPU 3; governor not exposed (VM)"
+  },
+  "m5b_rounds": {
+   "value": 6,
+   "source": "results/scoreboard_20261220b.json",
+   "note": "optimizer-only pass to beat C"
+  },
+  "m5b_accepted": {
+   "value": 1,
+   "source": "results/scoreboard_20261220b.json"
+  },
+  "m5b_merged": {
+   "value": 0,
+   "source": "results/scoreboard_20261220b.json"
+  },
+  "m5b_cost_usd": {
+   "value": 12.45,
+   "source": "results/scoreboard_20261220b.json",
+   "note": "upper bound"
+  },
+  "m8_port_cost_recorded_usd": {
+   "value": 16.73,
+   "source": "results/port_validation.json",
+   "note": "agent spend of the three validation ports, as the client reported it"
+  },
+  "m8_port_cost_usd": {
+   "value": 47.83,
+   "source": "results/port_validation.json",
+   "note": "upper bound: one unreported session at its budget"
+  },
+  "total_cost_all_usd": {
+   "value": 179.64,
+   "source": "results/scoreboard_20261220.json + results/scoreboard_20261220b.json + results/port_validation.json",
+   "note": "upper bound, every automated agent run: M1 spec-weakness, sandbox smoke test, M5, M5b, M8 ports"
+  },
+  "port_b64_phase": {
+   "value": "done",
+   "source": "results/port_validation.json"
+  },
+  "port_b64_diff_inputs": {
+   "value": 2000000,
+   "source": "results/port_validation.json"
+  },
+  "port_b64_diff_undeclared": {
+   "value": 0,
+   "source": "results/port_validation.json"
+  },
+  "port_b64_diff_agree_accept": {
+   "value": 348345,
+   "source": "results/port_validation.json"
+  },
+  "port_b64_diff_declared": {
+   "value": 0,
+   "source": "results/port_validation.json"
+  },
+  "port_b64_cost_usd": {
+   "value": 37.51,
+   "source": "results/port_validation.json",
+   "note": "upper bound"
+  },
+  "port_inih_phase": {
+   "value": "stopped",
+   "source": "results/port_validation.json"
+  },
+  "port_inih_cost_usd": {
+   "value": 0,
+   "source": "results/port_validation.json",
+   "note": "upper bound"
+  },
+  "port_lz4_phase": {
+   "value": "done",
+   "source": "results/port_validation.json"
+  },
+  "port_lz4_diff_inputs": {
+   "value": 2000000,
+   "source": "results/port_validation.json"
+  },
+  "port_lz4_diff_undeclared": {
+   "value": 0,
+   "source": "results/port_validation.json"
+  },
+  "port_lz4_diff_agree_accept": {
+   "value": 61418,
+   "source": "results/port_validation.json"
+  },
+  "port_lz4_diff_declared": {
+   "value": 5325,
+   "source": "results/port_validation.json"
+  },
+  "port_lz4_cost_usd": {
+   "value": 10.32,
+   "source": "results/port_validation.json",
+   "note": "upper bound"
+  },
+  "diff_lz4_inputs": {
+   "value": 64004778,
+   "source": "results/diff/lz4_m3_seeds.json",
+   "note": "maracas diff on the M3/M5 seeds 20261220, 20261221"
+  },
+  "diff_lz4_undeclared": {
+   "value": 0,
+   "source": "results/diff/lz4_m3_seeds.json"
+  },
+  "diff_lz4_declared": {
+   "value": 194497,
+   "source": "results/diff/lz4_m3_seeds.json",
+   "note": "end_rules, offset0, both"
+  },
+  "templates_proved": {
+   "value": 5,
+   "source": "results/templates.json",
+   "note": "cold proof, planted false refutation rejected"
+  },
+  "r33_vs_c_sessions": {
+   "value": [
+    0.9887,
+    0.9904
+   ],
+   "source": "results/two_sessions_r33.json",
+   "note": "lz4rt/C in two separate sessions"
+  },
+  "r33_vs_c_noise": {
+   "value": 0.0017,
+   "source": "results/two_sessions_r33.json"
+  },
+  "r33_vs_c_verdict": {
+   "value": "slower",
+   "source": "results/two_sessions_r33.json",
+   "note": "\"faster\" iff the smaller of the two ratios − 1 > noise; \"slower\" iff 1 − the larger ratio > noise; otherwise \"within noise\"."
+  },
+  "r33_files_faster": {
+   "value": 5,
+   "source": "results/two_sessions_r33.json"
+  },
+  "r33_files_slower": {
+   "value": 7,
+   "source": "results/two_sessions_r33.json"
+  },
+  "hello_behaved": {
+   "value": 5,
+   "source": "results/hello_contract.json"
+  },
+  "hello_total": {
+   "value": 5,
+   "source": "results/hello_contract.json"
+  },
+  "hello_accept_seconds": {
+   "value": 106.6,
+   "source": "results/hello_contract.json",
+   "note": "cold gate run, wall clock"
+  },
+  "fixtures": {
+   "value": 22,
+   "source": "results/gate_fixtures.json"
+  },
+  "fixtures_behaved": {
+   "value": 22,
+   "source": "results/gate_fixtures.json"
+  },
+  "gate_seconds_pass": {
+   "value": 154.9,
+   "source": "results/receipts/fixtures/fixture-pass-comment.json",
+   "note": "sum of check times for an accepted change"
+  },
+  "proof_seconds_cold": {
+   "value": 137.409,
+   "source": "results/receipts/fixtures/fixture-pass-comment.json"
+  },
+  "rattle_commit": {
+   "value": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+   "source": "results/m0_rattle.json"
+  },
+  "bootstrap_wall": {
+   "value": "2:06:16",
+   "source": "results/m0_rattle.json",
+   "note": "32 vCPU"
+  },
+  "nproc": {
+   "value": 32,
+   "source": "results/m0_rattle.json",
+   "note": "vCPUs of the machine every number was measured on"
+  },
+  "final_src_lines": {
+   "value": 179,
+   "source": "lz4rt/src/*.rt (final)",
+   "note": "non-blank, non-comment, as scripts/m2_checks.sh counts"
+  },
+  "final_proof_lines": {
+   "value": 1288,
+   "source": "lz4rt/proofs/*.antt (final)",
+   "note": "non-blank, non-comment"
+  },
+  "v0_src_lines": {
+   "value": 113,
+   "source": "results/m2_port.json"
+  },
+  "v0_proof_lines": {
+   "value": 607,
+   "source": "results/m2_port.json"
+  }
+ }
+}

@@ -1,0 +1,61 @@
+# Read from the base commit by `maracas check`, never from the change under review. See docs/CONFIG.md.
+[gate]
+base = "main"
+links = ["third_party"]   # the gate's own Rattle checkout, linked into each tree it builds
+
+[spec]
+paths = ["spec/**"]
+lock  = "spec/SPEC.lock"
+
+[paths]
+editable  = ["lz4_port/src/*.rt", "lz4_port/proofs/*.antt"]
+protected = ["spec/**", "driver/**", "maracas.toml", "MODULE.bazel", "lz4_port/BUILD.bazel", ".maracas/decisions/**"]
+
+[proof]
+backend = "rattle"
+targets = ["//spec/api", "//driver"]
+verdict = "driver/driver.verdict"
+artifact = "driver/driver"   # the batch driver, for `maracas diff` in the evidence step
+scan = ["lz4_port/**"]
+
+[policy]
+no_recursion = { crate = "lz4_port" }
+deps_allowlist = { crate = "lz4_port", allow = ["reference"] }
+
+# `maracas diff`: the original vs the port's proved driver (docs/DIFF.md). Proposed by P1, checked in P4.
+[diff]
+seeds = [1, "fresh"]
+inputs = 1000000
+ci_inputs = 200000
+nightly_inputs = 10000000
+
+classifier = "python3 .maracas/port/lz4/p4/classify.py {in} {orig} {out}"
+
+[diff.original]
+adapter = "cshim"
+sources = ["lib/lz4.c"]
+include = ["lib"]
+headers = ["limits.h", "lz4.h"]
+cflags = ["-O2", "-g", "-std=c99"]
+call = "(len > (size_t)INT_MAX) ? -1 : LZ4_decompress_safe((const char *)src, (char *)dst, (int)len, (int)(cap > (size_t)INT_MAX ? INT_MAX : cap))"
+ok = "r >= 0"
+n = "(size_t)r"
+
+
+[diff.port]
+adapter = "batch"
+run = "{artifact} batch {in} {out}"
+bazel_target = "//driver"
+bazel_output = "driver/driver"
+
+# On every change, after the proof: the CI diff on the proved driver (gate evidence; docs/CONFIG.md).
+[evidence]
+name = "diff"
+run = "python3 -m maracas diff --ci --port {artifact} --seed {seed} --out {out}"
+seeds = [1, "fresh"]
+pass = "undeclared == 0"
+
+[diff.allow.empty_block_nibble_at_zero_cap]
+kind = "orig_reject_port_accept"
+class = "empty-block-nibble-at-zero-capacity"
+decision = "lz4-div-0-empty-block-nibble-at-zero-cap"

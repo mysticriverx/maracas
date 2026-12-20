@@ -1,0 +1,522 @@
+from RattleGenerated.Prelude use ThisTarget, usize_bits
+mod Decode ⦃this_target : ThisTarget⦄ where
+
+-- The answers for `decode`: its loop state, unrolled at the token, against the spec's lemmas (Spec.antt).
+
+use Rattle.lz4rt.crate.needs as needs
+from Rattle.lz4rt.crate.proofs.Lemmas use none-out, wrap-bad, wrap-ok
+from Rattle.lz4rt.crate.proofs.Spec use
+    after-grows, after-few, after-short, at, copy-bad-any, copy-big, end-false, end-true, go, grows, length-copy_back, lits-big, lits-ok,
+    lits-short, match-ok, offset-read, stuck
+from Rattle.lz4format.specs.Lz4 use after, copy, copy_back, decode, ends_well, field, sequences
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+from Prim.Native.Nat use ◌^◌
+from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.List use take_left, drop, drop-drop, drop-take, drop_of_length-le, length, length-append, length-drop, length-take_of_le, take
+from std.List use [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use none, some, some-injective
+from std.Bool use false, true
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub decode-blocks-init {𝓁} : needs.decode-blocks-init-goal {𝓁}
+unfolding decode
+decode-blocks-init known =
+    (omega, omega, rw known.len-fuel.ensures.value refl, omega known.len-fuel.ensures.value)
+
+pub decode-returns-then-pos-len {𝓁} : needs.decode-returns-then-pos-len-goal {𝓁}
+decode-returns-then-pos-len known =
+    let inv = known.blocks.invariant in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    none-out _ _ _ (sym inv.2)
+      (stuck known.blocks.fuel known.blocks.pos known.args.src.now O known.blocks.last
+        (inr (omega (known.len.ensures.value, known.if-pos-len.is))))
+
+-- ---- the literals
+
+pub decode-returns-else-field {𝓁} : needs.decode-returns-else-field-goal {𝓁}
+decode-returns-else-field known =
+    let inv = known.blocks.invariant in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let nx = drop_next known.args.src.now known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at known.args.src.now O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let big = rw (known.in-None.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    none-out _ _ _ D
+      (lits-big (known.blocks.fuel - 1) known.element-src.value (drop (known.blocks.pos + 1) known.args.src.now)
+        O known.blocks.last
+        (λ x e. omega (big x e, length-drop (known.blocks.pos + 1) known.args.src.now, known.ranges.src-length,
+          known.wide_words.address_space)))
+
+pub decode-returns-then-len-n {𝓁} : needs.decode-returns-then-len-n-goal {𝓁}
+decode-returns-then-len-n known =
+    let inv = known.blocks.invariant in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let nx = drop_next known.args.src.now known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at known.args.src.now O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    none-out _ _ _ D
+      (lits-short (known.blocks.fuel - 1) known.element-src.value (drop (known.blocks.pos + 1) known.args.src.now)
+        O known.blocks.last n (drop p known.args.src.now) fs.1
+        (omega (length-drop p known.args.src.now, known.len-then-len-cap.ensures.value, known.if-len-n.is)))
+
+pub decode-returns-then-cap-n {𝓁} : needs.decode-returns-then-cap-n-goal {𝓁}
+decode-returns-then-cap-n known all h =
+    let inv = known.blocks.invariant in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let nx = drop_next known.args.src.now known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at known.args.src.now O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let r = drop known.in-Some.field-0.1 known.args.src.now in
+    let le : n ≤ length r =
+      omega (length-drop known.in-Some.field-0.1 known.args.src.now, known.len-then-len-cap.ensures.value, known.if-len-n.is) in
+    let f = known.blocks.fuel - 1 in
+    let lo = lits-ok f known.element-src.value (drop (known.blocks.pos + 1) known.args.src.now) O
+        known.blocks.last n r fs.1 le in
+    let g = after-grows f (grows f) known.element-src.value n (drop n r) (O ++ take n r) known.blocks.last all
+        (sym lo ∙ sym D ∙ h) in
+    omega (g, length-append O (take n r), length-take_of_le n r le, known.if-cap-n.is, lO, known.len-cap.ensures.value)
+
+-- ---- the end of the block
+
+pub decode-returns-then-ends_well {𝓁} : needs.decode-returns-then-ends_well-goal {𝓁}
+decode-returns-then-ends_well known =
+    let inv = known.blocks.invariant in
+    let SL : known.in-Some.field-0.0 ≤ length known.args.src.now - known.in-Some.field-0.1 =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ omega (way.len-then-len-cap.ensures.value, way.if-len-n.is)
+        | inr way ↦ omega (way.len-else-n-gt32.ensures.value, way.if-n-gt32.is, way.if-p-len.is)
+      ] in
+    let CL : known.in-Some.field-0.0 ≤ known.len-cap.result - known.blocks.len =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ way.if-cap-n.is
+        | inr way ↦ omega (way.if-n-gt32.is, way.if-len-cap.is)
+      ] in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let src = known.args.src.now in
+    let nx = drop_next src known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at src O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    let r = drop p src in
+    let le : n ≤ length r = omega (length-drop p src, SL) in
+    let f = known.blocks.fuel - 1 in
+    let lo = lits-ok f known.element-src.value (drop (known.blocks.pos + 1) src) O known.blocks.last n r fs.1 le in
+    let k : p + n - p ≡ n = omega in
+    let lits : drop p (take (p + n) src) ≡ take n r = drop-take p (p + n) src ∙ ap (λ j. take j r) k in
+    let dd = known.borrow-put.new in
+    let L = known.len-2.result in
+    let o = take L dd in
+    let Lis : L ≡ known.blocks.len + n = known.len-2.is in
+    let lo' : length o ≡ L =
+      length-take_of_le L dd
+        (omega (known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length)) in
+    let out' : o ≡ O ++ take n r =
+      ap (λ j. take j dd) Lis ∙ known.put.ensures.value ∙ ap (λ l. O ++ l) lits in
+    let empty : drop n r ≡ [] =
+      drop-drop n p src ∙ drop_of_length-le src (omega (known.pos-2.is, known.if-pos-len-then-len-lt3.is, known.len-then-len-lt3.ensures.value)) in
+    let ew0 = known.ends_well.ensures.value o lo' in
+    let ew : ends_well known.element-src.value n o known.blocks.last ≡ true =
+      sym (rw known.token.is at ew0) ∙ known.if-ends_well.is in
+    let E : decode src ≡ some o =
+      D ∙ lo ∙ ap (λ i. go f (after known.element-src.value n i (O ++ take n r) known.blocks.last)) empty
+        ∙ ap (λ o. go f (after known.element-src.value n [] o known.blocks.last)) (sym out')
+        ∙ end-true f known.element-src.value n o known.blocks.last ew in
+    rw known.end-dst (omega (lo', known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length), E)
+
+-- ---- after the literals: one byte short, or an offset and a match
+
+
+pub decode-returns-then-len-lt3 {𝓁} : needs.decode-returns-then-len-lt3-goal {𝓁}
+decode-returns-then-len-lt3 known =
+    let inv = known.blocks.invariant in
+    let SL : known.in-Some.field-0.0 ≤ length known.args.src.now - known.in-Some.field-0.1 =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ omega (way.len-then-len-cap.ensures.value, way.if-len-n.is)
+        | inr way ↦ omega (way.len-else-n-gt32.ensures.value, way.if-n-gt32.is, way.if-p-len.is)
+      ] in
+    let CL : known.in-Some.field-0.0 ≤ known.len-cap.result - known.blocks.len =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ way.if-cap-n.is
+        | inr way ↦ omega (way.if-n-gt32.is, way.if-len-cap.is)
+      ] in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let src = known.args.src.now in
+    let nx = drop_next src known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at src O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    let r = drop p src in
+    let le : n ≤ length r = omega (length-drop p src, SL) in
+    let f = known.blocks.fuel - 1 in
+    let t = known.element-src.value in
+    let lo = lits-ok f t (drop (known.blocks.pos + 1) src) O known.blocks.last n r fs.1 le in
+    let k : p + n - p ≡ n = omega in
+    let lits : drop p (take (p + n) src) ≡ take n r = drop-take p (p + n) src ∙ ap (λ j. take j r) k in
+    let dd = known.borrow-put.new in
+    let L = known.len-2.result in
+    let o = take L dd in
+    let Lis : L ≡ known.blocks.len + n = known.len-2.is in
+    let lo' : length o ≡ L =
+      length-take_of_le L dd
+        (omega (known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length)) in
+    let out' : o ≡ O ++ take n r =
+      ap (λ j. take j dd) Lis ∙ known.put.ensures.value ∙ ap (λ l. O ++ l) lits in
+    let pos2 = known.pos-2.result in
+    let q2 : drop n r ≡ drop pos2 src = drop-drop n p src ∙ ap (λ j. drop j src) (sym known.pos-2.is) in
+    let A : decode src ≡ go f (after t n (drop pos2 src) o known.blocks.last) =
+      D ∙ lo ∙ ap (λ i. go f (after t n i (O ++ take n r) known.blocks.last)) q2
+        ∙ ap (λ oo. go f (after t n (drop pos2 src) oo known.blocks.last)) (sym out') in
+    elim known.if-pos-len-then-len-lt3.branch [
+      | inl way ↦
+          let empty : drop n r ≡ [] =
+            drop-drop n p src ∙ drop_of_length-le src (omega (known.pos-2.is, way.if-pos-len-then-len-lt3.is, known.len-then-len-lt3.ensures.value)) in
+          let ew0 = way.ends_well.ensures.value o lo' in
+          let ew : ends_well known.element-src.value n o known.blocks.last ≡ false =
+            sym (rw known.token.is at ew0) ∙ way.if-ends_well.is in
+          none-out _ _ _
+            (D ∙ lo ∙ ap (λ i. go f (after known.element-src.value n i (O ++ take n r) known.blocks.last)) empty
+              ∙ ap (λ o. go f (after known.element-src.value n [] o known.blocks.last)) (sym out'))
+            (end-false f known.element-src.value n o known.blocks.last ew)
+      | inr way ↦
+          none-out _ _ _ A
+            (after-few f t n (drop pos2 src) o known.blocks.last
+              (omega (length-drop pos2 src, way.if-pos-len-then-len-lt3.is, known.len-then-len-lt3.ensures.value, known.len-then-p-len.ensures.value, lo', known.len-2.is,
+                known.if-len-lt3.is, known.pos-2.is, fs.0, le, length-drop p src))
+              (omega (length-drop pos2 src, way.if-pos-len-then-len-lt3.is, known.len-then-len-lt3.ensures.value, known.len-then-p-len.ensures.value, lo', known.len-2.is,
+                known.if-len-lt3.is, known.pos-2.is, fs.0, le, length-drop p src)))
+    ]
+
+pub decode-returns-then-wrapping_sub-start {𝓁} : needs.decode-returns-then-wrapping_sub-start-goal {𝓁}
+decode-returns-then-wrapping_sub-start known =
+    let inv = known.blocks.invariant in
+    let SL : known.in-Some.field-0.0 ≤ length known.args.src.now - known.in-Some.field-0.1 =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ omega (way.len-then-len-cap.ensures.value, way.if-len-n.is)
+        | inr way ↦ omega (way.len-else-n-gt32.ensures.value, way.if-n-gt32.is, way.if-p-len.is)
+      ] in
+    let CL : known.in-Some.field-0.0 ≤ known.len-cap.result - known.blocks.len =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ way.if-cap-n.is
+        | inr way ↦ omega (way.if-n-gt32.is, way.if-len-cap.is)
+      ] in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let src = known.args.src.now in
+    let nx = drop_next src known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at src O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    let r = drop p src in
+    let le : n ≤ length r = omega (length-drop p src, SL) in
+    let f = known.blocks.fuel - 1 in
+    let t = known.element-src.value in
+    let lo = lits-ok f t (drop (known.blocks.pos + 1) src) O known.blocks.last n r fs.1 le in
+    let k : p + n - p ≡ n = omega in
+    let lits : drop p (take (p + n) src) ≡ take n r = drop-take p (p + n) src ∙ ap (λ j. take j r) k in
+    let dd = known.borrow-put.new in
+    let L = known.len-2.result in
+    let o = take L dd in
+    let Lis : L ≡ known.blocks.len + n = known.len-2.is in
+    let lo' : length o ≡ L =
+      length-take_of_le L dd
+        (omega (known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length)) in
+    let out' : o ≡ O ++ take n r =
+      ap (λ j. take j dd) Lis ∙ known.put.ensures.value ∙ ap (λ l. O ++ l) lits in
+    let pos2 = known.pos-2.result in
+    let q2 : drop n r ≡ drop pos2 src = drop-drop n p src ∙ ap (λ j. drop j src) (sym known.pos-2.is) in
+    let A : decode src ≡ go f (after t n (drop pos2 src) o known.blocks.last) =
+      D ∙ lo ∙ ap (λ i. go f (after t n i (O ++ take n r) known.blocks.last)) q2
+        ∙ ap (λ oo. go f (after t n (drop pos2 src) oo known.blocks.last)) (sym out') in
+    let lo8 = known.element-src-2.value in
+    let hi8 = known.element-src-3.value in
+    let pos3 = known.pos-3.result in
+    let d1 = drop_next src pos2 known.element-src-2.is in
+    let d2 = drop_next src (pos2 + 1) known.element-src-3.is in
+    let two : pos2 + 1 + 1 ≡ pos3 = omega known.pos-3.is in
+    let ii : drop pos2 src ≡ lo8 ∷ hi8 ∷ drop pos3 src = d1 ∙ ap (λ l. lo8 ∷ l) (d2 ∙ ap (λ j. hi8 ∷ drop j src) two) in
+    let M0 : decode src ≡ go f (copy (lo8 + 256 * hi8) (field (t % 16) (drop pos3 src)) o) =
+      A ∙ ap (λ i. go f (after t n i o known.blocks.last)) ii ∙ offset-read f t n lo8 hi8 (drop pos3 src) o known.blocks.last in
+    let M : decode src ≡ go f (copy known.offset.result (field (known.token.result % 16) (drop pos3 src)) o) =
+      M0 ∙ ap (λ dd. go f (copy dd (field (t % 16) (drop pos3 src)) o)) (sym known.offset.is)
+        ∙ ap (λ tk. go f (copy known.offset.result (field (tk % 16) (drop pos3 src)) o)) (sym known.token.is) in
+    none-out _ _ _ M
+      (copy-bad-any f known.offset.result o
+        (elim (wrap-bad known.offset.result known.len-2.result known.wrapping_sub.result known.wrapping_sub.ensures.exact
+            known.if-wrapping_sub-start.is) [
+          | inl z ↦ inl z
+          | inr z ↦ inr (omega (z, lo'))
+        ]) _)
+
+pub decode-returns-else-field_m {𝓁} : needs.decode-returns-else-field_m-goal {𝓁}
+decode-returns-else-field_m known all h =
+    let inv = known.blocks.invariant in
+    let SL : known.in-Some.field-0.0 ≤ length known.args.src.now - known.in-Some.field-0.1 =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ omega (way.len-then-len-cap.ensures.value, way.if-len-n.is)
+        | inr way ↦ omega (way.len-else-n-gt32.ensures.value, way.if-n-gt32.is, way.if-p-len.is)
+      ] in
+    let CL : known.in-Some.field-0.0 ≤ known.len-cap.result - known.blocks.len =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ way.if-cap-n.is
+        | inr way ↦ omega (way.if-n-gt32.is, way.if-len-cap.is)
+      ] in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let src = known.args.src.now in
+    let nx = drop_next src known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at src O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    let r = drop p src in
+    let le : n ≤ length r = omega (length-drop p src, SL) in
+    let f = known.blocks.fuel - 1 in
+    let t = known.element-src.value in
+    let lo = lits-ok f t (drop (known.blocks.pos + 1) src) O known.blocks.last n r fs.1 le in
+    let k : p + n - p ≡ n = omega in
+    let lits : drop p (take (p + n) src) ≡ take n r = drop-take p (p + n) src ∙ ap (λ j. take j r) k in
+    let dd = known.borrow-put.new in
+    let L = known.len-2.result in
+    let o = take L dd in
+    let Lis : L ≡ known.blocks.len + n = known.len-2.is in
+    let lo' : length o ≡ L =
+      length-take_of_le L dd
+        (omega (known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length)) in
+    let out' : o ≡ O ++ take n r =
+      ap (λ j. take j dd) Lis ∙ known.put.ensures.value ∙ ap (λ l. O ++ l) lits in
+    let pos2 = known.pos-2.result in
+    let q2 : drop n r ≡ drop pos2 src = drop-drop n p src ∙ ap (λ j. drop j src) (sym known.pos-2.is) in
+    let A : decode src ≡ go f (after t n (drop pos2 src) o known.blocks.last) =
+      D ∙ lo ∙ ap (λ i. go f (after t n i (O ++ take n r) known.blocks.last)) q2
+        ∙ ap (λ oo. go f (after t n (drop pos2 src) oo known.blocks.last)) (sym out') in
+    let lo8 = known.element-src-2.value in
+    let hi8 = known.element-src-3.value in
+    let pos3 = known.pos-3.result in
+    let d1 = drop_next src pos2 known.element-src-2.is in
+    let d2 = drop_next src (pos2 + 1) known.element-src-3.is in
+    let two : pos2 + 1 + 1 ≡ pos3 = omega known.pos-3.is in
+    let ii : drop pos2 src ≡ lo8 ∷ hi8 ∷ drop pos3 src = d1 ∙ ap (λ l. lo8 ∷ l) (d2 ∙ ap (λ j. hi8 ∷ drop j src) two) in
+    let M0 : decode src ≡ go f (copy (lo8 + 256 * hi8) (field (t % 16) (drop pos3 src)) o) =
+      A ∙ ap (λ i. go f (after t n i o known.blocks.last)) ii ∙ offset-read f t n lo8 hi8 (drop pos3 src) o known.blocks.last in
+    let M : decode src ≡ go f (copy known.offset.result (field (known.token.result % 16) (drop pos3 src)) o) =
+      M0 ∙ ap (λ dd. go f (copy dd (field (t % 16) (drop pos3 src)) o)) (sym known.offset.is)
+        ∙ ap (λ tk. go f (copy known.offset.result (field (tk % 16) (drop pos3 src)) o)) (sym known.token.is) in
+    let W = wrap-ok known.offset.result known.len-2.result known.wrapping_sub.result (2 ^ usize_bits)
+        (omega (known.target-width, known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.ranges.dst-length,
+          known.blocks.dst-keeps_length))
+        known.wrapping_sub.ensures.value known.wrapping_sub.ensures.exact (omega known.if-wrapping_sub-start.is) in
+    let one : 1 ≤ known.offset.result = W.0 in
+    let le' : known.offset.result ≤ length o = omega (W.1, lo') in
+    let big = rw known.in-None-field_m.is at known.field_m-m.ensures.value in
+    copy-big f known.offset.result (length known.args.dst.old) _ o all one le'
+      (λ y e. omega (big y e, known.ranges.dst-length, known.wide_words.address_space)) (sym M ∙ h)
+
+pub decode-returns-then-cap-lt4 {𝓁} : needs.decode-returns-then-cap-lt4-goal {𝓁}
+decode-returns-then-cap-lt4 known all h =
+    let inv = known.blocks.invariant in
+    let SL : known.in-Some.field-0.0 ≤ length known.args.src.now - known.in-Some.field-0.1 =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ omega (way.len-then-len-cap.ensures.value, way.if-len-n.is)
+        | inr way ↦ omega (way.len-else-n-gt32.ensures.value, way.if-n-gt32.is, way.if-p-len.is)
+      ] in
+    let CL : known.in-Some.field-0.0 ≤ known.len-cap.result - known.blocks.len =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ way.if-cap-n.is
+        | inr way ↦ omega (way.if-n-gt32.is, way.if-len-cap.is)
+      ] in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let src = known.args.src.now in
+    let nx = drop_next src known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at src O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    let r = drop p src in
+    let le : n ≤ length r = omega (length-drop p src, SL) in
+    let f = known.blocks.fuel - 1 in
+    let t = known.element-src.value in
+    let lo = lits-ok f t (drop (known.blocks.pos + 1) src) O known.blocks.last n r fs.1 le in
+    let k : p + n - p ≡ n = omega in
+    let lits : drop p (take (p + n) src) ≡ take n r = drop-take p (p + n) src ∙ ap (λ j. take j r) k in
+    let dd = known.borrow-put.new in
+    let L = known.len-2.result in
+    let o = take L dd in
+    let Lis : L ≡ known.blocks.len + n = known.len-2.is in
+    let lo' : length o ≡ L =
+      length-take_of_le L dd
+        (omega (known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length)) in
+    let out' : o ≡ O ++ take n r =
+      ap (λ j. take j dd) Lis ∙ known.put.ensures.value ∙ ap (λ l. O ++ l) lits in
+    let pos2 = known.pos-2.result in
+    let q2 : drop n r ≡ drop pos2 src = drop-drop n p src ∙ ap (λ j. drop j src) (sym known.pos-2.is) in
+    let A : decode src ≡ go f (after t n (drop pos2 src) o known.blocks.last) =
+      D ∙ lo ∙ ap (λ i. go f (after t n i (O ++ take n r) known.blocks.last)) q2
+        ∙ ap (λ oo. go f (after t n (drop pos2 src) oo known.blocks.last)) (sym out') in
+    let lo8 = known.element-src-2.value in
+    let hi8 = known.element-src-3.value in
+    let pos3 = known.pos-3.result in
+    let d1 = drop_next src pos2 known.element-src-2.is in
+    let d2 = drop_next src (pos2 + 1) known.element-src-3.is in
+    let two : pos2 + 1 + 1 ≡ pos3 = omega known.pos-3.is in
+    let ii : drop pos2 src ≡ lo8 ∷ hi8 ∷ drop pos3 src = d1 ∙ ap (λ l. lo8 ∷ l) (d2 ∙ ap (λ j. hi8 ∷ drop j src) two) in
+    let M0 : decode src ≡ go f (copy (lo8 + 256 * hi8) (field (t % 16) (drop pos3 src)) o) =
+      A ∙ ap (λ i. go f (after t n i o known.blocks.last)) ii ∙ offset-read f t n lo8 hi8 (drop pos3 src) o known.blocks.last in
+    let M : decode src ≡ go f (copy known.offset.result (field (known.token.result % 16) (drop pos3 src)) o) =
+      M0 ∙ ap (λ dd. go f (copy dd (field (t % 16) (drop pos3 src)) o)) (sym known.offset.is)
+        ∙ ap (λ tk. go f (copy known.offset.result (field (tk % 16) (drop pos3 src)) o)) (sym known.token.is) in
+    let W = wrap-ok known.offset.result known.len-2.result known.wrapping_sub.result (2 ^ usize_bits)
+        (omega (known.target-width, known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.ranges.dst-length,
+          known.blocks.dst-keeps_length))
+        known.wrapping_sub.ensures.value known.wrapping_sub.ensures.exact (omega known.if-wrapping_sub-start.is) in
+    let one : 1 ≤ known.offset.result = W.0 in
+    let le' : known.offset.result ≤ length o = omega (W.1, lo') in
+    let fm = rw known.in-Some-field_m.is at known.field_m-m.ensures.value in
+    let m = known.in-Some-field_m.field-0.0 in
+    copy-big f known.offset.result (length known.args.dst.old) _ o all one le'
+      (λ y e.
+        let ym : y.0 ≡ m = ap (λ z. z.0) (some-injective y _ (sym e ∙ fm.1)) in
+        elim known.after-if-cap-m-then-start-cap.branch [
+          | inl way ↦ omega (ym, way.if-cap-m.is, lo', known.len-cap.ensures.value)
+          | inr way ↦ omega (ym, way.if-cap-m.is, way.if-cap-lt4.is, lo', known.len-cap.ensures.value)
+        ])
+      (sym M ∙ h)
+
+pub decode-blocks-preserved {𝓁} : needs.decode-blocks-preserved-goal {𝓁}
+decode-blocks-preserved known =
+    let inv = known.blocks.invariant in
+    let SL : known.in-Some.field-0.0 ≤ length known.args.src.now - known.in-Some.field-0.1 =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ omega (way.len-then-len-cap.ensures.value, way.if-len-n.is)
+        | inr way ↦ omega (way.len-else-n-gt32.ensures.value, way.if-n-gt32.is, way.if-p-len.is)
+      ] in
+    let CL : known.in-Some.field-0.0 ≤ known.len-cap.result - known.blocks.len =
+      elim known.after-if-n-gt32.branch [
+        | inl way ↦ way.if-cap-n.is
+        | inr way ↦ omega (way.if-n-gt32.is, way.if-len-cap.is)
+      ] in
+    let O = take known.blocks.len known.blocks.dst in
+    let lO : length O ≡ known.blocks.len =
+      length-take_of_le known.blocks.len known.blocks.dst
+        (omega (inv.1, known.blocks.dst-keeps_length, known.len-cap.ensures.value)) in
+    let src = known.args.src.now in
+    let nx = drop_next src known.blocks.pos known.element-src.is in
+    let D = sym inv.2 ∙ at src O known.blocks.pos known.blocks.fuel
+        known.element-src.value known.blocks.last nx (λ z. omega (z, inv.0, inv.3, known.len.ensures.value, known.if-pos-len.is)) in
+    let fs = rw (known.in-Some.is, known.token.is, known.pos.is) at known.field-n.ensures.value in
+    let n = known.in-Some.field-0.0 in
+    let p = known.in-Some.field-0.1 in
+    let r = drop p src in
+    let le : n ≤ length r = omega (length-drop p src, SL) in
+    let f = known.blocks.fuel - 1 in
+    let t = known.element-src.value in
+    let lo = lits-ok f t (drop (known.blocks.pos + 1) src) O known.blocks.last n r fs.1 le in
+    let k : p + n - p ≡ n = omega in
+    let lits : drop p (take (p + n) src) ≡ take n r = drop-take p (p + n) src ∙ ap (λ j. take j r) k in
+    let dd = known.borrow-put.new in
+    let L = known.len-2.result in
+    let o = take L dd in
+    let Lis : L ≡ known.blocks.len + n = known.len-2.is in
+    let lo' : length o ≡ L =
+      length-take_of_le L dd
+        (omega (known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.borrow-put.length,
+          known.blocks.dst-keeps_length)) in
+    let out' : o ≡ O ++ take n r =
+      ap (λ j. take j dd) Lis ∙ known.put.ensures.value ∙ ap (λ l. O ++ l) lits in
+    let pos2 = known.pos-2.result in
+    let q2 : drop n r ≡ drop pos2 src = drop-drop n p src ∙ ap (λ j. drop j src) (sym known.pos-2.is) in
+    let A : decode src ≡ go f (after t n (drop pos2 src) o known.blocks.last) =
+      D ∙ lo ∙ ap (λ i. go f (after t n i (O ++ take n r) known.blocks.last)) q2
+        ∙ ap (λ oo. go f (after t n (drop pos2 src) oo known.blocks.last)) (sym out') in
+    let lo8 = known.element-src-2.value in
+    let hi8 = known.element-src-3.value in
+    let pos3 = known.pos-3.result in
+    let d1 = drop_next src pos2 known.element-src-2.is in
+    let d2 = drop_next src (pos2 + 1) known.element-src-3.is in
+    let two : pos2 + 1 + 1 ≡ pos3 = omega known.pos-3.is in
+    let ii : drop pos2 src ≡ lo8 ∷ hi8 ∷ drop pos3 src = d1 ∙ ap (λ l. lo8 ∷ l) (d2 ∙ ap (λ j. hi8 ∷ drop j src) two) in
+    let M0 : decode src ≡ go f (copy (lo8 + 256 * hi8) (field (t % 16) (drop pos3 src)) o) =
+      A ∙ ap (λ i. go f (after t n i o known.blocks.last)) ii ∙ offset-read f t n lo8 hi8 (drop pos3 src) o known.blocks.last in
+    let M : decode src ≡ go f (copy known.offset.result (field (known.token.result % 16) (drop pos3 src)) o) =
+      M0 ∙ ap (λ dd. go f (copy dd (field (t % 16) (drop pos3 src)) o)) (sym known.offset.is)
+        ∙ ap (λ tk. go f (copy known.offset.result (field (tk % 16) (drop pos3 src)) o)) (sym known.token.is) in
+    let W = wrap-ok known.offset.result known.len-2.result known.wrapping_sub.result (2 ^ usize_bits)
+        (omega (known.target-width, known.len-2.is, CL, inv.1, known.len-cap.ensures.value, known.ranges.dst-length,
+          known.blocks.dst-keeps_length))
+        known.wrapping_sub.ensures.value known.wrapping_sub.ensures.exact (omega known.if-wrapping_sub-start.is) in
+    let one : 1 ≤ known.offset.result = W.0 in
+    let le' : known.offset.result ≤ length o = omega (W.1, lo') in
+    let fm = rw known.in-Some-field_m.is at known.field_m-m.ensures.value in
+    let m = known.in-Some-field_m.field-0.0 in
+    let q = known.in-Some-field_m.field-0.1 in
+    let S : decode src ≡ sequences f (drop q src) (copy_back (m + 4) known.offset.result o) (some (length o)) =
+      M ∙ ap (λ x. go f (copy known.offset.result x o)) fm.1 ∙ match-ok f known.offset.result m (drop q src) o one le' in
+    let ROOM : m + 4 ≤ known.len-cap.result - L =
+      elim known.after-if-m-gt60.branch [
+        | inl way ↦ omega (way.if-cap-m.is, way.if-cap-lt4.is)
+        | inr way ↦ omega (way.if-m-gt60.is, way.if-start-cap.is)
+      ] in
+    let d2 = known.borrow-copy_back.new in
+    let l5 : known.len-3.result ≡ L + (m + 4) = omega known.len-3.is in
+    let T : take known.len-3.result d2 ≡ copy_back (m + 4) known.offset.result o =
+      ap (λ j. take j d2) l5 ∙ known.copy_back.ensures.value.1 in
+    let S' : decode src ≡ sequences f (drop q src) (take known.len-3.result d2) (some L) =
+      S ∙ ap (λ x. sequences f (drop q src) (copy_back (m + 4) known.offset.result o) (some x)) lo'
+        ∙ ap (λ x. sequences f (drop q src) x (some L)) (sym T) in
+    (fm.0,
+     omega (known.len-3.is, ROOM, known.len-2.is),
+     rw known.fuel.is (sym S'),
+     omega (fs.2, fm.2, known.pos.is, known.pos-2.is, known.pos-3.is, known.fuel.is, inv.0, inv.3,
+       known.len.ensures.value, known.if-pos-len.is))
+
+-- ---- decompress: the output, copied to the front of `dst`
+
+pub decompress-returns {𝓁} : needs.decompress-returns-goal {𝓁}
+decompress-returns known =
+    let d = rw known.in-Some.is at known.decode-n.ensures.value in
+    rw known.end-dst d

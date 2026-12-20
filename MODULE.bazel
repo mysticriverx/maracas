@@ -1,0 +1,9 @@
+"""Maracas: Rattle crates for the LZ4 block decoder (spec/, lz4rt/). Rattle comes from the pinned checkout in third_party/."""
+
+module(name = "maracas")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "third_party/rattle/rattle",  # pinned: 3237c1496bb7566637d2bacf51c67d8c984d4e56 (results/m0_rattle.json)
+)

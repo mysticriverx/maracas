@@ -1,0 +1,119 @@
+{
+  "generated_by": "scripts/templates_check.py",
+  "date_utc": "2026-12-20T14:27:35Z",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "nproc": 32,
+  "templates": {
+    "decoder": {
+      "proved": true,
+      "cold_seconds": 176.8,
+      "errors": [],
+      "planted_false_refutation_rejected": true,
+      "planted_seconds": 80.5,
+      "planted_errors": [
+        "error: computed as far as they go, the two sides are `97` (left) and `22` (right)"
+      ],
+      "lines": {
+        "spec": 129,
+        "worked": 169
+      },
+      "theorems": [
+        "determined",
+        "always_err",
+        "ok_zero",
+        "swapped",
+        "odd_ok",
+        "lax_digits"
+      ]
+    },
+    "parser": {
+      "proved": true,
+      "cold_seconds": 172.1,
+      "errors": [],
+      "planted_false_refutation_rejected": true,
+      "planted_seconds": 83.1,
+      "planted_errors": [
+        "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails: it has no unknown, and computes to `\u22a5`. It read 1 hypothesis about numbers. 1 of them has no atom in common with the goal, directly or through others, and is not absurd by itself. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`"
+      ],
+      "lines": {
+        "spec": 90,
+        "worked": 41
+      },
+      "theorems": [
+        "determined",
+        "always_none",
+        "empty_zero",
+        "last_digit",
+        "wraps",
+        "signed"
+      ]
+    },
+    "pure": {
+      "proved": true,
+      "cold_seconds": 140.0,
+      "errors": [],
+      "planted_false_refutation_rejected": true,
+      "planted_seconds": 59.1,
+      "planted_errors": [
+        "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails: it has no unknown, and computes to `\u22a5`. It read 2 hypotheses about numbers. 2 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`"
+      ],
+      "lines": {
+        "spec": 68,
+        "worked": 22
+      },
+      "theorems": [
+        "determined",
+        "identity",
+        "always_lo",
+        "lower_only"
+      ]
+    },
+    "roundtrip": {
+      "proved": true,
+      "cold_seconds": 140.9,
+      "errors": [],
+      "planted_false_refutation_rejected": true,
+      "planted_seconds": 67.3,
+      "planted_errors": [
+        "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails: it has no unknown, and computes to `\u22a5`. It read 1 hypothesis about numbers. 1 of them has no atom in common with the goal, directly or through others, and is not absurd by itself. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`"
+      ],
+      "lines": {
+        "spec": 209,
+        "worked": 198
+      },
+      "theorems": [
+        "determined",
+        "always_err",
+        "ok_zero",
+        "swapped",
+        "odd_ok",
+        "lax_digits",
+        "undoes",
+        "through",
+        "enc_empty",
+        "enc_swapped"
+      ]
+    },
+    "validator": {
+      "proved": true,
+      "cold_seconds": 180.4,
+      "errors": [],
+      "planted_false_refutation_rejected": true,
+      "planted_seconds": 75.0,
+      "planted_errors": [
+        "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails: it has no unknown, and computes to `\u22a5`. It read 1 hypothesis about numbers. 1 of them has no atom in common with the goal, directly or through others, and is not absurd by itself. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`"
+      ],
+      "lines": {
+        "spec": 72,
+        "worked": 32
+      },
+      "theorems": [
+        "determined",
+        "always_true",
+        "always_false",
+        "first_only"
+      ]
+    }
+  },
+  "all_ok": true
+}

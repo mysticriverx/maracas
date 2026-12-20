@@ -1,0 +1,79 @@
+# The LZ4 experiment's gate (gate v3 as run in M5), as configuration. Read from the BASE commit by `maracas check`.
+[gate]
+name = "lz4"
+base = "main"
+links = ["third_party"]            # pinned Rattle, lz4 and the corpus: the gate's own copy, linked into each tree it builds
+keep_artifacts = "build/drivers"   # accepted drivers, kept by commit (for re-benching)
+
+[spec]
+paths = ["spec/**"]
+lock  = "spec/SPEC.lock"
+
+[paths]
+editable  = ["lz4rt/src/*.rt", "lz4rt/proofs/*.antt"]
+protected = ["spec/**", "fuzz/**", "bench/**", "maracas/**", "scripts/**", "agents/**", "replay/**", "MODULE.bazel",
+             ".bazelversion", ".bazelignore", "lz4rt/BUILD.bazel", "bin/**", "maracas.toml"]
+
+[proof]
+backend = "rattle"
+targets = ["//spec/api:lz4", "//fuzz/driver:driver"]
+verdict = "fuzz/driver/driver.verdict"
+artifact = "fuzz/driver/driver"
+axioms_absent = ["lz4rt/lz4rt.verdict.axioms"]
+scan = ["lz4rt/**"]
+
+[policy]
+no_recursion = { files = ["lz4rt/src/*.rt"] }
+deps_allowlist = { crate = "lz4rt", allow = ["lz4format"] }   # core-only: no allocator, no foreign code (gate v2)
+
+[evidence]
+name = "fuzz"
+run = "python3 scripts/fuzz_m3.py --harness-only --driver {artifact} --shards {shards} --per-shard {per_shard} --seed {seed} --out {out}"
+seeds = [20261219, "fresh"]
+pass = "diffs == 0"
+
+[bench]
+run = "python3 scripts/bench.py --driver {artifact} --rounds {bench_rounds} --label gate --out {out}"
+metric = "lz4rt_vs_c"
+baseline = "results/bench_v0.json"   # the delta in a receipt is against this unless --prev-bench is given
+report = { mbps = "sides.lz4rt.aggregate_mbps", lz4rt_mbps = "sides.lz4rt.aggregate_mbps", c_mbps = "sides.c.aggregate_mbps" }
+
+# `maracas diff`: lz4rt (through the proved driver) vs C LZ4_decompress_safe, v1.11.1. docs/DIFF.md
+[diff]
+seeds = [20261219, "fresh"]
+inputs = 1000000           # per seed, standalone runs
+ci_inputs = 200000         # per seed, on every change
+nightly_inputs = 16000000  # per seed, the scheduled run
+max_input = 65536
+cap_factor = 16
+max_cap = 4194304
+corpus = ["third_party/corpus/silesia/*"]
+generator = "python3 fuzz/gen_valid_lz4.py --seed {seed} --count {count} --out {out}"
+classifier = "python3 fuzz/classify_lz4.py {in} {orig} {out}"
+mix = { random = 0.15, mutated = 0.55, valid = 0.30 }
+
+[diff.original]
+adapter = "cshim"
+sources = ["third_party/lz4-v1.11.1/lib/lz4.c"]
+include = ["third_party/lz4-v1.11.1/lib"]
+headers = ["lz4.h"]
+cflags = "-O2 -g"
+call = "LZ4_decompress_safe((const char *)src, (char *)dst, (int)len, (int)cap)"
+ok = "r >= 0"
+n = "r"
+
+[diff.port]
+adapter = "batch"
+run = "{artifact} batch {in} {out}"
+bazel_target = "//fuzz/driver:driver"
+bazel_output = "fuzz/driver/driver"
+
+[diff.allow.end_rules]
+kind = "orig_accept_port_reject"
+class = "end_rules"
+decision = "lz4-end-rules"
+
+[diff.allow.offset0]
+kind = "orig_accept_port_reject"
+class = "offset0"
+decision = "lz4-offset0"

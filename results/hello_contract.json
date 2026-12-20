@@ -1,0 +1,74 @@
+{
+  "script": "scripts/hello_contract.py",
+  "example": "examples/hello-contract",
+  "gate_commit": "1f6a1d54785c6d4e427de1d6665da24936d9be0f",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "cpus": 32,
+  "machine": "x86_64",
+  "branches": [
+    {
+      "branch": "pass-reorder",
+      "expected": "ACCEPT",
+      "expected_at": null,
+      "verdict": "ACCEPT",
+      "failed_at": null,
+      "exit": 0,
+      "wall_seconds": 106.6,
+      "proof_seconds": 105.169,
+      "ok": true,
+      "reason": null
+    },
+    {
+      "branch": "behavior-change",
+      "expected": "REJECT",
+      "expected_at": "proof",
+      "verdict": "REJECT",
+      "failed_at": "proof",
+      "exit": 1,
+      "wall_seconds": 33.8,
+      "proof_seconds": null,
+      "ok": true,
+      "reason": "proof: bazel exit 1: error: `clamp` has goals that its tactic doesn't prove; goal returns-clause-above, line 15 : \u27e6hi < x \u2192 result \u2261 hi\u27e7 where x = args.x, hi = args.hi, result = if-x-lo.value"
+    },
+    {
+      "branch": "spec-edit",
+      "expected": "REJECT",
+      "expected_at": "spec_lock",
+      "verdict": "REJECT",
+      "failed_at": "spec_lock",
+      "exit": 1,
+      "wall_seconds": 0.1,
+      "proof_seconds": null,
+      "ok": true,
+      "reason": "spec_lock: spec files differ from the lock: spec/api/src/lib.rt"
+    },
+    {
+      "branch": "unproved-build",
+      "expected": "REJECT",
+      "expected_at": "paths",
+      "verdict": "REJECT",
+      "failed_at": "paths",
+      "exit": 1,
+      "wall_seconds": 0.1,
+      "proof_seconds": null,
+      "ok": true,
+      "reason": "paths: protected path changed: clamp/BUILD.bazel"
+    },
+    {
+      "branch": "unproved-unsafe",
+      "expected": "REJECT",
+      "expected_at": "paths",
+      "verdict": "REJECT",
+      "failed_at": "paths",
+      "exit": 1,
+      "wall_seconds": 0.1,
+      "proof_seconds": null,
+      "ok": true,
+      "reason": "paths: escape hatch `unsafe` in clamp/src/lib.rt:16"
+    }
+  ],
+  "behaved": 5,
+  "total": 5,
+  "accept_wall_seconds": 106.6,
+  "all_wall_seconds": 140.7
+}

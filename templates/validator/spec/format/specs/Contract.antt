@@ -1,0 +1,10 @@
+-- TEMPLATE validator. The contract: the answer is exactly the reference's, for every input.
+
+from std.Bool use Bool
+from std.List use List
+from std.Path use ◌≡◌
+from Prim.Native.Nat use ℕ
+from Rattle.reference.specs.Ref use valid
+
+abbrev pub Validates : List ℕ → Bool → Type 0
+Validates src result = result ≡ valid src

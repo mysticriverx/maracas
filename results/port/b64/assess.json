@@ -1,0 +1,30 @@
+{
+  "target": "~/ports/mbedtls-b64/library/base64.c",
+  "symbol": "mbedtls_base64_decode",
+  "language": "C",
+  "go": true,
+  "score": 100,
+  "blockers": [],
+  "warnings": [],
+  "facts": {
+    "reachable_functions": [
+      "mbedtls_base64_decode",
+      "mbedtls_ct_base64_dec_value",
+      "mbedtls_ct_compiler_opaque",
+      "mbedtls_ct_uchar_in_range_if"
+    ],
+    "external_calls": {},
+    "writable_globals_used": [],
+    "recursion": [],
+    "floating_point_in": [],
+    "indirect_calls_from": [],
+    "max_stack_frame_bytes": 104,
+    "file_lines": 322,
+    "prototype": "int mbedtls_base64_decode(unsigned char *dst, size_t dlen, size_t *olen, const unsigned char *src, size_t slen)"
+  },
+  "template": {
+    "name": "decoder",
+    "why": "byte input, byte output with a capacity: Ok(n) iff valid and fits, output = reference(input)"
+  },
+  "narrow_candidates": []
+}

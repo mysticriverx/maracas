@@ -1,0 +1,11 @@
+//! TEMPLATE validator. The public function and its contract (spec/format/specs/Contract.antt). The gate proves `worked` meets it.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Contract as spec };
+
+pub fn validate(src: &[u8]) -> bool
+    ensures { spec.Validates src.now result }
+{
+    worked::validate(src)
+}

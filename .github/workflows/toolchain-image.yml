@@ -1,0 +1,160 @@
+# Builds the Rattle toolchain image from source on a GitHub-hosted runner, scans it, and (only when a human starts it
+# with publish=true and approves the `ghcr-publish` environment) pushes it to GHCR by digest, with SBOM, provenance and
+# a cosign keyless signature. Never build or push this image anywhere else (docs/RELEASE_CHECKLIST.md).
+name: toolchain-image
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push to GHCR after the scans pass (needs approval of the ghcr-publish environment)
+        type: boolean
+        default: false
+      runner:
+        description: Runner label (the bootstrap needs time and memory; a larger hosted runner may be needed)
+        default: ubuntu-latest
+  push:
+    branches: [main]
+    paths: [docker/**, .github/workflows/toolchain-image.yml]
+permissions:
+  contents: read
+concurrency:
+  group: toolchain-image
+  cancel-in-progress: false
+env:
+  IMAGE_LOCAL: rattle-toolchain:candidate
+jobs:
+  build-and-scan:
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (context = docker/ only)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: docker
+          file: docker/Dockerfile
+          load: true
+          push: false
+          tags: ${{ env.IMAGE_LOCAL }}
+          provenance: false
+      - name: Export the image filesystem
+        run: |
+          mkdir -p scan/rootfs
+          cid=$(docker create "$IMAGE_LOCAL")
+          docker export "$cid" | sudo tar -x -C scan/rootfs
+          docker rm "$cid"
+          docker history --no-trunc "$IMAGE_LOCAL" > scan/history.txt
+          docker inspect "$IMAGE_LOCAL" > scan/inspect.json
+      - name: Rattle sha256 equals the from-source hash in results/m0_rattle.json
+        run: |
+          want=$(python3 -c 'import json;print(json.load(open("results/m0_rattle.json"))["bootstrap"]["rattle_sha256"])')
+          have=$(sha256sum scan/rootfs/opt/toolchain/rattle/build/rattle | cut -d" " -f1)
+          echo "want $want"; echo "have $have"
+          test "$want" = "$have"
+      - name: Known-sensitive paths are absent
+        run: |
+          hits=$(sudo find scan/rootfs \( -name .aws -o -name .claude -o -name .ssh -o -name .git-credentials -o -name .netrc \
+            -o -name .bash_history -o -name .zsh_history -o -path '*/.config/gh' -o -path '*/.docker/config.json' \
+            -o -name '*.pem' -o -name '*.key' -o -name '.env*' \) -not -path 'scan/rootfs/proc/*' -not -path 'scan/rootfs/sys/*' \
+            -not -path 'scan/rootfs/etc/ssl/*' -not -path 'scan/rootfs/usr/share/ca-certificates/*' -print)
+          if [ -n "$hits" ]; then echo "$hits"; exit 1; fi
+      - name: History and config carry no tokens, keys, IPs or emails
+        run: |
+          if grep -nEi '(ghp_|gho_|github_pat_|sk-ant-|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|secret_access_key|x-access-token|[0-9]{12}\.dkr|\b([0-9]{1,3}\.){3}[0-9]{1,3}\b|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,})' \
+               scan/history.txt scan/inspect.json | grep -v 'sha256:' ; then exit 1; fi
+      - name: Trivy secret scan (fails on any finding)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: scan/rootfs
+          scanners: secret
+          exit-code: "1"
+          format: table
+          output: scan/trivy-secret.txt
+      - name: TruffleHog over the image filesystem (fails on any finding)
+        uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
+        with:
+          path: scan/rootfs
+          extra_args: --fail --no-update --results=verified,unknown
+      - name: Trivy vulnerability report (informational; criticals reviewed by a human)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.IMAGE_LOCAL }}
+          scanners: vuln
+          exit-code: "0"
+          format: table
+          output: scan/trivy-vuln.txt
+      - name: Save the image for the publish job
+        if: inputs.publish
+        run: docker save "$IMAGE_LOCAL" | zstd -T0 -10 > scan/image.tar.zst
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scan-reports
+          path: |
+            scan/history.txt
+            scan/inspect.json
+            scan/trivy-*.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.publish
+        with:
+          name: image
+          path: scan/image.tar.zst
+          retention-days: 1
+
+  publish:
+    needs: build-and-scan
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ghcr-publish        # protected: a human approves each publish
+    permissions:
+      contents: read
+      packages: write
+      id-token: write                # cosign keyless + provenance
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - name: Load and push by digest
+        id: push
+        env:
+          REPO: ghcr.io/${{ github.repository_owner }}/rattle-toolchain
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          zstd -d < image.tar.zst | docker load
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          tag="$REPO:${GITHUB_SHA:0:12}"
+          docker tag "$IMAGE_LOCAL" "$tag"
+          docker push "$tag"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$tag" | cut -d@ -f2)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "ref=$REPO@$digest" >> "$GITHUB_OUTPUT"
+          docker logout ghcr.io
+          echo "Published \`$REPO@$digest\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ steps.push.outputs.ref }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository_owner }}/rattle-toolchain
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign (keyless)
+        env:
+          REF: ${{ steps.push.outputs.ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$GH_TOKEN" | cosign login ghcr.io -u "$ACTOR" --password-stdin
+          cosign sign --yes "$REF"

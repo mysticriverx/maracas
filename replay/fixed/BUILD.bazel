@@ -1,0 +1,7 @@
+# CVE-2021-3520 replay, fixed: replay/v1_9_3 plus the fix of lz4 commit 8301a21 (outputSize < 0 → error). Must prove.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "fixed",
+    deps = ["@rattle//library/std"],
+)

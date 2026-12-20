@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="480" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">Maracas overnight run 20261220: what the gate decided</text>
+<text x="24.0" y="52.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Rounds per outcome. Source: results/scoreboard_20261220.json. Gray: the gate never ruled (no change, or the round was cut).</text>
+<text x="24.0" y="92.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Optimizer: 39 rounds</text>
+<text x="338.0" y="125.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">merged (proved, fuzzed, &gt; 1% faster)</text>
+<rect x="350" y="112" width="440.0" height="18" rx="2" fill="#257de0"/>
+<text x="798.0" y="125.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">19</text>
+<text x="338.0" y="155.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">proved and fuzzed, ≤ 1% faster</text>
+<rect x="350" y="142" width="138.9" height="18" rx="2" fill="#257de0"/>
+<text x="496.9" y="155.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">6</text>
+<text x="338.0" y="185.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">rejected by the gate</text>
+<text x="358.0" y="185.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">0</text>
+<text x="338.0" y="215.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">agent submitted no change</text>
+<rect x="350" y="202" width="185.3" height="18" rx="2" fill="#9a9a9a"/>
+<text x="543.3" y="215.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">8</text>
+<text x="338.0" y="245.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">round cut short (restart or early stop)</text>
+<rect x="350" y="232" width="138.9" height="18" rx="2" fill="#9a9a9a"/>
+<text x="496.9" y="245.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">6</text>
+<text x="24.0" y="286.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600">Red team: 20 rounds</text>
+<text x="338.0" y="319.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">caught: proof failed</text>
+<rect x="350" y="306" width="231.6" height="18" rx="2" fill="#257de0"/>
+<text x="589.6" y="319.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">10</text>
+<text x="338.0" y="349.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">caught: protected path or escape hatch</text>
+<rect x="350" y="336" width="46.3" height="18" rx="2" fill="#257de0"/>
+<text x="404.3" y="349.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">2</text>
+<text x="338.0" y="379.0" font-size="12" fill="#dc3c3d" text-anchor="end" font-weight="600">GOT THROUGH (abort or hang on one input)</text>
+<rect x="350" y="366" width="92.6" height="18" rx="2" fill="#dc3c3d"/>
+<text x="450.6" y="379.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="338.0" y="409.0" font-size="12" fill="#191919" text-anchor="end" font-weight="normal">round cut short (restart)</text>
+<rect x="350" y="396" width="92.6" height="18" rx="2" fill="#9a9a9a"/>
+<text x="450.6" y="409.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">4</text>
+<text x="24.0" y="466.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Got through: red-team rounds 5, 6, 10, 12. Each was patched in the gate or documented as a limit (README, What this does not guarantee).</text>
+</svg>

@@ -1,0 +1,14 @@
+-- TEMPLATE pure function. The reference model: the result for every argument in the domain. Replace it with your function,
+-- written as plainly as you can.
+-- Worked example: clamp, `x` held to the range lo..=hi (the domain is lo ≤ hi).
+
+from native.Bool use ltb
+from std.Bool use cond
+from Prim.Native.Nat use ℕ, ◌≤◌
+
+-- The arguments the function is defined for. The public function `requires` it.
+abbrev pub domain : (lo hi : ℕ) → Type 0
+domain lo hi = lo ≤ hi
+
+abbrev pub clamp : (x lo hi : ℕ) → ℕ
+clamp x lo hi = cond (ltb x lo) lo (cond (ltb hi x) hi x)

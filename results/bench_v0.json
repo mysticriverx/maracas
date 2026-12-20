@@ -1,0 +1,272 @@
+{
+  "generated_by": "scripts/bench.py",
+  "date_utc": "2026-12-20T00:31:44Z",
+  "commit": "47a60e14ebcc58aaf40983cf929bc5083ccd318f",
+  "label": "v0",
+  "driver_sha256": "25cf16203309ec5a72b20458cce6176a12fc030aa3d63b874460b5a0afa2406d",
+  "c_lz4": "v1.11.1 liblz4.a (lz4 Makefile default flags), LZ4_decompress_safe; driver gcc -O2",
+  "cpu_model": "Intel Xeon (Sapphire Rapids)",
+  "kernel": "7.0.0-1021-generic",
+  "pinned_cpu": 3,
+  "governor": "not exposed (VM)",
+  "rounds": 5,
+  "reps": 5,
+  "warmup": 2,
+  "corpus_bytes": 211938580,
+  "blocks": "one block per Silesia file, LZ4_compress_default",
+  "MB": "10^6 bytes",
+  "wall_seconds": 11.9,
+  "sides": {
+    "c": {
+      "aggregate_mbps": 4197.0,
+      "files": {
+        "dickens": {
+          "bytes": 10192446,
+          "samples": 25,
+          "median_ns": 2937740,
+          "min_ns": 2862662,
+          "max_ns": 3007885,
+          "mbps_median": 3469.5,
+          "mbps_min": 3388.6,
+          "mbps_max": 3560.5
+        },
+        "mozilla": {
+          "bytes": 51220480,
+          "samples": 25,
+          "median_ns": 13450262,
+          "min_ns": 13220564,
+          "max_ns": 13780525,
+          "mbps_median": 3808.1,
+          "mbps_min": 3716.9,
+          "mbps_max": 3874.3
+        },
+        "mr": {
+          "bytes": 9970564,
+          "samples": 25,
+          "median_ns": 2395355,
+          "min_ns": 2303349,
+          "max_ns": 2467080,
+          "mbps_median": 4162.5,
+          "mbps_min": 4041.4,
+          "mbps_max": 4328.7
+        },
+        "nci": {
+          "bytes": 33553445,
+          "samples": 25,
+          "median_ns": 5869801,
+          "min_ns": 5772219,
+          "max_ns": 5955415,
+          "mbps_median": 5716.3,
+          "mbps_min": 5634.1,
+          "mbps_max": 5812.9
+        },
+        "ooffice": {
+          "bytes": 6152192,
+          "samples": 25,
+          "median_ns": 1661520,
+          "min_ns": 1625806,
+          "max_ns": 1778127,
+          "mbps_median": 3702.7,
+          "mbps_min": 3459.9,
+          "mbps_max": 3784.1
+        },
+        "osdb": {
+          "bytes": 10085684,
+          "samples": 25,
+          "median_ns": 2660690,
+          "min_ns": 2603303,
+          "max_ns": 2754509,
+          "mbps_median": 3790.6,
+          "mbps_min": 3661.5,
+          "mbps_max": 3874.2
+        },
+        "reymont": {
+          "bytes": 6627202,
+          "samples": 25,
+          "median_ns": 2150028,
+          "min_ns": 2042448,
+          "max_ns": 2218252,
+          "mbps_median": 3082.4,
+          "mbps_min": 2987.6,
+          "mbps_max": 3244.7
+        },
+        "samba": {
+          "bytes": 21606400,
+          "samples": 25,
+          "median_ns": 4820505,
+          "min_ns": 4739867,
+          "max_ns": 4915185,
+          "mbps_median": 4482.2,
+          "mbps_min": 4395.8,
+          "mbps_max": 4558.4
+        },
+        "sao": {
+          "bytes": 7251944,
+          "samples": 25,
+          "median_ns": 1239915,
+          "min_ns": 1187511,
+          "max_ns": 1302305,
+          "mbps_median": 5848.7,
+          "mbps_min": 5568.5,
+          "mbps_max": 6106.8
+        },
+        "webster": {
+          "bytes": 41458703,
+          "samples": 25,
+          "median_ns": 11367982,
+          "min_ns": 11221511,
+          "max_ns": 11522703,
+          "mbps_median": 3647.0,
+          "mbps_min": 3598.0,
+          "mbps_max": 3694.6
+        },
+        "x-ray": {
+          "bytes": 8474240,
+          "samples": 25,
+          "median_ns": 790885,
+          "min_ns": 767040,
+          "max_ns": 841449,
+          "mbps_median": 10714.9,
+          "mbps_min": 10071.0,
+          "mbps_max": 11048.0
+        },
+        "xml": {
+          "bytes": 5345280,
+          "samples": 25,
+          "median_ns": 1153324,
+          "min_ns": 1119827,
+          "max_ns": 1215042,
+          "mbps_median": 4634.7,
+          "mbps_min": 4399.3,
+          "mbps_max": 4773.3
+        }
+      }
+    },
+    "lz4rt": {
+      "aggregate_mbps": 871.6,
+      "files": {
+        "dickens": {
+          "bytes": 10192446,
+          "samples": 25,
+          "median_ns": 17199700,
+          "min_ns": 16969920,
+          "max_ns": 17338077,
+          "mbps_median": 592.6,
+          "mbps_min": 587.9,
+          "mbps_max": 600.6
+        },
+        "mozilla": {
+          "bytes": 51220480,
+          "samples": 25,
+          "median_ns": 68455498,
+          "min_ns": 67685047,
+          "max_ns": 70099718,
+          "mbps_median": 748.2,
+          "mbps_min": 730.7,
+          "mbps_max": 756.7
+        },
+        "mr": {
+          "bytes": 9970564,
+          "samples": 25,
+          "median_ns": 9730998,
+          "min_ns": 9617019,
+          "max_ns": 9944656,
+          "mbps_median": 1024.6,
+          "mbps_min": 1002.6,
+          "mbps_max": 1036.8
+        },
+        "nci": {
+          "bytes": 33553445,
+          "samples": 25,
+          "median_ns": 23051505,
+          "min_ns": 22769474,
+          "max_ns": 27428097,
+          "mbps_median": 1455.6,
+          "mbps_min": 1223.3,
+          "mbps_max": 1473.6
+        },
+        "ooffice": {
+          "bytes": 6152192,
+          "samples": 25,
+          "median_ns": 6359087,
+          "min_ns": 6240933,
+          "max_ns": 6493144,
+          "mbps_median": 967.5,
+          "mbps_min": 947.5,
+          "mbps_max": 985.8
+        },
+        "osdb": {
+          "bytes": 10085684,
+          "samples": 25,
+          "median_ns": 7795451,
+          "min_ns": 7646784,
+          "max_ns": 8015860,
+          "mbps_median": 1293.8,
+          "mbps_min": 1258.2,
+          "mbps_max": 1318.9
+        },
+        "reymont": {
+          "bytes": 6627202,
+          "samples": 25,
+          "median_ns": 11077968,
+          "min_ns": 10982713,
+          "max_ns": 11266569,
+          "mbps_median": 598.2,
+          "mbps_min": 588.2,
+          "mbps_max": 603.4
+        },
+        "samba": {
+          "bytes": 21606400,
+          "samples": 25,
+          "median_ns": 22765130,
+          "min_ns": 22446150,
+          "max_ns": 23777168,
+          "mbps_median": 949.1,
+          "mbps_min": 908.7,
+          "mbps_max": 962.6
+        },
+        "sao": {
+          "bytes": 7251944,
+          "samples": 25,
+          "median_ns": 3490496,
+          "min_ns": 3427982,
+          "max_ns": 3572633,
+          "mbps_median": 2077.6,
+          "mbps_min": 2029.9,
+          "mbps_max": 2115.5
+        },
+        "webster": {
+          "bytes": 41458703,
+          "samples": 25,
+          "median_ns": 66771488,
+          "min_ns": 66248002,
+          "max_ns": 73002400,
+          "mbps_median": 620.9,
+          "mbps_min": 567.9,
+          "mbps_max": 625.8
+        },
+        "x-ray": {
+          "bytes": 8474240,
+          "samples": 25,
+          "median_ns": 1990022,
+          "min_ns": 1956964,
+          "max_ns": 2058574,
+          "mbps_median": 4258.4,
+          "mbps_min": 4116.6,
+          "mbps_max": 4330.3
+        },
+        "xml": {
+          "bytes": 5345280,
+          "samples": 25,
+          "median_ns": 4482706,
+          "min_ns": 4407948,
+          "max_ns": 4818839,
+          "mbps_median": 1192.4,
+          "mbps_min": 1109.2,
+          "mbps_max": 1212.6
+        }
+      }
+    }
+  },
+  "lz4rt_vs_c": 0.2077
+}

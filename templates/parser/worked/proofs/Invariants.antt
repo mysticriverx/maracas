@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.worked.crate.given use parse-given
+from Rattle.reference.specs.Ref use digits, parse as ref_parse
+from Prim.Native.Nat use ◌<◌
+from std.Path use ◌≡◌
+
+-- The value so far fits, and the digits left decide the rest.
+abbrev pub parse {𝓁} : parse-given {𝓁, _}
+parse = record {
+  loop-c = λ now. (now.acc < 4294967296) × (ref_parse now.src.now ≡ digits now.acc now.c-iterator);
+}

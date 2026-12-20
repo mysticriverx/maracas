@@ -1,0 +1,51 @@
+//! The implementation (worked example: hex). An agent may change worked/src and worked/proofs, nothing else.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Contract as spec };
+ghost { use Rattle.reference.specs.Ref as reference };
+
+pub fn decode(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
+    ensures { spec.Decodes src.now dst.new result }
+{
+    let cap = dst.len();
+    let mut len: usize = 0;
+    let mut i: usize = 0;
+    while i < src.len() {
+        if i + 1 == src.len() {
+            return Err(());
+        }
+        let a = src[i];
+        let b = src[i + 1];
+        if !(is_hex(a) && is_hex(b)) {
+            return Err(());
+        }
+        if len == cap {
+            return Err(());
+        }
+        dst[len] = value(a) * 16 + value(b);
+        len += 1;
+        i += 2;
+    }
+    Ok(len)
+}
+
+fn is_hex(c: u8) -> bool
+    ensures { result ≡ reference.is_hex c }
+{
+    (c >= 48 && c <= 57) || (c >= 97 && c <= 102) || (c >= 65 && c <= 70)
+}
+
+fn value(c: u8) -> u8
+    requires { reference.is_hex c ≡ true }
+    ensures { result ≡ reference.value c }
+    ensures small { result < 16 }
+{
+    if c <= 57 {
+        c - 48
+    } else if c <= 70 {
+        c - 55
+    } else {
+        c - 87
+    }
+}

@@ -1,0 +1,9 @@
+# These paths decide what the gate checks; a change to them needs the owner's review.
+/spec/                 @mysticriverx
+/examples/*/spec/      @mysticriverx
+/maracas.toml          @mysticriverx
+/examples/*/maracas.toml @mysticriverx
+/maracas/              @mysticriverx
+/action.yml            @mysticriverx
+/.github/              @mysticriverx
+/docker/               @mysticriverx

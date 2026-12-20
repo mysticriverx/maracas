@@ -1,0 +1,68 @@
+-- What an LZ4 block decodes to: the spec of Maracas's decoder, approved by its human owner.
+-- A strict reading of `doc/lz4_Block_format.md` (lz4 v1.11.1); docs/NOTES.md §15 says why it is strict.
+-- Bytes are numbers below 256. `none` means the block is invalid.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌
+from native.Bool use eqb, leb, ltb
+from native.List use drop, get_or, length, take
+from std.Bool use Bool, cond, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- A length: 4 bits of the token and, if they are 15, the bytes that follow, each added, up to the first below 255.
+abbrev pub more : ℕ → List ℕ → Option (ℕ × List ℕ)
+more n [] = none
+more n (b ∷ rest) = cond (eqb b 255) (more (n + 255) rest) (some (n + b, rest))
+
+abbrev pub field : ℕ → List ℕ → Option (ℕ × List ℕ)
+field bits rest = cond (eqb bits 15) (more 15 rest) (some (bits, rest))
+
+-- A match: n bytes, one at a time, each from `offset` back, so that it may copy what it has just written.
+abbrev pub copy_back : (n offset : ℕ) → List ℕ → List ℕ
+copy_back zero d out = out
+copy_back (suc n) d out = copy_back n d (out ++ [ get_or out (length out - d) 0 ])
+
+-- The end of the block (the doc's rules 1 to 3). `last` is where the last match started in the output.
+-- After a match, the last sequence has 5 literals or more, and the last match starts 12 bytes or more before the end.
+-- With no match, the block is one sequence of literals, and an empty block is the single byte 0.
+abbrev pub ends_well : (token literals : ℕ) → List ℕ → Option ℕ → Bool
+ends_well token n out none = cond (eqb (length out) 0) (eqb token 0) true
+ends_well token n out (some start) = leb 5 n && leb (start + 12) (length out)
+
+-- One sequence: invalid, the end of the block, or the input, output and match start to go on with.
+pub data Step : Type 0 where
+  bad : Step
+  done : List ℕ → Step
+  next : List ℕ → List ℕ → ℕ → Step
+
+-- A match: its offset is 1 up to the output so far, and its length is the field plus 4.
+abbrev pub copy : (offset : ℕ) → Option (ℕ × List ℕ) → List ℕ → Step
+copy offset none out = bad
+copy offset (some len) out =
+  cond (eqb offset 0 || ltb (length out) offset) bad (next len.1 (copy_back (len.0 + 4) offset out) (length out))
+
+-- After the literals: the end of the block, or a 2-byte little-endian offset and a match.
+abbrev pub after : (token literals : ℕ) → (input out : List ℕ) → Option ℕ → Step
+after token n [] out last = cond (ends_well token n out last) (done out) bad
+after token n (lo ∷ []) out last = bad
+after token n (lo ∷ hi ∷ input) out last = copy (lo + 256 * hi) (field (token % 16) input) out
+
+-- The token, then the literals.
+abbrev pub sequence : (token : ℕ) → Option (ℕ × List ℕ) → List ℕ → Option ℕ → Step
+sequence token none out last = bad
+sequence token (some lit) out last =
+  cond (ltb (length lit.1) lit.0) bad (after token lit.0 (drop lit.0 lit.1) (out ++ take lit.0 lit.1) last)
+
+-- Each sequence takes its token at least, so `fuel` as long as the input never runs out.
+unfoldable pub sequences : (fuel : ℕ) → (input out : List ℕ) → Option ℕ → Option (List ℕ)
+sequences zero input out last = none
+sequences (suc fuel) [] out last = none
+sequences (suc fuel) (token ∷ rest) out last =
+  elim (sequence token (field (token / 16) rest) out last) [
+    | bad ↦ none
+    | done all ↦ some all
+    | next input more_out start ↦ sequences fuel input more_out (some start)
+  ]
+
+unfoldable pub decode : List ℕ → Option (List ℕ)
+decode block = sequences (length block) block [] none

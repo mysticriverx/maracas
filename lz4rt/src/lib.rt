@@ -1,0 +1,218 @@
+//! lz4rt v0: a plain LZ4 block decoder that follows the spec (`spec/format/specs/Lz4.antt`) step by step.
+//! It decodes straight into `dst`, stopping as soon as the output can't fit.
+//! Optimizer agents make it fast; every version proves the same contract.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.lz4format.specs.Contract as spec };
+ghost { use Rattle.lz4format.specs.Lz4 as lz4 };
+
+pub fn decompress(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
+    ensures { spec.Decompresses src.now dst.new result }
+{
+    let Some(n) = decode(src, dst) else {
+        return Err(())
+    };
+    Ok(n)
+}
+
+/// Decodes the block straight into the front of `dst`, giving its length, if it fits in `dst`.
+fn decode(src: &[u8], dst: &mut [u8]) -> Option<usize>
+    ensures {
+        elim result [
+          | Some n ↦ (n ≤ length dst.new) × (lz4.decode src.now ≡ Some (take n dst.new))
+          | None ↦ (all : List ℕ) → lz4.decode src.now ≡ Some all → length dst.old < length all
+        ]
+    }
+{
+    let cap = dst.len();
+    let mut len: usize = 0;
+    let mut pos: usize = 0;
+    let mut last: Option<usize> = None;
+    // `fuel` only feeds the proof (the spec's fuel; the loop measure): each turn reads a byte, so `src.len() - pos ≤ fuel`
+    // and it is never tested, so it costs nothing at run time.
+    let mut fuel: usize = src.len();
+    'blocks: loop {
+        if pos == src.len() {
+            return None;
+        }
+        fuel -= 1;
+        let token = src[pos] as usize;
+        pos += 1;
+        // the literals
+        let Some((n, p)) = field(token / 16, src, pos) else {
+            return None
+        };
+        if n > 32 || p + 35 > src.len() || len + 32 > cap {
+            // not a short run with room for 32 bytes: check that it fits
+            if src.len() - p < n {
+                return None;
+            }
+            if cap - len < n {
+                return None;
+            }
+        }
+        put(dst, len, src, p, n);
+        len += n;
+        pos = p + n;
+        // a short run with room (`p + 34 <= src.len()`) leaves the 2 bytes of an offset
+        if (n > 32 || p + 35 > src.len()) && src.len() - pos < 3 {
+            // the end of the block, or an input that ends in the middle of an offset
+            if pos == src.len() {
+                if ends_well(token, n, len, last) {
+                    return Some(len);
+                }
+            }
+            return None;
+        }
+        // the match
+        let offset = src[pos] as usize + 256 * src[pos + 1] as usize;
+        pos += 2;
+        let start = len;
+        // one test for both: an offset of 0 wraps round to the largest `usize`
+        if offset.wrapping_sub(1) >= start {
+            return None;
+        }
+        let Some((m, q)) = field_m(token % 16, src, pos) else {
+            return None
+        };
+        if m > 60 || start + 64 > cap {
+            // not a match of up to 64 bytes with room for 64: check that it fits
+            if cap - start < m || cap - start - m < 4 {
+                return None;
+            }
+        }
+        copy_back(m + 4, offset, start, dst);
+        len = start + m + 4;
+        pos = q;
+        last = Some(start);
+    }
+}
+
+/// Writes the `n` bytes of `src` from `p` on into `dst` from `at` on.
+/// If there is room, a fixed 32 bytes for a short run, the bytes past `n` written over later.
+fn put(dst: &mut [u8], at: usize, src: &[u8], p: usize, n: usize)
+    requires { (at + n ≤ length dst.old) × (p + n ≤ length src.now) }
+    ensures { take (at + n) dst.new ≡ take at dst.old ++ drop p (take (p + n) src.now) }
+{
+    if n <= 32 && p + 35 <= src.len() && at + 32 <= dst.len() {
+        dst[at..at + 32].copy_from_slice(&src[p..p + 32]);
+        return;
+    }
+    dst[at..at + n].copy_from_slice(&src[p..p + n]);
+}
+
+/// A length: `bits`, and if they are 15, the bytes from `pos` on, each added, up to the first below 255.
+/// `None` if the input ends first, or if the sum doesn't fit a `usize`.
+fn field(bits: usize, src: &[u8], pos: usize) -> Option<(usize, usize)>
+    requires { pos ≤ length src.now }
+    ensures {
+        elim result [
+          | Some r ↦ (r.1 ≤ length src.now) × (lz4.field bits (drop pos src.now) ≡ Some (r.0, drop r.1 src.now)) × (pos ≤ r.1)
+          | None ↦ (x : ℕ × List ℕ) → lz4.field bits (drop pos src.now) ≡ Some x → 2 ^ 64 ≤ x.0
+        ]
+    }
+{
+    if bits != 15 {
+        return Some((bits, pos));
+    }
+    let mut n: usize = 15;
+    let mut i = pos;
+    while i < src.len() {
+        let b = src[i] as usize;
+        i += 1;
+        let Some(sum) = n.checked_add(b) else {
+            return None
+        };
+        if b != 255 {
+            return Some((sum, i));
+        }
+        n = sum;
+    }
+    None
+}
+
+/// `field`, for an input with a byte at `pos`: that byte is read whether or not `bits` are 15, without a branch;
+/// a short length (at most 60) comes from here, the rest from `field`.
+fn field_m(bits: usize, src: &[u8], pos: usize) -> Option<(usize, usize)>
+    requires { pos < length src.now }
+    ensures {
+        elim result [
+          | Some r ↦ (r.1 ≤ length src.now) × (lz4.field bits (drop pos src.now) ≡ Some (r.0, drop r.1 src.now)) × (pos ≤ r.1)
+          | None ↦ (x : ℕ × List ℕ) → lz4.field bits (drop pos src.now) ≡ Some x → 2 ^ 64 ≤ x.0
+        ]
+    }
+{
+    let ext = (bits == 15) as usize;
+    let b = (src[pos] as usize) & (255 * ext);
+    // a byte above 45 (a match of more than 64 bytes, or one that goes on) is left to `field`, so a match from here is short
+    if b > 45 {
+        return field(bits, src, pos);
+    }
+    Some((bits + b, pos + ext))
+}
+
+/// The doc's end-of-block rules, as `lz4.ends_well` has them.
+fn ends_well(token: usize, n: usize, len: usize, last: Option<usize>) -> bool
+    ensures { (all : List ℕ) → length all ≡ len → result ≡ lz4.ends_well token n all last }
+{
+    match last {
+        None => if len == 0 { token == 0 } else { true },
+        Some(start) => 5 <= n && start <= len && len - start >= 12,
+    }
+}
+
+/// `len` bytes written into `dst` from `at` on, each from `distance` back, so that a match may copy what it has just written.
+/// Each copy within `dst` is from `distance` before `at`, of all that is written by then, so each doubles the run.
+fn copy_back(len: usize, distance: usize, at: usize, dst: &mut [u8])
+    requires { 1 ≤ distance × distance ≤ at × at + len ≤ length dst.old }
+    ensures { (length dst.new ≡ length dst.old) × (take (at + len) dst.new ≡ lz4.copy_back len distance (take at dst.old)) }
+{
+    if len <= 64 && len <= distance && at + 64 <= dst.len() {
+        // a short match that doesn't overlap: one fixed-width copy (a move, so the first `len` bytes are right
+        // even when the 64 overlap), the bytes past `len` written over later
+        dst.copy_within(at - distance..at - distance + 64, at);
+        return;
+    }
+    if len <= 32 && len <= distance && at + 32 <= dst.len() {
+        // the same for a match of up to 32 bytes, nearer the end of `dst`: one fixed 32-byte copy
+        dst.copy_within(at - distance..at - distance + 32, at);
+        return;
+    }
+    if len <= 16 && len <= distance && at + 16 <= dst.len() {
+        // the same for a match of up to 16 bytes, near the end of `dst`
+        dst.copy_within(at - distance..at - distance + 16, at);
+        return;
+    }
+    if len <= distance {
+        // a longer match that doesn't overlap: one copy
+        dst.copy_within(at - distance..at - distance + len, at);
+        return;
+    }
+    if distance == 1 {
+        let v = dst[at - 1];
+        dst[at..at + len].fill(v);
+        return;
+    }
+    // the bytes written so far repeat the `distance` bytes before `at`: copy them all, doubling, then what is left
+    let mut done: usize = 0;
+    let mut span = distance;
+    let mut reps: usize = 0;
+    while len - done > span {
+        if span <= 16 && dst.len() - (at + done) >= 16 {
+            // a short run so far: a fixed 16 bytes (a move, so the first `span` are right), the rest written over later
+            dst.copy_within(at - distance..at - distance + 16, at + done);
+        } else {
+            dst.copy_within(at - distance..at + done, at + done);
+        }
+        done += span;
+        span = done + distance;
+        reps = reps + reps + 1;
+    }
+    if len - done <= 16 && dst.len() - (at + done) >= 16 {
+        // the same for a short rest
+        dst.copy_within(at - distance..at - distance + 16, at + done);
+        return;
+    }
+    dst.copy_within(at - distance..at - distance + (len - done), at + done);
+}

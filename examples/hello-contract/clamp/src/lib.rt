@@ -1,0 +1,18 @@
+//! The implementation. An agent may change this file and clamp/proofs/, nothing else (maracas.toml).
+#![targets("x86_64-linux")]
+#![total]
+
+pub fn clamp(x: u32, lo: u32, hi: u32) -> u32
+    requires { lo ≤ hi }
+    ensures below { x < lo → result ≡ lo }
+    ensures above { hi < x → result ≡ hi }
+    ensures inside { (lo ≤ x) × (x ≤ hi) → result ≡ x }
+{
+    if x < lo {
+        lo
+    } else if x > hi {
+        hi
+    } else {
+        x
+    }
+}

@@ -1,0 +1,23 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.worked.crate.given use decode-given, encode-given
+from Rattle.reference.specs.Ref use decode as ref_decode, encode as ref_encode, hex_from
+from native.List use drop, length, take
+from std.List use ◌++◌
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from std.Path use ◌≡◌
+
+-- The bytes written so far are the front of `dst`, and the pairs left decide the rest.
+abbrev pub decode {𝓁} : decode-given {𝓁, _}
+decode = record {
+  loop-i = λ now. (now.i ≤ length now.src.now) × (now.len ≤ length now.dst.old) × (length now.dst.old ≡ now.cap) ×
+                  (ref_decode now.src.now ≡ hex_from (take now.len now.dst.old) (drop now.i now.src.now));
+  loop-i-measure = λ now. length now.src - now.i;
+}
+
+-- What is written, then the encoding of what is left, is the whole encoding.
+abbrev pub encode {𝓁} : encode-given {𝓁, _}
+encode = record {
+  loop-b = λ now. now.out ++ ref_encode now.b-iterator ≡ ref_encode now.src.now;
+}

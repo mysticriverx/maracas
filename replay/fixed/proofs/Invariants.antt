@@ -1,0 +1,40 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.fixed.crate.given use decompress_generic-given
+from RattleIntegers.Integer use pos, positive_part, ◌+ℤ◌, ◌-ℤ◌, ◌<ℤ◌, ◌≤ℤ◌
+from native.List use length
+from std.Path use ◌≡◌
+
+-- Positions as in C, from the start of `src` and of `dst`: 0 ≤ ip, iend is src's length, 0 ≤ op ≤ oend ≤ length dst.
+abbrev pub decompress_generic {𝓁} : decompress_generic-given {𝓁, _}
+decompress_generic = record {
+  sequences = λ now.
+    (pos 0 ≤ℤ now.ip) × (now.ip <ℤ now.iend) × (now.iend ≡ pos (length now.src.now))
+    × (pos 0 ≤ℤ now.op) × (now.op ≤ℤ now.oend) × (now.oend ≡ now.args.output_size)
+    × (now.args.output_size ≤ℤ pos (length now.dst.old)) ;
+  sequences-measure = λ now. positive_part (now.iend -ℤ now.ip) ;
+  lits = λ now.
+    (now.ip-initial ≤ℤ now.ip) × (pos 0 ≤ℤ now.ip) × (now.ip <ℤ now.lencheck) × (now.lencheck ≡ now.iend -ℤ pos 15) × (now.iend ≡ pos (length now.src.now))
+    × (pos 0 ≤ℤ now.length)
+    × (pos 0 ≤ℤ now.op) × (now.op ≤ℤ now.oend) × (now.oend ≡ now.args.output_size)
+    × (now.args.output_size ≤ℤ pos (length now.dst.old)) ;
+  lits-measure = λ now. positive_part (now.lencheck -ℤ now.ip) ;
+  mats = λ now.
+    (now.ip-initial ≤ℤ now.ip) × (pos 0 ≤ℤ now.ip) × (now.lencheck ≡ (now.iend -ℤ pos 5) +ℤ pos 1) × (now.iend ≡ pos (length now.src.now))
+    × (pos 0 ≤ℤ now.length)
+    × (pos 0 ≤ℤ now.op) × (now.op ≤ℤ now.oend) × (now.oend ≡ now.args.output_size)
+    × (now.args.output_size ≤ℤ pos (length now.dst.old))
+    × (now.mpos ≡ now.op -ℤ now.offset) × (pos 0 ≤ℤ now.offset) × (now.offset <ℤ pos 65536) ;
+  mats-measure = λ now. positive_part (now.iend -ℤ now.ip) ;
+  part = λ now.
+    (pos 0 ≤ℤ now.ip) × (now.ip <ℤ now.iend) × (now.iend ≡ pos (length now.src.now))
+    × (pos 0 ≤ℤ now.mpos) × (now.mpos ≤ℤ now.op) × (now.op ≤ℤ now.copy_end) × (now.copy_end ≤ℤ now.oend)
+    × (now.oend ≡ now.args.output_size) × (now.args.output_size ≤ℤ pos (length now.dst.old)) ;
+  part-measure = λ now. positive_part (now.copy_end -ℤ now.op) ;
+  whole = λ now.
+    (pos 0 ≤ℤ now.ip) × (now.ip <ℤ now.iend) × (now.iend ≡ pos (length now.src.now))
+    × (pos 0 ≤ℤ now.mpos) × (now.mpos ≤ℤ now.op) × (now.op ≤ℤ now.cpy) × (now.cpy ≤ℤ now.oend)
+    × (now.oend ≡ now.args.output_size) × (now.args.output_size ≤ℤ pos (length now.dst.old)) ;
+  whole-measure = λ now. positive_part (now.cpy -ℤ now.op) ;
+}

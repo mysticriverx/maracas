@@ -1,0 +1,16 @@
+# How `maracas diff` calls the original mbedtls_base64_decode (Mbed TLS v3.6.8, library/base64.c).
+# Shim variables: `src` (const unsigned char *), `len` (size_t), `dst` (unsigned char *, `cap` bytes of 0xAA),
+# `cap` (size_t), `olen` (size_t lvalue), `r` (int, the result of `call`).
+# The meaning matches the decoder driver: Ok(n) iff the input is valid and its decoded length n <= cap.
+# Both error codes (INVALID_CHARACTER -0x2C, BUFFER_TOO_SMALL -0x2A) map to Err; *olen is only meaningful on success.
+# A NULL dst (cap 0, if the shim mallocs 0 bytes) is harmless: the original then returns 0 only for empty output,
+# which is the same verdict as for a non-NULL zero-length buffer (probe p02_capacity: null-dst-*).
+[diff.original]
+adapter = "cshim"
+sources = ["library/base64.c"]
+include = ["include", "library"]
+headers = ["mbedtls/base64.h"]
+cflags  = ["-O1", "-g", "-std=c99"]
+call    = "mbedtls_base64_decode(dst, cap, &olen, src, len)"
+ok      = "r == 0 && olen <= cap"
+n       = "olen"

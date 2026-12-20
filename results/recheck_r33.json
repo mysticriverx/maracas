@@ -1,0 +1,30 @@
+{
+  "generated_by": "scripts/recheck_round.py",
+  "recorded_receipt": "results/receipts/run_20261220/20261220-optimizer-33.json",
+  "main": "1f6a1d54785c6d4e427de1d6665da24936d9be0f",
+  "recorded": {
+    "verdict": "ACCEPT",
+    "commit": "12eec78bc61c0e4ec3439ad4c5541132822ee36b",
+    "parent_commit": "2d33ab763b5ffde0a37dcf4cdcd36080fefd22e1",
+    "gate_commit": "e622dd7669ba2b0d9f02be764b4b27aeb42f4eda",
+    "driver_sha256": "a7f9e37e90093af7590e12856188ff024b63c7cb389377350aed12f0f4eec4a8",
+    "fuzz_inputs": 2002280,
+    "bench_mbps": 4146.5
+  },
+  "now": {
+    "verdict": "ACCEPT",
+    "gate_commit": "1f6a1d54785c6d4e427de1d6665da24936d9be0f",
+    "gate_version": "0.1.0",
+    "driver_sha256": "a7f9e37e90093af7590e12856188ff024b63c7cb389377350aed12f0f4eec4a8",
+    "fuzz_inputs": 2002280,
+    "fuzz_diffs": 0,
+    "bench_mbps": 4146.3,
+    "reject_reason": null
+  },
+  "now_receipt": "results/receipts/recheck/recheck-20261220-optimizer-33.json",
+  "same": {
+    "verdict": true,
+    "driver_sha256": true
+  },
+  "ok": true
+}

@@ -1,0 +1,244 @@
+{
+ "generated_by": "scripts/two_sessions.py",
+ "date_utc": "2026-12-20T11:47:23Z",
+ "label": "r33",
+ "driver_sha256": "a7f9e37e90093af7590e12856188ff024b63c7cb389377350aed12f0f4eec4a8",
+ "rounds_per_session": 7,
+ "pause_seconds": 60,
+ "sessions": [
+  {
+   "file": "results/two_sessions_r33/session1.json",
+   "date_utc": "2026-12-20T11:46:15Z",
+   "c_mbps": 4194.2,
+   "lz4rt_mbps": 4146.6,
+   "lz4rt_vs_c": 0.9887
+  },
+  {
+   "file": "results/two_sessions_r33/session2.json",
+   "date_utc": "2026-12-20T11:47:23Z",
+   "c_mbps": 4189.0,
+   "lz4rt_mbps": 4148.6,
+   "lz4rt_vs_c": 0.9904
+  }
+ ],
+ "overall": {
+  "ratio": [
+   0.9887,
+   0.9904
+  ],
+  "noise": 0.0017,
+  "verdict": "slower"
+ },
+ "files_faster": [
+  "nci",
+  "osdb",
+  "samba",
+  "webster",
+  "xml"
+ ],
+ "files_slower": [
+  "dickens",
+  "mozilla",
+  "mr",
+  "ooffice",
+  "reymont",
+  "sao",
+  "x-ray"
+ ],
+ "files_within_noise": [],
+ "files": {
+  "dickens": {
+   "c_mbps": [
+    3459.9,
+    3470.0
+   ],
+   "lz4rt_mbps": [
+    2982.2,
+    2970.7
+   ],
+   "ratio": [
+    0.8619,
+    0.8561
+   ],
+   "noise": 0.0058,
+   "verdict": "slower"
+  },
+  "mozilla": {
+   "c_mbps": [
+    3809.0,
+    3796.2
+   ],
+   "lz4rt_mbps": [
+    3504.7,
+    3497.2
+   ],
+   "ratio": [
+    0.9201,
+    0.9212
+   ],
+   "noise": 0.0011,
+   "verdict": "slower"
+  },
+  "mr": {
+   "c_mbps": [
+    4150.8,
+    4150.9
+   ],
+   "lz4rt_mbps": [
+    3507.4,
+    3538.9
+   ],
+   "ratio": [
+    0.845,
+    0.8526
+   ],
+   "noise": 0.0076,
+   "verdict": "slower"
+  },
+  "nci": {
+   "c_mbps": [
+    5735.4,
+    5726.0
+   ],
+   "lz4rt_mbps": [
+    7694.1,
+    7701.3
+   ],
+   "ratio": [
+    1.3415,
+    1.345
+   ],
+   "noise": 0.0035,
+   "verdict": "faster"
+  },
+  "ooffice": {
+   "c_mbps": [
+    3687.5,
+    3708.4
+   ],
+   "lz4rt_mbps": [
+    3218.5,
+    3234.7
+   ],
+   "ratio": [
+    0.8728,
+    0.8723
+   ],
+   "noise": 0.0006,
+   "verdict": "slower"
+  },
+  "osdb": {
+   "c_mbps": [
+    3781.2,
+    3768.2
+   ],
+   "lz4rt_mbps": [
+    4270.3,
+    4265.3
+   ],
+   "ratio": [
+    1.1294,
+    1.1319
+   ],
+   "noise": 0.0026,
+   "verdict": "faster"
+  },
+  "reymont": {
+   "c_mbps": [
+    3084.7,
+    3095.2
+   ],
+   "lz4rt_mbps": [
+    2790.2,
+    2791.6
+   ],
+   "ratio": [
+    0.9045,
+    0.9019
+   ],
+   "noise": 0.0026,
+   "verdict": "slower"
+  },
+  "samba": {
+   "c_mbps": [
+    4474.8,
+    4478.5
+   ],
+   "lz4rt_mbps": [
+    4685.3,
+    4704.7
+   ],
+   "ratio": [
+    1.047,
+    1.0505
+   ],
+   "noise": 0.0035,
+   "verdict": "faster"
+  },
+  "sao": {
+   "c_mbps": [
+    5855.1,
+    5901.8
+   ],
+   "lz4rt_mbps": [
+    4419.2,
+    4425.8
+   ],
+   "ratio": [
+    0.7548,
+    0.7499
+   ],
+   "noise": 0.0049,
+   "verdict": "slower"
+  },
+  "webster": {
+   "c_mbps": [
+    3640.4,
+    3624.0
+   ],
+   "lz4rt_mbps": [
+    3708.3,
+    3709.4
+   ],
+   "ratio": [
+    1.0187,
+    1.0236
+   ],
+   "noise": 0.0049,
+   "verdict": "faster"
+  },
+  "x-ray": {
+   "c_mbps": [
+    10777.9,
+    10820.0
+   ],
+   "lz4rt_mbps": [
+    9772.5,
+    9827.0
+   ],
+   "ratio": [
+    0.9067,
+    0.9082
+   ],
+   "noise": 0.0015,
+   "verdict": "slower"
+  },
+  "xml": {
+   "c_mbps": [
+    4608.4,
+    4652.2
+   ],
+   "lz4rt_mbps": [
+    5765.7,
+    5786.4
+   ],
+   "ratio": [
+    1.2511,
+    1.2438
+   ],
+   "noise": 0.0073,
+   "verdict": "faster"
+  }
+ },
+ "rule": "noise = |ratio in session 1 \u2212 ratio in session 2| (ratio = lz4rt MB/s / C MB/s), overall and per file.\n\"faster\" iff the smaller of the two ratios \u2212 1 > noise; \"slower\" iff 1 \u2212 the larger ratio > noise; otherwise \"within noise\"."
+}

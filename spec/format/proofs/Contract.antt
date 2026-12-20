@@ -1,0 +1,88 @@
+-- The contract leaves an implementation no choice (SPEC.md §2), and the useless behaviors of PLAN.md M1 each break it on some input.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.lz4format.specs.Contract use Decompresses
+from Rattle.lz4format.specs.Lz4 use decode, sequences
+from native.List use get_or, length, length-take_of_le, take
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Two results that meet the contract, for buffers of one length, agree: the same `Ok n` and the same first n bytes, or both `Err`.
+abbrev pub Same : Result ℕ ⊤ → List ℕ → Result ℕ ⊤ → List ℕ → Type 0
+Same (Ok n) d (Ok m) e = (n ≡ m) × (take n d ≡ take m e)
+Same (Ok n) d (Err b) e = ⊥
+Same (Err a) d (Ok m) e = ⊥
+Same (Err a) d (Err b) e = ⊤
+
+pub determined : (src d e : List ℕ) (r s : Result ℕ ⊤) → length d ≡ length e →
+    Decompresses src d r → Decompresses src e s → Same r d s e
+determined src d e (Ok n) (Ok m) len h k =
+  let p : take n d ≡ take m e = some-injective (take n d) (take m e) (sym h.1 ∙ k.1) in
+  (sym (length-take_of_le n d h.0) ∙ ap length p ∙ length-take_of_le m e k.0, p)
+determined src d e (Ok n) (Err b) len h k =
+  let lt : length e < length (take n d) = k (take n d) h.1 in
+  absurd (omega (lt, length-take_of_le n d h.0, h.0, len))
+determined src d e (Err a) (Ok m) len h k =
+  let lt : length d < length (take m e) = h (take m e) k.1 in
+  absurd (omega (lt, length-take_of_le m e k.0, k.0, len))
+determined src d e (Err a) (Err b) len h k = tt
+
+-- Each useless behavior, on one block, with the buffer it is given (zeros to start with), and what it would return.
+
+-- Always `Err`: the empty block `0x00` decodes to nothing, which fits in any buffer.
+pub always_err : ¬ (Decompresses [ 0 ] [] (Err tt))
+unfolding decode sequences
+always_err h = absurd (omega (h [] refl))
+
+-- Always `Ok 0`: `0x10 'a'` decodes to "a".
+pub ok_zero : ¬ (Decompresses [ 16, 97 ] [ 0 ] (Ok 0))
+unfolding decode sequences
+ok_zero h =
+  let p : some [ 97 ] ≡ some [] = sym refl ∙ h.1 in
+  let n : 1 ≡ 0 = ap length (some-injective [ 97 ] [] p) in
+  absurd (omega n)
+
+-- Literals right, matches as zeros: "abcd", a match 4 back, "STUVWXYZ" decodes to "abcdabcdSTUVWXYZ".
+pub literals_only : ¬ (Decompresses
+    [ 64, 97, 98, 99, 100, 4, 0, 128, 83, 84, 85, 86, 87, 88, 89, 90 ]
+    [ 97, 98, 99, 100, 0, 0, 0, 0, 83, 84, 85, 86, 87, 88, 89, 90 ] (Ok 16))
+unfolding decode sequences
+literals_only h =
+  let p = some-injective _ _ (sym refl ∙ h.1) in
+  let n : 97 ≡ 0 = ap (λ l. get_or l 4 0) p in
+  absurd (omega n)
+
+-- Matches by a plain copy of the old bytes, so an overlapping one goes wrong: "a", a match of 7 one back, "bcdef"
+-- decodes to "aaaaaaaabcdef". A plain copy of bytes 0..7 of the buffer as it was gives "a" and six zeros.
+pub no_overlap : ¬ (Decompresses
+    [ 19, 97, 1, 0, 80, 98, 99, 100, 101, 102 ]
+    [ 97, 97, 0, 0, 0, 0, 0, 0, 98, 99, 100, 101, 102 ] (Ok 13))
+unfolding decode sequences
+no_overlap h =
+  let p = some-injective _ _ (sym refl ∙ h.1) in
+  let n : 97 ≡ 0 = ap (λ l. get_or l 2 0) p in
+  absurd (omega n)
+
+abbrev is_some : Option (List ℕ) → ℕ
+is_some none = 0
+is_some (some _) = 1
+
+-- Offset 0 accepted and zero-filled, as C lz4 does: the spec calls the block invalid.
+pub offset0 : ¬ (Decompresses
+    [ 64, 97, 98, 99, 100, 0, 0, 128, 83, 84, 85, 86, 87, 88, 89, 90 ]
+    [ 97, 98, 99, 100, 0, 0, 0, 0, 83, 84, 85, 86, 87, 88, 89, 90 ] (Ok 16))
+unfolding decode sequences
+offset0 h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- A truncated block accepted with what was decoded so far: the last byte of the block above is gone.
+pub truncated : ¬ (Decompresses
+    [ 64, 97, 98, 99, 100, 4, 0, 128, 83, 84, 85, 86, 87, 88, 89 ]
+    [ 97, 98, 99, 100, 97, 98, 99, 100, 0, 0, 0, 0, 0, 0, 0 ] (Ok 8))
+unfolding decode sequences
+truncated h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)

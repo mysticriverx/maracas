@@ -1,0 +1,356 @@
+-- Lemmas about the spec (spec/format/specs/Lz4.antt): one step of `sequences`, case by case, and that its output only grows.
+
+from Prim.Native.Nat use min, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.lz4format.specs.Lz4 use Step, after, bad, copy, copy_back, done, ends_well, field, more, next, sequence, sequences
+from native.Bool use eqb, leb, ltb, ltb-eq-false_iff, ltb-eq-true_iff
+from native.List use drop, drop_of_length-le, replicate, get_or, get_or-append, get_or-drop, length, length-append, length-drop,
+    length-take_of_le, take, take-append, take-suc, take-take, take_left, take_of_length-le
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Option use Option, none, some, some-injective
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- What the loop of `sequences` does with one step.
+abbrev pub go : ℕ → Step → Option (List ℕ)
+go f bad = none
+go f (done a) = some a
+go f (next i o s) = sequences f i o (some s)
+
+pub unroll : (f token : ℕ) (rest out : List ℕ) (last : Option ℕ) →
+    sequences (suc f) (token ∷ rest) out last ≡ go f (sequence token (field (token / 16) rest) out last)
+unfolding sequences
+unroll f token rest out last = cases (sequence token (field (token / 16) rest) out last)
+  where
+    cases : (s : Step) →
+        elim s [ | bad ↦ none | done all ↦ some all | next input more_out start ↦ sequences f input more_out (some start) ] ≡ go f s
+    cases bad = refl
+    cases (done a) = refl
+    cases (next i o s) = refl
+
+-- ---- one step of the loop, case by case, as `decode` in lz4rt takes it
+
+pub lits-none : (f token : ℕ) (rest out : List ℕ) (last : Option ℕ) →
+    field (token / 16) rest ≡ none → sequences (suc f) (token ∷ rest) out last ≡ none
+lits-none f token rest out last h = unroll f token rest out last ∙ ap (λ z. go f (sequence token z out last)) h
+
+pub lits-short : (f token : ℕ) (rest out : List ℕ) (last : Option ℕ) (n : ℕ) (r : List ℕ) →
+    field (token / 16) rest ≡ some (n, r) → length r < n → sequences (suc f) (token ∷ rest) out last ≡ none
+lits-short f token rest out last n r h lt =
+    let t : ltb (length r) n ≡ true = (ltb-eq-true_iff (length r) n).1 lt in
+    unroll f token rest out last ∙ ap (λ z. go f (sequence token z out last)) h
+      ∙ ap (λ c. go f (cond c bad (after token n (drop n r) (out ++ take n r) last))) t
+
+pub lits-ok : (f token : ℕ) (rest out : List ℕ) (last : Option ℕ) (n : ℕ) (r : List ℕ) →
+    field (token / 16) rest ≡ some (n, r) → n ≤ length r →
+    sequences (suc f) (token ∷ rest) out last ≡ go f (after token n (drop n r) (out ++ take n r) last)
+lits-ok f token rest out last n r h le =
+    let t : ltb (length r) n ≡ false = (ltb-eq-false_iff (length r) n).1 le in
+    unroll f token rest out last ∙ ap (λ z. go f (sequence token z out last)) h
+      ∙ ap (λ c. go f (cond c bad (after token n (drop n r) (out ++ take n r) last))) t
+
+pub end-true : (f token n : ℕ) (out : List ℕ) (last : Option ℕ) →
+    ends_well token n out last ≡ true → go f (after token n [] out last) ≡ some out
+end-true f token n out last h = ap (λ c. go f (cond c (done out) bad)) h
+
+pub end-false : (f token n : ℕ) (out : List ℕ) (last : Option ℕ) →
+    ends_well token n out last ≡ false → go f (after token n [] out last) ≡ none
+end-false f token n out last h = ap (λ c. go f (cond c (done out) bad)) h
+
+pub offset-short : (f token n lo : ℕ) (out : List ℕ) (last : Option ℕ) → go f (after token n [ lo ] out last) ≡ none
+offset-short f token n lo out last = refl
+
+pub offset-read : (f token n lo hi : ℕ) (r out : List ℕ) (last : Option ℕ) →
+    go f (after token n (lo ∷ hi ∷ r) out last) ≡ go f (copy (lo + 256 * hi) (field (token % 16) r) out)
+offset-read f token n lo hi r out last = refl
+
+pub match-none : (f d : ℕ) (out : List ℕ) → go f (copy d none out) ≡ none
+match-none f d out = refl
+
+pub match-bad : (f d m : ℕ) (r out : List ℕ) → (d ≡ 0) ⊎ (length out < d) → go f (copy d (some (m, r)) out) ≡ none
+match-bad f d m r out cases =
+    let t : (eqb d 0 || ltb (length out) d) ≡ true = grind in
+    ap (λ c. go f (cond c bad (next r (copy_back (m + 4) d out) (length out)))) t
+
+pub match-ok : (f d m : ℕ) (r out : List ℕ) → 1 ≤ d → d ≤ length out →
+    go f (copy d (some (m, r)) out) ≡ sequences f r (copy_back (m + 4) d out) (some (length out))
+match-ok f d m r out one le =
+    let t : (eqb d 0 || ltb (length out) d) ≡ false = grind in
+    ap (λ c. go f (cond c bad (next r (copy_back (m + 4) d out) (length out)))) t
+
+-- ---- the output only grows
+
+pub length-copy_back : (k d : ℕ) (o : List ℕ) → length (copy_back k d o) ≡ length o + k
+length-copy_back zero d o = omega
+length-copy_back (suc k) d o = grind (length-copy_back k d (o ++ [ get_or o (length o - d) 0 ]), length-append)
+
+-- A match that doesn't overlap what it writes copies `k` bytes from `d` back, as one slice.
+copy-within-from : (k j d : ℕ) (o : List ℕ) → d ≤ length o → j + k ≤ d →
+    copy_back k d (o ++ take j (drop (length o - d) o)) ≡ o ++ take (j + k) (drop (length o - d) o)
+copy-within-from zero j d o le fits =
+    let e : j ≡ j + 0 = omega in
+    ap (λ i. o ++ take i (drop (length o - d) o)) e
+copy-within-from (suc k) j d o le fits =
+    let s = length o - d in
+    let r = drop s o in
+    let lr : length r ≡ d = omega (length-drop s o, le) in
+    let lt : length (take j r) ≡ j = length-take_of_le j r (omega (lr, fits)) in
+    let ix : length (o ++ take j r) - d ≡ s + j = omega (length-append o (take j r), lt, le) in
+    let x : get_or (o ++ take j r) (length (o ++ take j r) - d) 0 ≡ get_or r j 0 =
+        ap (λ i. get_or (o ++ take j r) i 0) ix ∙ get_or-append o (take j r) 0 (s + j) (omega (le, fits))
+          ∙ sym (get_or-drop s o j 0) in
+    let step : (o ++ take j r) ++ [ get_or (o ++ take j r) (length (o ++ take j r) - d) 0 ] ≡ o ++ take (suc j) r =
+        ap (λ y. (o ++ take j r) ++ [ y ]) x ∙ append_assoc o (take j r) [ get_or r j 0 ]
+          ∙ ap (λ t. o ++ t) (sym (take-suc r j 0 (omega (lr, fits)))) in
+    let e : suc j + k ≡ j + suc k = omega in
+    ap (copy_back k d) step ∙ copy-within-from k (suc j) d o le (omega fits) ∙ ap (λ i. o ++ take i r) e
+
+pub copy-within : (k d : ℕ) (o : List ℕ) → d ≤ length o → k ≤ d →
+    copy_back k d o ≡ o ++ take k (drop (length o - d) o)
+copy-within k d o le fits =
+    let nil : o ≡ o ++ take 0 (drop (length o - d) o) = sym (append-nil o) in
+    let e : 0 + k ≡ k = omega in
+    ap (copy_back k d) nil ∙ copy-within-from k 0 d o le (omega fits) ∙ ap (λ i. o ++ take i (drop (length o - d) o)) e
+
+-- A match in two parts: the first `a` bytes, then the rest.
+pub copy_back-add : (a b d : ℕ) (o : List ℕ) → copy_back (a + b) d o ≡ copy_back b d (copy_back a d o)
+copy_back-add zero b d o = let e : 0 + b ≡ b = omega in ap (λ k. copy_back k d o) e
+copy_back-add (suc a) b d o =
+    let e : suc a + b ≡ suc (a + b) = omega in
+    ap (λ k. copy_back k d o) e ∙ copy_back-add a b d (o ++ [ get_or o (length o - d) 0 ])
+
+abbrev Grows : ℕ → Type 0
+Grows f = (i o : List ℕ) (l : Option ℕ) (all : List ℕ) → sequences f i o l ≡ some all → length o ≤ length all
+
+copy-grows : (f : ℕ) → Grows f → (d : ℕ) (x : Option (ℕ × List ℕ)) (o all : List ℕ) →
+    go f (copy d x o) ≡ some all → length o ≤ length all
+copy-grows f ih d none o all h = absurd cc
+copy-grows f ih d (some y) o all h = by-test (eqb d 0 || ltb (length o) d) refl
+  where
+    by-test : (b : Bool) → (eqb d 0 || ltb (length o) d) ≡ b → length o ≤ length all
+    by-test true e =
+      let p : none ≡ some all = sym (ap (λ c. go f (cond c bad (next y.1 (copy_back (y.0 + 4) d o) (length o)))) e) ∙ h in
+      absurd cc
+    by-test false e =
+      let p : sequences f y.1 (copy_back (y.0 + 4) d o) (some (length o)) ≡ some all =
+        sym (ap (λ c. go f (cond c bad (next y.1 (copy_back (y.0 + 4) d o) (length o)))) e) ∙ h in
+      omega (ih y.1 (copy_back (y.0 + 4) d o) (some (length o)) all p, length-copy_back (y.0 + 4) d o)
+
+pub after-grows : (f : ℕ) → Grows f → (t n : ℕ) (i o : List ℕ) (l : Option ℕ) (all : List ℕ) →
+    go f (after t n i o l) ≡ some all → length o ≤ length all
+after-grows f ih t n [] o l all h = by-test (ends_well t n o l) refl
+  where
+    by-test : (b : Bool) → ends_well t n o l ≡ b → length o ≤ length all
+    by-test true e =
+      let p : some o ≡ some all = sym (end-true f t n o l e) ∙ h in
+      omega (ap length (some-injective o all p))
+    by-test false e =
+      let p : none ≡ some all = sym (end-false f t n o l e) ∙ h in
+      absurd cc
+after-grows f ih t n (lo ∷ []) o l all h = absurd cc
+after-grows f ih t n (lo ∷ hi ∷ r) o l all h = copy-grows f ih (lo + 256 * hi) (field (t % 16) r) o all h
+
+sequence-grows : (f : ℕ) → Grows f → (t : ℕ) (x : Option (ℕ × List ℕ)) (o : List ℕ) (l : Option ℕ) (all : List ℕ) →
+    go f (sequence t x o l) ≡ some all → length o ≤ length all
+sequence-grows f ih t none o l all h = absurd cc
+sequence-grows f ih t (some lit) o l all h = by-test (ltb (length lit.1) lit.0) refl
+  where
+    by-test : (b : Bool) → ltb (length lit.1) lit.0 ≡ b → length o ≤ length all
+    by-test true e =
+      let p : none ≡ some all =
+        sym (ap (λ c. go f (cond c bad (after t lit.0 (drop lit.0 lit.1) (o ++ take lit.0 lit.1) l))) e) ∙ h in
+      absurd cc
+    by-test false e =
+      let p : go f (after t lit.0 (drop lit.0 lit.1) (o ++ take lit.0 lit.1) l) ≡ some all =
+        sym (ap (λ c. go f (cond c bad (after t lit.0 (drop lit.0 lit.1) (o ++ take lit.0 lit.1) l))) e) ∙ h in
+      omega (after-grows f ih t lit.0 (drop lit.0 lit.1) (o ++ take lit.0 lit.1) l all p, length-append o (take lit.0 lit.1))
+
+pub grows : (f : ℕ) → Grows f
+unfolding sequences
+grows zero i o l all h = absurd cc
+grows (suc f) [] o l all h = absurd cc
+grows (suc f) (t ∷ rest) o l all h =
+    sequence-grows f (grows f) t (field (t / 16) rest) o l all (sym (unroll f t rest o l) ∙ h)
+
+-- ---- shapes of the loop state that `decode` in lz4rt meets
+
+-- The invariant at a token, with the fuel as `suc`.
+pub at : (src out : List ℕ) (pos fuel token : ℕ) (last : Option ℕ) →
+    drop pos src ≡ token ∷ drop (pos + 1) src → ¬ (fuel ≡ 0) →
+    sequences fuel (drop pos src) out last ≡ sequences (suc (fuel - 1)) (token ∷ drop (pos + 1) src) out last
+at src out pos fuel token last nx nz =
+    let f : fuel ≡ suc (fuel - 1) = omega in
+    ap (λ k. sequences k (drop pos src) out last) f ∙ ap (λ l. sequences (suc (fuel - 1)) l out last) nx
+
+-- No fuel, or no input: invalid.
+pub stuck : (fuel pos : ℕ) (src out : List ℕ) (last : Option ℕ) →
+    (fuel ≡ 0) ⊎ (length src ≤ pos) → sequences fuel (drop pos src) out last ≡ none
+unfolding sequences
+stuck fuel pos src out last (inl z) = ap (λ k. sequences k (drop pos src) out last) z
+stuck zero pos src out last (inr le) = refl
+stuck (suc f) pos src out last (inr le) = ap (λ l. sequences (suc f) l out last) (drop_of_length-le src le)
+
+-- What a length field leaves is part of what it read.
+pub more-length : (n : ℕ) (l : List ℕ) (x : ℕ × List ℕ) → more n l ≡ some x → length x.1 ≤ length l
+more-length n [] x h = absurd cc
+more-length n (b ∷ rest) x h = grind (more-length (n + 255) rest x)
+
+pub field-length : (b : ℕ) (l : List ℕ) (x : ℕ × List ℕ) → field b l ≡ some x → length x.1 ≤ length l
+field-length b l x h = grind (more-length 15 l x)
+
+-- Literals longer than the input: invalid, whatever the field gives.
+pub lits-big : (f token : ℕ) (rest out : List ℕ) (last : Option ℕ) →
+    ((x : ℕ × List ℕ) → field (token / 16) rest ≡ some x → length rest < x.0) →
+    sequences (suc f) (token ∷ rest) out last ≡ none
+lits-big f token rest out last big = cases (field (token / 16) rest) refl
+  where
+    cases : (v : Option (ℕ × List ℕ)) → field (token / 16) rest ≡ v → sequences (suc f) (token ∷ rest) out last ≡ none
+    cases none e = lits-none f token rest out last e
+    cases (some x) e =
+      lits-short f token rest out last x.0 x.1 e (omega (big x e, field-length (token / 16) rest x e))
+
+-- One byte where an offset should be: invalid.
+pub after-short : (f t n : ℕ) (i o : List ℕ) (l : Option ℕ) → length i ≡ 1 → go f (after t n i o l) ≡ none
+after-short f t n [] o l one = absurd (omega one)
+after-short f t n (lo ∷ []) o l one = refl
+after-short f t n (lo ∷ hi ∷ r) o l one = absurd (omega one)
+
+-- A bad offset: invalid, whatever the match length.
+pub copy-bad-any : (f d : ℕ) (o : List ℕ) → (d ≡ 0) ⊎ (length o < d) → (x : Option (ℕ × List ℕ)) → go f (copy d x o) ≡ none
+copy-bad-any f d o wrong none = refl
+copy-bad-any f d o wrong (some y) = match-bad f d y.0 y.1 o wrong
+
+-- A good offset: the output is the match longer, at least.
+pub copy-grows-by : (f d : ℕ) (y : ℕ × List ℕ) (o all : List ℕ) → 1 ≤ d → d ≤ length o →
+    go f (copy d (some y) o) ≡ some all → length o + y.0 + 4 ≤ length all
+copy-grows-by f d y o all one le h =
+    let p = sym (match-ok f d y.0 y.1 o one le) ∙ h in
+    omega (grows f y.1 (copy_back (y.0 + 4) d o) (some (length o)) all p, length-copy_back (y.0 + 4) d o)
+
+
+-- A match too long for `c`, whatever its length field gives: any output is longer than `c`.
+pub copy-big : (f d c : ℕ) (x : Option (ℕ × List ℕ)) (o all : List ℕ) → 1 ≤ d → d ≤ length o →
+    ((y : ℕ × List ℕ) → x ≡ some y → c < length o + y.0 + 4) → go f (copy d x o) ≡ some all → c < length all
+copy-big f d c none o all one le big h = absurd cc
+copy-big f d c (some y) o all one le big h = omega (big y refl, copy-grows-by f d y o all one le h)
+
+-- A match only adds to the end: what was there before stays the front.
+pub copy_back-prefix : (r d : ℕ) (l : List ℕ) → take (length l) (copy_back r d l) ≡ l
+copy_back-prefix zero d l = take_of_length-le l (omega)
+copy_back-prefix (suc r) d l =
+    let x = get_or l (length l - d) 0 in
+    let C = copy_back r d (l ++ [ x ]) in
+    let m : min (length l) (length (l ++ [ x ])) ≡ length l = omega (length-append l [ x ]) in
+    sym (take-take (length l) (length (l ++ [ x ])) C ∙ ap (λ k. take k C) m)
+      ∙ ap (take (length l)) (copy_back-prefix r d (l ++ [ x ])) ∙ take_left l [ x ]
+
+-- ---- a match that overlaps what it writes: the bytes `d` back, repeated
+
+-- `X`, `m` times.
+abbrev pub rep : ℕ → List ℕ → List ℕ
+rep zero X = []
+rep (suc m) X = X ++ rep m X
+
+pub length-rep : (m : ℕ) (X : List ℕ) → 1 ≤ length X → m ≤ length (rep m X)
+length-rep zero X one = omega
+length-rep (suc m) X one = omega (length-rep m X one, length-append X (rep m X))
+
+pub rep-add : (a b : ℕ) (X : List ℕ) → rep (a + b) X ≡ rep a X ++ rep b X
+rep-add zero b X = let e : 0 + b ≡ b = omega in ap (λ k. rep k X) e
+rep-add (suc a) b X =
+    let e : suc a + b ≡ suc (a + b) = omega in
+    ap (λ k. rep k X) e ∙ ap (λ t. X ++ t) (rep-add a b X) ∙ sym (append_assoc X (rep a X) (rep b X))
+
+-- Any two repeats of `X` agree on a front that both have.
+pub take-rep : (n a b : ℕ) (X : List ℕ) → n ≤ length (rep a X) → n ≤ length (rep b X) → take n (rep a X) ≡ take n (rep b X)
+take-rep n zero b X la lb =
+    let z : n ≡ 0 = omega la in
+    ap (λ j. take j (rep zero X)) z ∙ ap (λ j. take j (rep b X)) (sym z)
+take-rep n (suc a) zero X la lb =
+    let z : n ≡ 0 = omega lb in
+    ap (λ j. take j (rep (suc a) X)) z ∙ ap (λ j. take j (rep zero X)) (sym z)
+take-rep n (suc a) (suc b) X la lb =
+    take-append n X (rep a X)
+      ∙ ap (λ t. take n X ++ t)
+          (take-rep (n - length X) a b X (omega (la, length-append X (rep a X))) (omega (lb, length-append X (rep b X))))
+      ∙ sym (take-append n X (rep b X))
+
+pub drop-app : (i : ℕ) (a b : List ℕ) → i ≤ length a → drop i (a ++ b) ≡ drop i a ++ b
+drop-app zero a b le = refl
+drop-app (suc i) [] b le = absurd (omega le)
+drop-app (suc i) (x ∷ a) b le = drop-app i a b (omega le)
+
+pub drop-length : (a b : List ℕ) → drop (length a) (a ++ b) ≡ b
+drop-length a b = drop-app (length a) a b (omega) ∙ ap (λ l. l ++ b) (drop_of_length-le a (omega))
+
+copy-rep-go : (f k d : ℕ) (o : List ℕ) (b : Bool) → ltb d k ≡ b → k ≤ f → 1 ≤ d → d ≤ length o →
+    copy_back k d o ≡ o ++ take k (rep k (drop (length o - d) o))
+copy-rep-go f k d o false e kf one le =
+    let X = drop (length o - d) o in
+    let lx : length X ≡ d = omega (length-drop (length o - d) o, le) in
+    let kd : k ≤ d = (ltb-eq-false_iff d k).0 e in
+    let short : take k (X ++ []) ≡ take k (rep k X) =
+        take-rep k 1 k X (omega (lx, length-append X (rep zero X))) (omega (length-rep k X (omega lx))) in
+    copy-within k d o le kd ∙ ap (λ t. o ++ take k t) (sym (append-nil X)) ∙ ap (λ t. o ++ t) short
+copy-rep-go zero k d o true e kf one le = absurd (omega ((ltb-eq-true_iff d k).0 e, kf))
+copy-rep-go (suc f) k d o true e kf one le =
+    let X = drop (length o - d) o in
+    let lx : length X ≡ d = omega (length-drop (length o - d) o, le) in
+    let dk : d < k = (ltb-eq-true_iff d k).0 e in
+    let sp : k ≡ d + (k - d) = omega dk in
+    let first : copy_back d d o ≡ o ++ X = copy-within d d o le (omega) ∙ ap (λ t. o ++ t) (take_of_length-le X (omega lx)) in
+    let lox : length (o ++ X) - d ≡ length o = omega (length-append o X, lx) in
+    let last : drop (length (o ++ X) - d) (o ++ X) ≡ X = ap (λ i. drop i (o ++ X)) lox ∙ drop-length o X in
+    let ih = copy-rep-go f (k - d) d (o ++ X) (ltb d (k - d)) refl (omega (kf, dk)) one (omega (length-append o X, le)) in
+    let ks : k ≡ suc (k - 1) = omega dk in
+    let R : take k (rep k X) ≡ X ++ take (k - d) (rep (k - d) X) =
+        ap (λ j. take k (rep j X)) ks ∙ take-append k X (rep (k - 1) X)
+          ∙ ap (λ a. a ++ take (k - length X) (rep (k - 1) X)) (take_of_length-le X (omega (lx, dk)))
+          ∙ ap (λ j. X ++ take j (rep (k - 1) X)) (omega lx)
+          ∙ ap (λ t. X ++ t)
+              (take-rep (k - d) (k - 1) (k - d) X (omega (length-rep (k - 1) X (omega lx), dk, one))
+                (omega (length-rep (k - d) X (omega lx)))) in
+    ap (λ j. copy_back j d o) sp ∙ copy_back-add d (k - d) d o ∙ ap (copy_back (k - d) d) first
+      ∙ ih ∙ ap (λ y. (o ++ X) ++ take (k - d) (rep (k - d) y)) last
+      ∙ append_assoc o X (take (k - d) (rep (k - d) X)) ∙ ap (λ t. o ++ t) (sym R)
+
+-- A match, as the `d` bytes before it repeated.
+pub copy-rep : (k d : ℕ) (o : List ℕ) → 1 ≤ d → d ≤ length o → copy_back k d o ≡ o ++ take k (rep k (drop (length o - d) o))
+copy-rep k d o one le = copy-rep-go k k d o (ltb d k) refl (omega) one le
+
+-- ---- an offset with nothing after it: invalid, since a match is followed by a token at least
+
+pub empty-seq : (f : ℕ) (o : List ℕ) (s : Option ℕ) → sequences f [] o s ≡ none
+unfolding sequences
+empty-seq zero o s = refl
+empty-seq (suc f) o s = refl
+
+field-end-go : (b : Bool) (m : ℕ) (y : ℕ × List ℕ) → cond b (more 15 []) (some (m, [])) ≡ some y → y.1 ≡ []
+field-end-go true m y h = absurd cc
+field-end-go false m y h = sym (ap (λ z. z.1) (some-injective (m, []) y h))
+
+pub field-end : (m : ℕ) (y : ℕ × List ℕ) → field m [] ≡ some y → y.1 ≡ []
+field-end m y h = field-end-go (eqb m 15) m y h
+
+copy-end-go : (f d : ℕ) (y : ℕ × List ℕ) (o : List ℕ) → y.1 ≡ [] → (c : Bool) →
+    go f (cond c bad (next y.1 (copy_back (y.0 + 4) d o) (length o))) ≡ none
+copy-end-go f d y o e true = refl
+copy-end-go f d y o e false = ap (λ r. sequences f r (copy_back (y.0 + 4) d o) (some (length o))) e ∙ empty-seq f _ _
+
+pub copy-end : (f d : ℕ) (x : Option (ℕ × List ℕ)) (o : List ℕ) → ((y : ℕ × List ℕ) → x ≡ some y → y.1 ≡ []) →
+    go f (copy d x o) ≡ none
+copy-end f d none o e = refl
+copy-end f d (some y) o e = copy-end-go f d y o (e y refl) (eqb d 0 || ltb (length o) d)
+
+-- One or two bytes after the literals: invalid.
+pub after-few : (f t n : ℕ) (i o : List ℕ) (l : Option ℕ) → 1 ≤ length i → length i ≤ 2 → go f (after t n i o l) ≡ none
+after-few f t n [] o l a b = absurd (omega a)
+after-few f t n (lo ∷ []) o l a b = refl
+after-few f t n (lo ∷ hi ∷ []) o l a b = copy-end f (lo + 256 * hi) (field (t % 16) []) o (field-end (t % 16))
+after-few f t n (lo ∷ hi ∷ x ∷ r) o l a b = absurd (omega b)
+
+-- A match 1 back: its last byte, repeated.
+pub take-rep-one : (k v : ℕ) → take k (rep k [ v ]) ≡ replicate k v
+unfolding replicate
+take-rep-one zero v = refl
+take-rep-one (suc k) v = ap (λ t. v ∷ t) (take-rep-one k v)

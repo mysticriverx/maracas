@@ -1,0 +1,3 @@
+-- The spec of an LZ4 block (Lz4), and the contract of the decoder (Contract). Human-owned, hash-pinned in spec/SPEC.lock.
+pub mod Lz4
+pub mod Contract

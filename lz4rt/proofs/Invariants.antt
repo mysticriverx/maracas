@@ -1,0 +1,38 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.lz4rt.crate.given use copy_back-given, decode-given, field-given
+from Rattle.lz4format.specs.Lz4 use more, sequences
+from Rattle.lz4rt.crate.proofs.Spec use rep
+from std.List use ◌++◌
+use Rattle.lz4format.specs.Lz4 as lz4
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from native.List use drop, length, take
+from std.Path use ◌≡◌
+
+abbrev pub field {𝓁} : field-given {𝓁, _}
+field = record {
+  loop-i = λ now.
+      (now.args.bits ≡ 15) × (now.args.pos ≤ now.i) × (now.i ≤ length now.src.now)
+      × (lz4.field 15 (drop now.args.pos now.src.now) ≡ more now.n (drop now.i now.src.now));
+  loop-i-measure = λ now. length now.src - now.i;
+}
+
+abbrev pub decode {𝓁} : decode-given {𝓁, _}
+decode = record {
+  blocks = λ now.
+      (now.pos ≤ length now.src.now) × (now.len ≤ now.cap)
+      × (sequences now.fuel (drop now.pos now.src.now) (take now.len now.dst.old) now.last ≡ lz4.decode now.src.now)
+      × (length now.src.now - now.pos ≤ now.fuel);
+  blocks-measure = λ now. now.fuel;
+}
+
+abbrev pub copy_back {𝓁} : copy_back-given {𝓁, _}
+copy_back = record {
+  loop-len = λ now.
+      (1 ≤ now.distance) × (now.distance ≤ now.args.at) × (now.done ≤ now.len) × (now.span ≡ now.done + now.distance)
+      × (now.done ≡ length (rep now.reps (drop (now.args.at - now.distance) (take now.args.at now.args.dst.old))))
+      × (take (now.args.at + now.done) now.dst.old
+          ≡ take now.args.at now.args.dst.old ++ rep now.reps (drop (now.args.at - now.distance) (take now.args.at now.args.dst.old)));
+  loop-len-measure = λ now. now.len - now.done;
+}

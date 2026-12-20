@@ -1,0 +1,2 @@
+//! The spec of the LZ4 block format, in `specs/Lz4.antt`. This crate has no code.
+#![targets("x86_64-linux")]

@@ -1,0 +1,47 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+
+Analyzing: 2 targets (167 packages loaded, 8012 targets configured)
+
+INFO: Analyzed 2 targets (177 packages loaded, 8318 targets configured).
+[8 / 97] Running the interface step of @rattle//library/core:core; 0s processwrapper-sandbox ... (3 actions, 2 running)
+[34 / 97] Checking the logic of @rattle//bazel:checked_logic; 1s processwrapper-sandbox ... (3 actions, 2 running)
+[50 / 97] Checking the logic of @rattle//bazel:checked_logic; 2s processwrapper-sandbox
+[51 / 97] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
+[52 / 97] Checking the logic of @rattle//bazel:checked_linux_logic; 1s processwrapper-sandbox ... (2 actions running)
+[53 / 97] Checking the contracts of @rattle//library/core:core; 4s processwrapper-sandbox
+[53 / 97] Checking the contracts of @rattle//library/core:core; 15s processwrapper-sandbox
+[54 / 97] [Prepa] Checking the contracts of @rattle//library/global:global
+[55 / 97] Checking the contracts of @rattle//library/global:global; 1s processwrapper-sandbox ... (4 actions running)
+[58 / 97] Checking the contracts of @rattle//library/os:os; 2s processwrapper-sandbox ... (4 actions running)
+[62 / 97] Checking the theorem of @rattle//library/core:core; 4s processwrapper-sandbox ... (4 actions running)
+[65 / 97] Checking the theorem of @rattle//library/core:core; 5s processwrapper-sandbox ... (5 actions running)
+[67 / 97] Checking the theorem of @rattle//library/core:core; 6s processwrapper-sandbox ... (4 actions running)
+[71 / 97] Checking the theorem of @rattle//library/core:core; 8s processwrapper-sandbox ... (4 actions running)
+[72 / 97] Checking the theorem of @rattle//library/core:core; 13s processwrapper-sandbox ... (4 actions, 3 running)
+[73 / 97] Checking the theorem of @rattle//library/core:core; 14s processwrapper-sandbox ... (3 actions running)
+[74 / 97] Checking the theorem of @rattle//library/core:core; 15s processwrapper-sandbox ... (3 actions running)
+[75 / 97] Checking the theorem of @rattle//library/core:core; 16s processwrapper-sandbox ... (2 actions running)
+[76 / 97] Checking the theorem of @rattle//library/core:core; 26s processwrapper-sandbox ... (2 actions, 1 running)
+[79 / 97] Checking the theorem of @rattle//library/core:core; 27s processwrapper-sandbox ... (4 actions running)
+[84 / 97] Checking the theorem of @rattle//library/core:core; 28s processwrapper-sandbox ... (6 actions, 3 running)
+[86 / 97] Checking the theorem of @rattle//library/core:core; 29s processwrapper-sandbox ... (5 actions, 4 running)
+[90 / 97] Checking the theorem of @rattle//library/core:core; 31s processwrapper-sandbox ... (2 actions running)
+[90 / 97] Checking the theorem of @rattle//library/core:core; 41s processwrapper-sandbox ... (2 actions running)
+[90 / 97] Checking the theorem of @rattle//library/core:core; 71s processwrapper-sandbox ... (2 actions running)
+[91 / 97] Checking the theorem of @rattle//library/std:std; 55s processwrapper-sandbox ... (2 actions, 1 running)
+[91 / 97] Checking the theorem of @rattle//library/std:std; 57s processwrapper-sandbox ... (2 actions running)
+[92 / 97] Checking the theorem of @rattle//library/std:std; 63s processwrapper-sandbox
+[92 / 97] Checking the theorem of @rattle//library/std:std; 73s processwrapper-sandbox
+[93 / 97] [Prepa] Checking the verdict of //fuzz/driver:driver
+[93 / 97] Checking the typing of @rattle//library/std:std; 1s processwrapper-sandbox ... (2 actions running)
+[96 / 97] Checking the typing of @rattle//library/std:std; 2s processwrapper-sandbox
+INFO: Found 2 targets...
+INFO: Elapsed time: 141.725s, Critical Path: 136.49s
+INFO: 97 processes: 12 internal, 85 processwrapper-sandbox.
+INFO: Build completed successfully, 97 total actions

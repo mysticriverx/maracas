@@ -1,0 +1,8 @@
+# The implementation. Its only dependency is the reference crate (Rattle adds `core`): no `std`, no `alloc`, so it cannot
+# allocate at all (the gate's deps_allowlist policy keeps it that way).
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "worked",
+    deps = ["//spec/format:reference"],
+)

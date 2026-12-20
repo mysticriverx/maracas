@@ -1,0 +1,62 @@
+-- Facts about the reference (spec/format/specs/Ref.antt) and lists that the decoder's proof uses.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+from Rattle.reference.specs.Ref use hex_from, is_hex, value
+from native.List use drop, drop_of_length-le, get_elem?, length, length-append, set, take
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Writing byte i of a list extends its front of length i by that byte.
+pub take-set : (l : List ℕ) (i v : ℕ) → i < length l → take (i + 1) (set l i v) ≡ take i l ++ [ v ]
+take-set [] i v lt = absurd (omega lt)
+take-set (x ∷ r) zero v lt = refl
+take-set (x ∷ r) (suc i) v lt =
+  let e : suc i + 1 ≡ suc (i + 1) = omega in
+  ap (λ k. take k (set (x ∷ r) (suc i) v)) e ∙ ap (λ t. x ∷ t) (take-set r i v (omega lt))
+
+-- Past the end, nothing is left.
+pub drop-end : (l : List ℕ) (i : ℕ) → length l ≤ i → drop i l ≡ []
+drop-end l i le = drop_of_length-le l le
+
+-- The pair at i, read off what is left of the input.
+pub pair : (out src : List ℕ) (i a b : ℕ) → get_elem? src i ≡ some a → get_elem? src (i + 1) ≡ some b →
+    hex_from out (drop i src) ≡ cond (is_hex a && is_hex b) (hex_from (out ++ [ value a * 16 + value b ]) (drop (i + 2) src)) none
+pair out src i a b ea eb =
+  let d1 : drop i src ≡ a ∷ drop (i + 1) src = drop_next src i ea in
+  let d2 : drop (i + 1) src ≡ b ∷ drop (i + 1 + 1) src = drop_next src (i + 1) eb in
+  let e : i + 1 + 1 ≡ i + 2 = omega in
+  ap (hex_from out) (d1 ∙ ap (λ l. a ∷ l) (d2 ∙ ap (λ k. b ∷ drop k src) e))
+
+-- The last byte alone: invalid.
+pub odd : (out src : List ℕ) (i a : ℕ) → get_elem? src i ≡ some a → i + 1 ≡ length src → hex_from out (drop i src) ≡ none
+odd out src i a ea e =
+  let d1 : drop i src ≡ a ∷ drop (i + 1) src = drop_next src i ea in
+  let d2 : drop (i + 1) src ≡ [] = drop_of_length-le src (omega e) in
+  ap (hex_from out) (d1 ∙ ap (λ l. a ∷ l) d2)
+
+abbrev pub is_some : Option (List ℕ) → ℕ
+is_some none = 0
+is_some (some _) = 1
+
+cond-some : (c : Bool) (X : Option (List ℕ)) (y : List ℕ) → cond c X none ≡ some y → X ≡ some y
+cond-some true X y h = h
+cond-some false X y h = absurd (omega (ap is_some h))
+
+-- The output only grows.
+pub grows : (out xs all : List ℕ) → hex_from out xs ≡ some all → length out ≤ length all
+grows out [] all h = omega (ap length (some-injective out all h))
+grows out (a ∷ []) all h = absurd (omega (ap is_some h))
+grows out (a ∷ b ∷ rest) all h =
+  let g = grows (out ++ [ value a * 16 + value b ]) rest all (cond-some (is_hex a && is_hex b) _ all h) in
+  omega (g, length-append out [ value a * 16 + value b ])
+
+-- A valid pair: the output takes its byte.
+pub pair-ok : (out src : List ℕ) (i a b : ℕ) → get_elem? src i ≡ some a → get_elem? src (i + 1) ≡ some b →
+    is_hex a ≡ true → is_hex b ≡ true →
+    hex_from out (drop i src) ≡ hex_from (out ++ [ value a * 16 + value b ]) (drop (i + 2) src)
+pair-ok out src i a b ea eb ha hb =
+  let X = hex_from (out ++ [ value a * 16 + value b ]) (drop (i + 2) src) in
+  pair out src i a b ea eb ∙ ap (λ c. cond (c && is_hex b) X none) ha ∙ ap (λ c. cond (true && c) X none) hb

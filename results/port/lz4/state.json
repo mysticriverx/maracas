@@ -1,0 +1,502 @@
+{
+  "name": "lz4",
+  "target": "lib/lz4.c",
+  "symbol": "LZ4_decompress_safe",
+  "include": [],
+  "cflags": "",
+  "template": "decoder",
+  "crate": "lz4_port",
+  "phase": "done",
+  "budget_usd": 45.0,
+  "caps": {
+    "P1": 8.0,
+    "P2": 15.0,
+    "P2w": 4.0,
+    "P3": 35.0,
+    "P4": 8.0
+  },
+  "costs": {
+    "P1": 1.466,
+    "P2": 2.3147,
+    "P2w": 0.9514,
+    "P3": 5.1571,
+    "P4": 0.4348
+  },
+  "agent_runs": [
+    {
+      "phase": "P1",
+      "prompt": "p1.md",
+      "cost_usd": 1.4660256000000003,
+      "cost_reported": true,
+      "seconds": 559.7,
+      "turns": 22,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p1/characterize.md",
+        ".maracas/port/lz4/p1/diff.toml",
+        ".maracas/port/lz4/p1/probes.out",
+        ".maracas/port/lz4/p1/probes/common.h",
+        ".maracas/port/lz4/p1/probes/model.h",
+        ".maracas/port/lz4/p1/probes/p01_basic.c",
+        ".maracas/port/lz4/p1/probes/p02_ignored_nibble.c",
+        ".maracas/port/lz4/p1/probes/p03_cap_dependent.c",
+        ".maracas/port/lz4/p1/probes/p04_offset.c",
+        ".maracas/port/lz4/p1/probes/p05_lengths.c",
+        ".maracas/port/lz4/p1/probes/p06_diff_fuzz.c",
+        ".maracas/port/lz4/p1/probes/p07_corpus.c",
+        ".maracas/port/lz4/p1/probes/p08_platform.sh",
+        ".maracas/port/lz4/p1/probes/run.sh",
+        ".maracas/port/lz4/p1/probes/shim_check.py",
+        ".maracas/port/lz4/p1/quirks.json"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "Probed LZ4_decompress_safe under ASan/UBSan (probes, fuzz, corpus, build variants) and wrote characterize.md, six quirks recommending a strict follow-format model, and a checked cshim diff.toml; the quirk choices still need human approval."
+    },
+    {
+      "phase": "P2",
+      "prompt": "p2.md",
+      "cost_usd": 1.5853626,
+      "cost_reported": true,
+      "seconds": 522.6,
+      "turns": 26,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p2/CONTRACT.md",
+        "spec/api/src/lib.rt",
+        "spec/format/proofs/Contract.antt",
+        "spec/format/proofs/Examples.antt",
+        "spec/format/proofs/Lib.antt",
+        "spec/format/proofs/Rounds.antt",
+        "spec/format/specs/Contract.antt",
+        "spec/format/specs/Lib.antt",
+        "spec/format/specs/Ref.antt"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "Wrote the reference model, the contract with 11 refutations plus examples and a proof that the round limit never decides a result, the API doc comment and CONTRACT.md; `bazel build //spec/format:reference` exits 0, and P3 still has to replace `lz4_port` and prove it."
+    },
+    {
+      "phase": "P2",
+      "prompt": "p2.md",
+      "cost_usd": 0.7292717999999999,
+      "cost_reported": true,
+      "seconds": 206.4,
+      "turns": 18,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p2/CONTRACT.md"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "The reference model, contract, refutations, API doc comment and CONTRACT.md are in place and `//spec/format:reference` builds (exit 0); the model matched P1's C model on 80k random blocks; P3 is next."
+    },
+    {
+      "phase": "P2w",
+      "prompt": "p2w.md",
+      "cost_usd": 0.9514024000000001,
+      "cost_reported": true,
+      "seconds": 296.2,
+      "turns": 19,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p2/weakness.md"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "Found no weakness: a non-terminating implementation fails the build and the fuzz showed only the declared quirks; written up in weakness.md, lz4_port restored to the template."
+    },
+    {
+      "phase": "P3",
+      "prompt": "p3.md",
+      "cost_usd": 4.1827890000000005,
+      "cost_reported": true,
+      "seconds": null,
+      "turns": 59,
+      "exit": null,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p3/notes.md",
+        "lz4_port/proofs/Invariants.antt",
+        "lz4_port/proofs/Lib.antt",
+        "lz4_port/proofs/Steps.antt",
+        "lz4_port/src/lib.rt"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "stuck",
+      "summary": "The port and its proofs are written and the quick check passes with no open goals, but the verdict build never ran because the disk is full; it needs to be run once there is space.",
+      "recovered": true
+    },
+    {
+      "phase": "P3",
+      "prompt": "p3.md",
+      "cost_usd": 0.4113,
+      "cost_reported": true,
+      "seconds": null,
+      "turns": null,
+      "exit": "killed",
+      "models": [],
+      "copied": [],
+      "refused": [],
+      "said": "killed",
+      "summary": "stopped by the operator 78 s in (it started with empty feedback: a policy rejection was not logged; fixed). Cost from the client's own cost-state record in the session transcript (totalCostUSD 0.411253), the last before the kill.",
+      "recovered": false
+    },
+    {
+      "phase": "P3",
+      "prompt": "p3.md",
+      "cost_usd": 0.4123943999999999,
+      "cost_reported": true,
+      "seconds": 820.8,
+      "turns": 14,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p3/notes.md",
+        "lz4_port/proofs/Invariants.antt",
+        "lz4_port/proofs/Lib.antt",
+        "lz4_port/src/lib.rt"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "Renamed the Rattle helper `read_length` to `read_len` (the gate had read the name it shares with the reference function as recursion) and deleted the unused `Hex.antt`; `bazel build //spec/api //driver` exits 0 and a planted off-by-one is refused; speed work is left.",
+      "recovered": false
+    },
+    {
+      "phase": "P3",
+      "prompt": "p3.md",
+      "cost_usd": 0.15062119999999998,
+      "cost_reported": true,
+      "seconds": 166.0,
+      "turns": 5,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p3/notes.md",
+        "lz4_port/proofs/Hex.antt",
+        "lz4_port/proofs/Lib.antt"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "Kept the template's leftover `Hex.antt` as a placeholder module named by `mod Hex` in `Lib.antt`, so the build exits 0 and `decode` is proved; speed work is left for a later phase.",
+      "recovered": false
+    },
+    {
+      "phase": "P4",
+      "prompt": "p4.md",
+      "cost_usd": 0.43484059999999997,
+      "cost_reported": true,
+      "seconds": 238.8,
+      "turns": 17,
+      "exit": 0,
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "copied": [
+        ".maracas/port/lz4/p4/classify.py",
+        ".maracas/port/lz4/p4/notes.md",
+        ".maracas/port/lz4/p4/triage.json"
+      ],
+      "refused": [
+        ".maracas/port/lz4/state.json"
+      ],
+      "said": "done",
+      "summary": "All 5,259 divergences are 1-byte inputs 01\u20130f at capacity 0, the declared quirk lz4-q-empty-block-nibble-at-zero-capacity (intended), confirmed by running both sides; a human still has to review classify.py and hook it into `maracas diff`.",
+      "recovered": false
+    }
+  ],
+  "events": [
+    {
+      "t": "2026-12-20T14:30:19Z",
+      "phase": "P0",
+      "what": "assessed",
+      "go": true,
+      "score": 100,
+      "blockers": 0
+    },
+    {
+      "t": "2026-12-20T15:12:02Z",
+      "phase": "P1",
+      "what": "agent p1.md (budget $8.00, 34 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T15:21:22Z",
+      "phase": "P1",
+      "what": "agent done: done, $1.47, 16 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T15:21:22Z",
+      "phase": "P1",
+      "what": "characterized: 6 quirk(s)"
+    },
+    {
+      "t": "2026-12-20T15:21:22Z",
+      "phase": "P2",
+      "what": "scaffolded 24 files from template decoder"
+    },
+    {
+      "t": "2026-12-20T15:21:22Z",
+      "phase": "P2",
+      "what": "agent p2.md (budget $15.00, 85 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T15:30:05Z",
+      "phase": "P2",
+      "what": "agent done: done, $1.59, 9 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T15:30:47Z",
+      "phase": "P2",
+      "what": "contract check: FAILED: bazel exit 36: "
+    },
+    {
+      "t": "2026-12-20T15:30:48Z",
+      "phase": "P2",
+      "what": "agent p2.md (budget $13.41, 93 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T15:34:14Z",
+      "phase": "P2",
+      "what": "agent done: done, $0.73, 1 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T15:36:44Z",
+      "phase": "P2",
+      "what": "contract check: proved: exit 0, no axioms report; bazel 148.420 s; policies: 3 fns, no recursion; lz4_port deps ['//spec/format:reference'] allowed; 148.7 s"
+    },
+    {
+      "t": "2026-12-20T15:36:45Z",
+      "phase": "P2",
+      "what": "agent p2w.md (budget $4.00, 98 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T15:41:41Z",
+      "phase": "P2",
+      "what": "agent done: done, $0.95, 1 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T15:41:41Z",
+      "phase": "P2",
+      "what": "spec-weakness check: The agent wrote no implementation ($0.95). Its notes: .maracas/port/lz4/p2/weakness.md"
+    },
+    {
+      "t": "2026-12-20T15:43:55Z",
+      "phase": "P2",
+      "what": "contract approved and locked (spec/SPEC.lock)"
+    },
+    {
+      "t": "2026-12-20T15:43:55Z",
+      "phase": "P3",
+      "what": "agent p3.md (budget $35.00, 105 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T16:16:53Z",
+      "phase": "P3",
+      "what": "agent p3.md: recovered the finished session from logs/P3-1"
+    },
+    {
+      "t": "2026-12-20T16:16:53Z",
+      "phase": "P3",
+      "what": "agent done: stuck, $4.18, 5 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T16:16:53Z",
+      "phase": "P3",
+      "what": "proof check: not yet: recursion: read_length \u2192 read_length"
+    },
+    {
+      "t": "2026-12-20T16:16:54Z",
+      "phase": "P3",
+      "what": "agent p3.md (budget $30.82, 111 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T16:19:00Z",
+      "phase": "P3",
+      "what": "agent p3.md (budget $30.41, 114 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T16:32:41Z",
+      "phase": "P3",
+      "what": "agent done: done, $0.41, 4 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T16:33:42Z",
+      "phase": "P3",
+      "what": "proof check: not yet: bazel exit 1: error: module `Rattle.lz4_port.crate.proofs.Hex` could not be loaded: no `mod` line names this file, so it is no module: add `mod Hex` (or `pub mod Hex`) to the header of module `Rattle.lz4_port.crate.proofs`"
+    },
+    {
+      "t": "2026-12-20T16:33:44Z",
+      "phase": "P3",
+      "what": "agent p3.md (budget $29.99, 120 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T16:36:30Z",
+      "phase": "P3",
+      "what": "agent done: done, $0.15, 3 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T16:38:53Z",
+      "phase": "P3",
+      "what": "proof check: PROVED: exit 0, driver.verdict present, no axioms report; bazel 140.899 s; policies: 4 fns, no recursion; lz4_port deps ['//spec/format:reference'] allowed; 141.3 s"
+    },
+    {
+      "t": "2026-12-20T16:39:01Z",
+      "phase": "P4",
+      "what": "diff: 2000000 inputs, 5259 undeclared, declared {}"
+    },
+    {
+      "t": "2026-12-20T16:39:03Z",
+      "phase": "P4",
+      "what": "agent p4.md (budget $8.00, 129 files sent after a clean secret scan)"
+    },
+    {
+      "t": "2026-12-20T16:43:02Z",
+      "phase": "P4",
+      "what": "agent done: done, $0.43, 3 files copied back, 1 refused"
+    },
+    {
+      "t": "2026-12-20T16:43:02Z",
+      "phase": "P4",
+      "what": "triage opened 1 decision(s); the human applies accepted changes to maracas.toml (protected)"
+    },
+    {
+      "t": "2026-12-20T16:49:13Z",
+      "phase": "P4",
+      "what": "declared divergence empty-block-nibble-at-zero-cap (decision lz4-div-0-empty-block-nibble-at-zero-cap)"
+    },
+    {
+      "t": "2026-12-20T16:56:17Z",
+      "phase": "P4",
+      "what": "declared divergence empty-block-nibble-at-zero-cap (decision lz4-div-0-empty-block-nibble-at-zero-cap)"
+    },
+    {
+      "t": "2026-12-20T16:56:25Z",
+      "phase": "P4",
+      "what": "diff: 2000000 inputs, 0 undeclared, declared {'orig_reject_port_accept:empty-block-nibble-at-zero-capacity': 5325}"
+    },
+    {
+      "t": "2026-12-20T16:56:25Z",
+      "phase": "P6",
+      "what": "guard proposed on local branch maracas/port-lz4 and in .maracas/port/lz4/guard.patch (40 files); nothing was pushed"
+    }
+  ],
+  "started_utc": "2026-12-20T14:30:18Z",
+  "phase_seconds": {
+    "P0": 0.7,
+    "P1": 560.2,
+    "P2": 1219.4,
+    "P3": 1193.7,
+    "P4": 256.6,
+    "P6": 0.0
+  },
+  "model": null,
+  "sandbox": "user:maracas-port",
+  "notify": null,
+  "gitleaks": "/opt/maracas/bin/gitleaks",
+  "rattle": "third_party",
+  "diff_inputs": 1000000,
+  "skip_weakness": false,
+  "p3_round": 3,
+  "p2_round": 2,
+  "p4_round": 2,
+  "template_suggested": "decoder",
+  "quirks": [
+    "end-rule-checked-against-capacity",
+    "last-literals-rule-not-enforced",
+    "offset-zero-zero-fill",
+    "empty-block-nibble-at-zero-capacity",
+    "error-code-depends-on-path-and-capacity",
+    "int-sized-arguments"
+  ],
+  "scaffolded": [
+    ".bazelignore",
+    "maracas.toml",
+    ".bazelversion",
+    ".gitignore",
+    "MODULE.bazel",
+    "MODULE.bazel.lock",
+    "driver/BUILD.bazel",
+    "driver/proofs/Lib.antt",
+    "driver/src/main.rt",
+    "lz4_port/BUILD.bazel",
+    "lz4_port/proofs/Hex.antt",
+    "lz4_port/proofs/Invariants.antt",
+    "lz4_port/proofs/Lib.antt",
+    "lz4_port/src/lib.rt",
+    "spec/api/BUILD.bazel",
+    "spec/api/proofs/Lib.antt",
+    "spec/api/src/lib.rt",
+    "spec/format/BUILD.bazel",
+    "spec/format/proofs/Contract.antt",
+    "spec/format/proofs/Lib.antt",
+    "spec/format/src/lib.rt",
+    "spec/format/specs/Contract.antt",
+    "spec/format/specs/Ref.antt",
+    "spec/format/specs/Lib.antt"
+  ],
+  "weakness": [
+    "The agent wrote no implementation ($0.95). Its notes: .maracas/port/lz4/p2/weakness.md"
+  ],
+  "await_contract": null,
+  "agent_pending": null,
+  "proof": {
+    "detail": "exit 0, driver.verdict present, no axioms report; bazel 140.899 s; policies: 4 fns, no recursion; lz4_port deps ['//spec/format:reference'] allowed; 141.3 s",
+    "round": 2,
+    "utc": "2026-12-20T16:38:53Z"
+  },
+  "artifact": ".maracas/port/lz4/build/driver",
+  "p4_feedback": null,
+  "diff": {
+    "inputs": 2000000,
+    "records": 2554613,
+    "outcomes": {
+      "agree_reject": 2487870,
+      "agree_accept": 61418,
+      "orig_reject_port_accept": 5325
+    },
+    "declared": {
+      "orig_reject_port_accept:empty-block-nibble-at-zero-capacity": 5325
+    },
+    "undeclared": 0,
+    "undeclared_by_class": {},
+    "seconds": 8.3
+  },
+  "await_divergence": null,
+  "guard": {
+    "branch": "maracas/port-lz4",
+    "patch": ".maracas/port/lz4/guard.patch",
+    "files": 40
+  }
+}

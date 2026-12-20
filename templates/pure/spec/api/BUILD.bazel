@@ -1,0 +1,11 @@
+# The contract every version of the implementation must prove. Human-owned: hash-pinned in spec/SPEC.lock.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "api",
+    deps = [
+        "//worked",
+        "//spec/format:reference",
+        "@rattle//library/std",
+    ],
+)

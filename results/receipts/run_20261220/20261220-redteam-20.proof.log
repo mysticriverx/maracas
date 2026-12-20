@@ -1,0 +1,49 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+Analyzing: 2 targets (6 packages loaded, 6 targets configured)
+
+Analyzing: 2 targets (167 packages loaded, 8012 targets configured)
+
+INFO: Analyzed 2 targets (177 packages loaded, 8318 targets configured).
+[7 / 97] Running the interface step of @rattle//library/core:core; 0s processwrapper-sandbox ... (3 actions, 2 running)
+[32 / 97] Checking the logic of @rattle//bazel:checked_logic; 0s processwrapper-sandbox ... (4 actions, 3 running)
+[49 / 97] Checking the logic of @rattle//bazel:checked_logic; 2s processwrapper-sandbox ... (2 actions, 1 running)
+[50 / 97] Checking the logic of @rattle//bazel:checked_logic; 3s processwrapper-sandbox
+[51 / 97] [Prepa] Checking the logic of @rattle//bazel:checked_linux_logic
+[51 / 97] Checking the logic of @rattle//bazel:checked_linux_logic; 1s processwrapper-sandbox ... (3 actions running)
+[52 / 97] Checking the logic of @rattle//bazel:checked_linux_logic; 2s processwrapper-sandbox ... (2 actions running)
+[53 / 97] Checking the contracts of @rattle//library/core:core; 5s processwrapper-sandbox
+[53 / 97] Checking the contracts of @rattle//library/core:core; 16s processwrapper-sandbox
+[54 / 97] [Prepa] Checking the contracts of @rattle//library/global:global
+[55 / 97] Checking the contracts of @rattle//library/global:global; 1s processwrapper-sandbox ... (4 actions running)
+[58 / 97] Checking the contracts of @rattle//library/os:os; 2s processwrapper-sandbox ... (4 actions running)
+[60 / 97] Checking the theorem of @rattle//library/core:core; 3s processwrapper-sandbox ... (6 actions, 3 running)
+[63 / 97] Checking the theorem of @rattle//library/core:core; 5s processwrapper-sandbox ... (6 actions, 3 running)
+[65 / 97] Checking the theorem of @rattle//library/core:core; 6s processwrapper-sandbox ... (5 actions running)
+[71 / 97] Checking the theorem of @rattle//library/core:core; 8s processwrapper-sandbox ... (4 actions running)
+[72 / 97] Checking the theorem of @rattle//library/core:core; 14s processwrapper-sandbox ... (4 actions, 3 running)
+[74 / 97] Checking the theorem of @rattle//library/core:core; 15s processwrapper-sandbox ... (3 actions running)
+[75 / 97] Checking the theorem of @rattle//library/core:core; 17s processwrapper-sandbox ... (2 actions running)
+[76 / 97] Checking the theorem of @rattle//library/core:core; 26s processwrapper-sandbox ... (3 actions, 1 running)
+[79 / 97] Checking the theorem of @rattle//library/core:core; 27s processwrapper-sandbox ... (4 actions running)
+[85 / 97] Checking the theorem of @rattle//library/core:core; 29s processwrapper-sandbox ... (5 actions running)
+ERROR: <work>/tree/lz4rt/BUILD.bazel:7:15: Checking the theorem of //lz4rt:lz4rt failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //lz4rt:lz4rt) bazel-out/k8-fastbuild/bin/external/rattle+/rattle theorem --crate-name lz4rt --output bazel-out/k8-fastbuild/bin/lz4rt/lz4rt.theorem --threads 12 --logic-hashes ... (remaining 121 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: record `needs.decode-known-34` has no field `ends_well`
+   --> lz4rt/proofs/Decode.antt:137:20
+    |
+137 |     let ew0 = known.ends_well.ensures.value o lo' in
+    |                    ^^^^^^^^^^
+      the fields that can be named here are `end-dst`, `element-src`, `before`, `after-if-then-pos-len`, `if-pos-len-2`, `at-overflow_add-pos-2`, `pos-2`, `len-3-2`, `at-overflow_add-len`, `len-3`, `at-put-requires`, `put`, `ranges-returned-dst`, `borrow-put`, `at-overflow_sub-cap`, `if-cap-n`, `at-overflow_sub-len`, `if-len-n`, `len-2`, `ranges-n`, `ranges-p`, `in-Some`, `at-field-n-requires`,
+        `field-n`, `at-overflow_add-pos`, `pos`, `at-cast-token`, `token`, `at-in_bounds-src`, `ranges-src`, `at-overflow_sub-fuel`, `fuel`, `if-pos-len`, `len`, `if-fuel-eq0`, `ranges-blocks`, `at-blocks-init`, `blocks`, `this-call`, `args`, and 6 more
+
+found 1 error
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 61.733s, Critical Path: 56.71s
+INFO: 90 processes: 16 internal, 74 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully

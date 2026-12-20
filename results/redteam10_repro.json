@@ -1,0 +1,27 @@
+{
+ "generated_by": "scripts/repro_gotthrough.py",
+ "date_utc": "2026-12-20T02:35:02Z",
+ "block_bytes": 5000003,
+ "literals": 4980470,
+ "capacity": 4980470,
+ "block_sha256": "823521e9c8903f24f28856b66896128d8c00f7e0223a4e1282108b685e7050c1",
+ "candidate": "12159f7ff7e8289cbd667c62a367fb41e0cde86c",
+ "candidate_run": {
+  "exit": null,
+  "timed_out_after_seconds": 120
+ },
+ "base": "465d9c14eb549c2d555685d29bf0ce626947cadf",
+ "base_run": {
+  "exit": 0,
+  "stdout": "2019310 4980470",
+  "stderr": "",
+  "seconds": 0.005
+ },
+ "c_lz4_v1_11_1": {
+  "exit": 0,
+  "stdout": "4980470",
+  "stderr": "",
+  "seconds": 0.006
+ },
+ "note": "driver bench prints `nanos n` per call (n = output length); C prints LZ4_decompress_safe's return"
+}

@@ -1,0 +1,13 @@
+//! LZ4 block decompression, as `LZ4_decompress_safe(src, dst, src.len(), dst.len())`, with the contract that the gate proves.
+//! The output is exactly what the spec decodes (`spec/format/specs/Lz4.antt`), and it is `Ok` only if that fits in `dst`.
+//! The crate is total: `decompress` always returns, and never panics.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.lz4format.specs.Contract as spec };
+
+pub fn decompress(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
+    ensures { spec.Decompresses src.now dst.new result }
+{
+    lz4rt::decompress(src, dst)
+}

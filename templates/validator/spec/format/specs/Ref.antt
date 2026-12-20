@@ -1,0 +1,12 @@
+-- TEMPLATE validator. The reference model: which inputs are valid. Replace `valid` with your format's rule, written as plainly
+-- as you can: it is what a reviewer reads instead of the code.
+-- Worked example: the input is ASCII (every byte is below 128).
+
+from native.Bool use ltb
+from std.Bool use Bool, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from Prim.Native.Nat use ℕ
+
+abbrev pub valid : List ℕ → Bool
+valid [] = true
+valid (b ∷ rest) = ltb b 128 && valid rest

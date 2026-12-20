@@ -1,0 +1,36 @@
+-- TEMPLATE parser. The contract leaves an implementation no choice, and each useless behavior breaks it.
+-- When you change the reference, change the inputs of the refutations to ones your grammar decides the same way.
+
+from Prim.Native.Nat use ℕ, ◌+◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, sym, ◌∙◌, ◌≡◌
+from Rattle.reference.specs.Contract use Parses
+
+-- Determinism: two results that meet the contract are the same result.
+pub determined : (src : List ℕ) (r s : Option ℕ) → Parses src r → Parses src s → r ≡ s
+determined src r s h k = h ∙ sym k
+
+abbrev value : Option ℕ → ℕ
+value none = 0
+value (some v) = v + 1
+
+-- Always malformed: "7" is 7.
+pub always_none : ¬ (Parses [ 55 ] none)
+always_none h = absurd (omega (ap value h))
+
+-- The empty input taken as 0: it is malformed.
+pub empty_zero : ¬ (Parses [] (some 0))
+empty_zero h = absurd (omega (ap value h))
+
+-- Only the last digit: "12" is 12.
+pub last_digit : ¬ (Parses [ 49, 50 ] (some 2))
+last_digit h = absurd (omega (ap value h))
+
+-- Overflow wraps round: "4294967296" is malformed, not 0.
+pub wraps : ¬ (Parses [ 52, 50, 57, 52, 57, 54, 55, 50, 57, 54 ] (some 0))
+wraps h = absurd (omega (ap value h))
+
+-- A sign accepted: "-1" is malformed.
+pub signed : ¬ (Parses [ 45, 49 ] (some 1))
+signed h = absurd (omega (ap value h))

@@ -1,0 +1,45 @@
+{
+  "generated_by": "maracas diff",
+  "label": "lz4_m3_seeds",
+  "date_utc": "2026-12-20T13:22:21Z",
+  "seeds": {
+    "20261220": {
+      "inputs": 32002389,
+      "shards": 1601
+    },
+    "20261221": {
+      "inputs": 32002389,
+      "shards": 1601
+    }
+  },
+  "inputs": 64004778,
+  "records": 123283854,
+  "by_input_kind": {
+    "mutated": 35199380,
+    "random": 9597855,
+    "valid": 19207543
+  },
+  "outcomes": {
+    "agree_reject": 74980071,
+    "agree_accept": 48109286,
+    "orig_accept_port_reject": 194497
+  },
+  "declared": {
+    "orig_accept_port_reject:end_rules": 64559,
+    "orig_accept_port_reject:offset0": 124878,
+    "orig_accept_port_reject:end_rules+offset0": 5060
+  },
+  "undeclared_by_class": {},
+  "undeclared": 0,
+  "diffs": 0,
+  "counterexamples": [],
+  "undeclared_examples": [],
+  "allow": {
+    "orig_accept_port_reject": [
+      "end_rules",
+      "offset0"
+    ]
+  },
+  "seconds": 743.2,
+  "workers": 32
+}

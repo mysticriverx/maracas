@@ -1,0 +1,13 @@
+//! TEMPLATE pure function. The public function and its contract (spec/format/specs/Contract.antt). The gate proves `worked` meets it.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Contract as spec };
+ghost { use Rattle.reference.specs.Ref as reference };
+
+pub fn compute(x: u32, lo: u32, hi: u32) -> u32
+    requires { reference.domain lo hi }
+    ensures { spec.Computes x lo hi result }
+{
+    worked::compute(x, lo, hi)
+}

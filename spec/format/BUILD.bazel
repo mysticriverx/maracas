@@ -1,0 +1,7 @@
+# The spec of an LZ4 block: what it decodes to (specs/Lz4.antt). Human-owned, hash-pinned in spec/SPEC.lock.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "lz4format",
+    deps = ["@rattle//library/std"],
+)

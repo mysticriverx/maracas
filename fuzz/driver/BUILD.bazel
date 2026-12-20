@@ -1,0 +1,14 @@
+# The driver for fuzzing and benchmarks: a proved program over the contract crate //spec/api (which calls lz4rt).
+# Its verdict covers lz4rt's proof as linked here; the gate builds it to get a real verdict and an axioms check.
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "driver",
+    fallback = False,
+    o3 = True,
+    whole_program = True,
+    deps = [
+        "//spec/api:lz4",
+        "@rattle//library/std",
+    ],
+)

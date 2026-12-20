@@ -1,0 +1,40 @@
+{
+  "generated_by": "maracas diff",
+  "label": "p4-1",
+  "date_utc": "2026-12-20T16:56:25Z",
+  "seeds": {
+    "1": {
+      "inputs": 1000000,
+      "shards": 50
+    },
+    "467107026": {
+      "inputs": 1000000,
+      "shards": 50
+    }
+  },
+  "inputs": 2000000,
+  "records": 2554613,
+  "by_input_kind": {
+    "random": 2000000
+  },
+  "outcomes": {
+    "agree_reject": 2487870,
+    "agree_accept": 61418,
+    "orig_reject_port_accept": 5325
+  },
+  "declared": {
+    "orig_reject_port_accept:empty-block-nibble-at-zero-capacity": 5325
+  },
+  "undeclared_by_class": {},
+  "undeclared": 0,
+  "diffs": 0,
+  "counterexamples": [],
+  "undeclared_examples": [],
+  "allow": {
+    "orig_reject_port_accept": [
+      "empty-block-nibble-at-zero-capacity"
+    ]
+  },
+  "seconds": 8.3,
+  "workers": 32
+}

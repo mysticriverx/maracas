@@ -1,0 +1,107 @@
+-- Checks of the contract of `LZ4_decompress_safe`: it leaves an implementation no choice, and each useless or
+-- quirk-following behavior breaks it. `determined` does not mention the reference: it holds for any `decode`.
+-- Each refutation below names a block, a buffer and a result that a wrong decoder would give, and shows that the
+-- contract refuses it. Bytes are written in decimal: 97 is 'a', 98 is 'b'.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.reference.specs.Contract use Decodes
+from Rattle.reference.specs.Ref use decode
+from native.List use get_or, length, length-take_of_le, take
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Two results that meet the contract, for buffers of one length, agree: the same `Ok n` and the same first n bytes, or both `Err`.
+abbrev pub Same : Result ℕ ⊤ → List ℕ → Result ℕ ⊤ → List ℕ → Type 0
+Same (Ok n) d (Ok m) e = (n ≡ m) × (take n d ≡ take m e)
+Same (Ok n) d (Err b) e = ⊥
+Same (Err a) d (Ok m) e = ⊥
+Same (Err a) d (Err b) e = ⊤
+
+pub determined : (src d e : List ℕ) (r s : Result ℕ ⊤) → length d ≡ length e →
+    Decodes src d r → Decodes src e s → Same r d s e
+determined src d e (Ok n) (Ok m) len h k =
+  let p : take n d ≡ take m e = some-injective (take n d) (take m e) (sym h.1 ∙ k.1) in
+  (sym (length-take_of_le n d h.0) ∙ ap length p ∙ length-take_of_le m e k.0, p)
+determined src d e (Ok n) (Err b) len h k =
+  let lt : length e < length (take n d) = k (take n d) h.1 in
+  absurd (omega (lt, length-take_of_le n d h.0, h.0, len))
+determined src d e (Err a) (Ok m) len h k =
+  let lt : length d < length (take m e) = h (take m e) k.1 in
+  absurd (omega (lt, length-take_of_le m e k.0, k.0, len))
+determined src d e (Err a) (Err b) len h k = tt
+
+abbrev is_some : Option (List ℕ) → ℕ
+is_some none = 0
+is_some (some _) = 1
+
+-- Always `Err`: the block `00` is the empty output, which fits in any buffer.
+pub always_err : ¬ (Decodes [ 0 ] [] (Err tt))
+always_err h = absurd (omega (h [] refl))
+
+-- Always `Ok 0`: the block `10 61` (one literal, 'a') decodes to one byte.
+pub ok_zero : ¬ (Decodes [ 16, 97 ] [ 0 ] (Ok 0))
+ok_zero h =
+  let p : some [ 97 ] ≡ some [] = sym refl ∙ h.1 in
+  let n : 1 ≡ 0 = ap length (some-injective [ 97 ] [] p) in
+  absurd (omega n)
+
+-- Only the first sequence looked at: 'a', then a match (offset 1, length 4) and 8 literals 'b' is 13 bytes, not 'a'.
+pub first_sequence_only : ¬ (Decodes [ 16, 97, 1, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97 ] (Ok 1))
+first_sequence_only h =
+  let p = some-injective _ _ (sym refl ∙ h.1) in
+  let n : 13 ≡ 1 = ap length p in
+  absurd (omega n)
+
+-- A match copied from bytes not yet written (no overlap): offset 1, length 4 after 'a' gives 'aaaa', not zeros.
+pub no_overlap : ¬ (Decodes [ 16, 97, 1, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97, 0, 0, 0, 0, 98, 98, 98, 98, 98, 98, 98, 98 ] (Ok 13))
+no_overlap h =
+  let p = some-injective _ _ (sym refl ∙ h.1) in
+  let n : 97 ≡ 0 = ap (λ l. get_or l 2 0) p in
+  absurd (omega n)
+
+-- Trailing bytes ignored: `10 61 00` has a byte after the last literals, which starts an offset that is cut short.
+pub trailing_ignored : ¬ (Decodes [ 16, 97, 0 ] [ 97 ] (Ok 1))
+trailing_ignored h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Truncated literals accepted: `20 61` promises 2 literals and has 1.
+pub truncated_literals : ¬ (Decodes [ 32, 97 ] [ 97 ] (Ok 1))
+truncated_literals h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Quirk offset-zero-zero-fill: the original writes zeros for offset 0. The format calls it invalid, and so does the contract.
+pub offset_zero : ¬ (Decodes [ 16, 97, 0, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97, 0, 0, 0, 0, 98, 98, 98, 98, 98, 98, 98, 98 ] (Ok 13))
+offset_zero h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- An offset past the start of the output (2, after 1 byte) is invalid (the original's -3).
+pub offset_past_start : ¬ (Decodes [ 16, 97, 2, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97, 0, 97, 0, 97, 98, 98, 98, 98, 98, 98, 98, 98 ] (Ok 13))
+offset_past_start h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Quirk last-literals-rule-not-enforced: 'a', a match of 8, then only 4 literals. Rule 2 asks for 5, so it is invalid,
+-- although the last match starts 12 bytes before the end (rule 3 holds).
+pub last_literals_rule : ¬ (Decodes [ 20, 97, 1, 0, 64, 98, 98, 98, 98 ] [ 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98 ] (Ok 13))
+last_literals_rule h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Quirk end-rule-checked-against-capacity: 'a', a match of 4, then 5 literals is 10 bytes, and the last match starts
+-- 9 bytes before the end. Rule 3 asks for 12, so it is invalid, even in a buffer of 26 bytes (where the original
+-- accepts it).
+pub match_too_late : ¬ (Decodes [ 16, 97, 1, 0, 80, 98, 98, 98, 98, 98 ]
+    [ 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ] (Ok 10))
+match_too_late h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Quirk empty-block-nibble-at-zero-capacity: the original rejects `0f` when the capacity is 0. Its low 4 bits are
+-- ignored, so it is the empty output, and `Err` is refused even for an empty buffer.
+pub nibble_at_zero_capacity : ¬ (Decodes [ 15 ] [] (Err tt))
+nibble_at_zero_capacity h = absurd (omega (h [] refl))

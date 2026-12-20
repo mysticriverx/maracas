@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maracas-gate"
+version = "0.1.0"
+description = "A merge gate that accepts a change only if it's proven (Rattle, or any prover with a command line)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+maracas = "maracas.cli:main"
+
+[tool.setuptools]
+packages = ["maracas", "maracas.backends", "maracas.policies", "maracas.decisions", "maracas.diff", "maracas.port"]
+
+[tool.setuptools.package-data]
+"maracas.port" = ["prompts/*.md"]

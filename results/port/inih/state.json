@@ -1,0 +1,50 @@
+{
+  "name": "inih",
+  "target": "ini.c",
+  "symbol": "ini_parse",
+  "include": [],
+  "cflags": "",
+  "template": null,
+  "crate": "inih_port",
+  "phase": "stopped",
+  "budget_usd": 10.0,
+  "caps": {
+    "P1": 8.0,
+    "P2": 15.0,
+    "P2w": 4.0,
+    "P3": 35.0,
+    "P4": 8.0
+  },
+  "costs": {},
+  "agent_runs": [],
+  "events": [
+    {
+      "t": "2026-12-20T14:30:18Z",
+      "phase": "P0",
+      "what": "assessed",
+      "go": false,
+      "score": 0,
+      "blockers": 6
+    },
+    {
+      "t": "2026-12-20T15:10:54Z",
+      "phase": "P0",
+      "what": "stopped by decision"
+    }
+  ],
+  "started_utc": "2026-12-20T14:30:18Z",
+  "phase_seconds": {
+    "P0": 0.0
+  },
+  "model": null,
+  "sandbox": "user:maracas-port",
+  "notify": null,
+  "gitleaks": "/opt/maracas/bin/gitleaks",
+  "rattle": "third_party",
+  "diff_inputs": 1000000,
+  "skip_weakness": false,
+  "p3_round": 0,
+  "p2_round": 0,
+  "p4_round": 0,
+  "template_suggested": null
+}

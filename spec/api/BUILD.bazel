@@ -1,0 +1,11 @@
+# The contract that every lz4rt version must prove (src/lib.rt). Human-owned, hash-pinned in spec/SPEC.lock.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "lz4",
+    deps = [
+        "//lz4rt",
+        "//spec/format:lz4format",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,31 @@
+-- TEMPLATE round-trip. Decoding undoes encoding: the lemmas behind proofs/Contract.antt's `undoes`. Rewrite them for your format.
+
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌
+from Rattle.reference.specs.Ref use Bytes, decode, digit, encode, hex_from, is_hex, value
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub digit-hex : (v : ℕ) → v < 16 → is_hex (digit v) ≡ true
+digit-hex v lt = grind
+
+pub digit-value : (v : ℕ) → v < 16 → value (digit v) ≡ v
+digit-value v lt = grind
+
+pub round-from : (out x : List ℕ) → Bytes x → hex_from out (encode x) ≡ some (out ++ x)
+round-from out [] b = ap some (sym (append-nil out))
+round-from out (y ∷ r) b =
+  let hi = y / 16 in
+  let lo = y % 16 in
+  let hl : hi < 16 = omega b.0 in
+  let ll : lo < 16 = omega in
+  let X = λ (v : ℕ). hex_from (out ++ [ v ]) (encode r) in
+  let s1 : hex_from out (encode (y ∷ r)) ≡ cond (is_hex (digit hi) && is_hex (digit lo)) (X (value (digit hi) * 16 + value (digit lo))) none = refl in
+  let s2 = ap (λ c. cond (c && is_hex (digit lo)) (X (value (digit hi) * 16 + value (digit lo))) none) (digit-hex hi hl) in
+  let s3 = ap (λ c. cond (true && c) (X (value (digit hi) * 16 + value (digit lo))) none) (digit-hex lo ll) in
+  let v : value (digit hi) * 16 + value (digit lo) ≡ y = omega (digit-value hi hl, digit-value lo ll, b.0) in
+  s1 ∙ s2 ∙ s3 ∙ ap X v ∙ round-from (out ++ [ y ]) r b.1 ∙ ap some (append_assoc out [ y ] r)
+
+pub roundtrip : (x : List ℕ) → Bytes x → decode (encode x) ≡ some x
+roundtrip x b = round-from [] x b

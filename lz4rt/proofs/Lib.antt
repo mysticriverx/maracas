@@ -1,0 +1,377 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Lemmas
+pub mod Spec
+pub mod Decode
+pub mod Slices
+
+from Rattle.lz4rt.crate.needs use
+    copy_back-loop-len-preserved-goal, copy_back-loop-len-init-goal, copy_back-overflow_add-reps-goal, copy_back-overflow_add-reps-2-goal, copy_back-returns-goal, copy_back-returns-then-distance-eq1-goal, copy_back-returns-then-at-len-goal, copy_back-returns-then-at-len-2-goal, copy_back-returns-then-at-len-3-goal, copy_back-returns-then-len-distance-goal, copy_back-returns-then-len-ge16-goal, put-returns-then-at-len-goal, field-loop-i-preserved-goal, field-returns-else-checked_add-goal,
+    field-returns-then-b-ne255-goal, put-returns-goal, field_m-returns-goal
+from Rattle.lz4rt.crate.proofs.Lemmas use mask, mask-ext, more-ge, read
+from Rattle.lz4rt.crate.proofs.Spec use copy-within, copy_back-add, copy_back-prefix, length-copy_back, copy-rep, length-rep, rep, rep-add, take-rep, take-rep-one
+from Rattle.lz4rt.crate.proofs.Slices use chunk, chunk-wide, from-before, from-before-wide, front, pre, shorter
+from Rattle.lz4format.specs.Lz4 use copy_back
+from std.Logic use inl, inr
+from std.Option use some
+use Rattle.lz4format.specs.Lz4 as lz4
+from Rattle.core.specs.Lemmas.Traits.Clone use equal_appends, equal_copies
+from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next
+from RattleLanguage.Target use address_space
+from Prim.Native.Nat use min, suc, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.List use drop, drop-drop, drop-take, replicate, take_left, length, length-drop, length-append, length-take_of_le, take, take-take, take_of_length-le
+from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
+from native.Nat use mod-eq_of_lt
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+-- ---- copy_back (as rattle/examples/zlib/format/proofs/Deflate/Symbols.antt)
+
+-- The front of `dst` from `at` on, `X` repeated, X the `distance` bytes before `at`.
+abbrev X-of : ℕ → ℕ → List ℕ → List ℕ
+X-of at d old = drop (at - d) (take at old)
+
+length-X : (at d : ℕ) (old : List ℕ) → d ≤ at → at ≤ length old → length (X-of at d old) ≡ d
+length-X at d old da le = omega (length-drop (at - d) (take at old), length-take_of_le at old le, da)
+
+pub copy_back-loop-len-init {𝓁} : copy_back-loop-len-init-goal {𝓁}
+copy_back-loop-len-init known =
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let e : at + 0 ≡ at = omega in
+    (omega known.requires, omega known.requires, omega, omega, omega,
+     ap (λ k. take k old) e ∙ sym (append-nil (take at old)))
+
+pub copy_back-overflow_add-reps {𝓁} : copy_back-overflow_add-reps-goal {𝓁}
+copy_back-overflow_add-reps known =
+    let inv = known.loop-len.invariant in
+    let X = X-of known.args.at known.args.distance known.args.dst.old in
+    let lx = length-X known.args.at known.args.distance known.args.dst.old inv.1 (omega known.requires) in
+    omega (length-rep known.loop-len.reps X (omega (lx, inv.0)), inv.4, inv.3, known.loop-len-test.is, known.ranges.len)
+
+pub copy_back-overflow_add-reps-2 {𝓁} : copy_back-overflow_add-reps-2-goal {𝓁}
+copy_back-overflow_add-reps-2 known =
+    let inv = known.loop-len.invariant in
+    let X = X-of known.args.at known.args.distance known.args.dst.old in
+    let lx = length-X known.args.at known.args.distance known.args.dst.old inv.1 (omega known.requires) in
+    omega (length-rep known.loop-len.reps X (omega (lx, inv.0)), inv.4, inv.3, known.loop-len-test.is, known.ranges.len)
+
+-- All that is written so far, copied from `distance` before `at`: the run doubles.
+pub copy_back-loop-len-preserved {𝓁} : copy_back-loop-len-preserved-goal {𝓁}
+copy_back-loop-len-preserved known =
+    let inv = known.loop-len.invariant in
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let d = known.args.distance in
+    let o = take at old in
+    let X = X-of at d old in
+    let lo : length o ≡ at = length-take_of_le at old (omega known.requires) in
+    let lx = length-X at d old inv.1 (omega known.requires) in
+    let r = known.loop-len.reps in
+    let R = rep r X in
+    let done = known.loop-len.done in
+    let lr : length (X ++ R) ≡ known.loop-len.span = length-append X R ∙ omega (lx, inv.4, inv.3) in
+    let nd = known.after-if-span-le16.dst in
+    let FB : take (at + done + known.loop-len.span) nd ≡ (o ++ R) ++ take known.loop-len.span (X ++ R) =
+      elim known.after-if-span-le16.branch [
+        | inl way ↦
+            let cw0 = way.copy_within-then-len-ge16.ensures.value in
+            let cw = rw (cw0.2, cw0.3) at cw0.6 in
+            rw way.dst-is
+              (from-before-wide known.loop-len.dst way.borrow-copy_within-then-len-ge16.new o R X (at + done) (at - d) _
+                known.loop-len.span (omega (inv.3, inv.1)) (omega (cw.0, inv.3, inv.1)) (omega (inv.3, inv.1, way.if-span-le16.is))
+                inv.5 refl (omega (lo, inv.1)) cw.1)
+        | inr way ↦
+            let cw0 = way.copy_within-else-span-le16.ensures.value in
+            let cw = rw (cw0.2, cw0.3) at cw0.6 in
+            rw way.dst-is
+              (from-before known.loop-len.dst way.borrow-copy_within-else-span-le16.new o R X (at + done) (at - d) _
+                known.loop-len.span (omega (inv.3, inv.1)) (omega (cw.0, inv.3, inv.1)) (omega (inv.3, inv.1)) inv.5 refl
+                (omega (lo, inv.1)) cw.1)
+      ] in
+    let full : take known.loop-len.span (X ++ R) ≡ X ++ R = take_of_length-le (X ++ R) (omega lr) in
+    let re : known.reps.result ≡ r + suc r = omega known.reps.is in
+    let RR : rep known.reps.result X ≡ R ++ (X ++ R) = ap (λ k. rep k X) re ∙ rep-add r (suc r) X in
+    let te : at + known.done.result ≡ at + done + known.loop-len.span = omega known.done.is in
+    (inv.0, inv.1, omega (known.done.is, known.loop-len-test.is), omega (known.span.is),
+     omega (known.done.is, inv.3, inv.4, ap length RR, length-append R (X ++ R), lr),
+     ap (λ k. take k nd) te ∙ FB ∙ ap (λ u. (o ++ R) ++ u) full ∙ append_assoc o R (X ++ R)
+       ∙ ap (λ u. o ++ u) (sym RR))
+
+-- The loop is done: the rest, at most all that is written so far, copied from `distance` before `at`.
+pub copy_back-returns {𝓁} : copy_back-returns-goal {𝓁}
+copy_back-returns known =
+    let inv = known.loop-len.invariant in
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let d = known.args.distance in
+    let len = known.args.len in
+    let o = take at old in
+    let X = X-of at d old in
+    let lo : length o ≡ at = length-take_of_le at old (omega known.requires) in
+    let lx = length-X at d old inv.1 (omega known.requires) in
+    let r = known.loop-len.reps in
+    let R = rep r X in
+    let done = known.loop-len.done in
+    let c = len - done in
+    let cw0 = known.copy_within-2.ensures.value in
+    let cw = rw (cw0.2, cw0.3) at cw0.6 in
+    let FB : take (at + done + c) known.borrow-copy_within-2.new ≡ (o ++ R) ++ take c (X ++ R) =
+        from-before known.loop-len.dst known.borrow-copy_within-2.new o R X (at + done) (at - d) _ c
+          (omega (inv.3, inv.1, inv.2, known.loop-len-test.is)) (omega (cw.0, inv.3, inv.1)) (omega (inv.1, inv.2))
+          inv.5 refl (omega (lo, inv.1)) cw.1 in
+    let te : at + len ≡ at + done + c = omega inv.2 in
+    let RR : rep (r + suc r) X ≡ R ++ (X ++ R) = rep-add r (suc r) X in
+    let lRR : length (rep (r + suc r) X) ≡ done + (d + done) =
+        ap length RR ∙ length-append R (X ++ R) ∙ ap (λ k. length R + k) (length-append X R) ∙ omega (lx, inv.4) in
+    let dc : done + c ≡ len = omega inv.2 in
+    let P : R ++ take c (X ++ R) ≡ take len (rep len X) =
+        sym (pre R (X ++ R) done c (sym inv.4)) ∙ ap (λ k. take k (R ++ (X ++ R))) dc
+          ∙ ap (take len) (sym RR)
+          ∙ take-rep len (r + suc r) len X (omega (lRR, inv.2, inv.3, known.loop-len-test.is))
+              (length-rep len X (omega (lx, inv.0))) in
+    let ad : at - d ≡ length o - d = omega lo in
+    let xi : X ≡ drop (length o - d) o = ap (λ i. drop i o) ad in
+    let T : take (at + len) known.borrow-copy_within-2.new ≡ copy_back len d o =
+        ap (λ k. take k known.borrow-copy_within-2.new) te ∙ FB ∙ append_assoc o R (take c (X ++ R))
+          ∙ ap (λ u. o ++ u) P ∙ ap (λ y. o ++ take len (rep len y)) xi
+          ∙ sym (copy-rep len d o inv.0 (omega (lo, inv.1))) in
+    (rw known.end-dst (known.borrow-copy_within-2.length ∙ known.loop-len.dst-keeps_length), rw known.end-dst T)
+
+-- The same when the rest is short: a fixed 16 bytes copied.
+pub copy_back-returns-then-len-ge16 {𝓁} : copy_back-returns-then-len-ge16-goal {𝓁}
+copy_back-returns-then-len-ge16 known =
+    let inv = known.loop-len.invariant in
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let d = known.args.distance in
+    let len = known.args.len in
+    let o = take at old in
+    let X = X-of at d old in
+    let lo : length o ≡ at = length-take_of_le at old (omega known.requires) in
+    let lx = length-X at d old inv.1 (omega known.requires) in
+    let r = known.loop-len.reps in
+    let R = rep r X in
+    let done = known.loop-len.done in
+    let c = len - done in
+    let cw0 = known.copy_within-then-len-ge16-2.ensures.value in
+    let cw = rw (cw0.2, cw0.3) at cw0.6 in
+    let FB : take (at + done + c) known.borrow-copy_within-then-len-ge16-2.new ≡ (o ++ R) ++ take c (X ++ R) =
+        from-before-wide known.loop-len.dst known.borrow-copy_within-then-len-ge16-2.new o R X (at + done) (at - d) _ c
+          (omega (inv.3, inv.1, inv.2, known.loop-len-test.is)) (omega (cw.0, inv.3, inv.1)) (omega (inv.1, inv.2, known.if-len-le16-2.is))
+          inv.5 refl (omega (lo, inv.1)) cw.1 in
+    let te : at + len ≡ at + done + c = omega inv.2 in
+    let RR : rep (r + suc r) X ≡ R ++ (X ++ R) = rep-add r (suc r) X in
+    let lRR : length (rep (r + suc r) X) ≡ done + (d + done) =
+        ap length RR ∙ length-append R (X ++ R) ∙ ap (λ k. length R + k) (length-append X R) ∙ omega (lx, inv.4) in
+    let dc : done + c ≡ len = omega inv.2 in
+    let P : R ++ take c (X ++ R) ≡ take len (rep len X) =
+        sym (pre R (X ++ R) done c (sym inv.4)) ∙ ap (λ k. take k (R ++ (X ++ R))) dc
+          ∙ ap (take len) (sym RR)
+          ∙ take-rep len (r + suc r) len X (omega (lRR, inv.2, inv.3, known.loop-len-test.is))
+              (length-rep len X (omega (lx, inv.0))) in
+    let ad : at - d ≡ length o - d = omega lo in
+    let xi : X ≡ drop (length o - d) o = ap (λ i. drop i o) ad in
+    let T : take (at + len) known.borrow-copy_within-then-len-ge16-2.new ≡ copy_back len d o =
+        ap (λ k. take k known.borrow-copy_within-then-len-ge16-2.new) te ∙ FB ∙ append_assoc o R (take c (X ++ R))
+          ∙ ap (λ u. o ++ u) P ∙ ap (λ y. o ++ take len (rep len y)) xi
+          ∙ sym (copy-rep len d o inv.0 (omega (lo, inv.1))) in
+    (rw known.end-dst (known.borrow-copy_within-then-len-ge16-2.length ∙ known.loop-len.dst-keeps_length), rw known.end-dst T)
+
+-- A short match that doesn't overlap: 64 bytes copied, the first `len` of them the match.
+pub copy_back-returns-then-at-len {𝓁} : copy_back-returns-then-at-len-goal {𝓁}
+copy_back-returns-then-at-len known =
+    let cw0 = known.copy_within.ensures.value in
+    let cw = rw (cw0.2, cw0.3) at cw0.6 in
+    let d = known.args.distance in
+    let at = known.args.at in
+    let len = known.args.len in
+    let old = known.args.dst.old in
+    let new = known.borrow-copy_within.new in
+    let o = take at old in
+    let lim : at + 64 ≤ length old = omega (known.if-at-len.is, known.len.ensures.value, known.requires) in
+    let T : take (at + len) new ≡ copy_back len d o =
+        chunk-wide old new at (at - d) d len (at - d + 64 - (at - d)) (omega known.requires) (omega (lim, known.requires))
+          (omega known.if-len-distance.is) (omega (known.if-len-le64.is, known.requires)) cw.1 in
+    (rw known.end-dst known.borrow-copy_within.length, rw known.end-dst T)
+
+
+-- The same for a match of up to 32 bytes, nearer the end: 32 bytes copied.
+pub copy_back-returns-then-at-len-2 {𝓁} : copy_back-returns-then-at-len-2-goal {𝓁}
+copy_back-returns-then-at-len-2 known =
+    let cw0 = known.copy_within-then-at-len.ensures.value in
+    let cw = rw (cw0.2, cw0.3) at cw0.6 in
+    let d = known.args.distance in
+    let at = known.args.at in
+    let len = known.args.len in
+    let old = known.args.dst.old in
+    let new = known.borrow-copy_within-then-at-len.new in
+    let lim : at + 32 ≤ length old =
+        omega (known.if-at-len-then-len-distance.is, known.len-then-len-distance.ensures.value, known.requires) in
+    let T : take (at + len) new ≡ copy_back len d (take at old) =
+        chunk-wide old new at (at - d) d len (at - d + 32 - (at - d)) (omega known.requires) (omega (lim, known.requires))
+          (omega known.if-len-distance-then-len-le32.is) (omega (known.if-len-le32.is, known.requires)) cw.1 in
+    (rw known.end-dst known.borrow-copy_within-then-at-len.length, rw known.end-dst T)
+
+-- The same for a match of up to 16 bytes: 16 bytes copied.
+pub copy_back-returns-then-at-len-3 {𝓁} : copy_back-returns-then-at-len-3-goal {𝓁}
+copy_back-returns-then-at-len-3 known =
+    let cw0 = known.copy_within-then-at-len-2.ensures.value in
+    let cw = rw (cw0.2, cw0.3) at cw0.6 in
+    let d = known.args.distance in
+    let at = known.args.at in
+    let len = known.args.len in
+    let old = known.args.dst.old in
+    let new = known.borrow-copy_within-then-at-len-2.new in
+    let lim : at + 16 ≤ length old =
+        omega (known.if-at-len-then-len-distance-2.is, known.len-then-len-distance-2.ensures.value, known.requires) in
+    let T : take (at + len) new ≡ copy_back len d (take at old) =
+        chunk-wide old new at (at - d) d len (at - d + 16 - (at - d)) (omega known.requires) (omega (lim, known.requires))
+          (omega known.if-len-distance-then-len-le16.is) (omega (known.if-len-le16.is, known.requires)) cw.1 in
+    (rw known.end-dst known.borrow-copy_within-then-at-len-2.length, rw known.end-dst T)
+
+-- A longer match that doesn't overlap: one copy of all of it.
+pub copy_back-returns-then-len-distance {𝓁} : copy_back-returns-then-len-distance-goal {𝓁}
+copy_back-returns-then-len-distance known =
+    let c10 = known.copy_within-then-len-distance.ensures.value in
+    let c1 = rw (c10.2, c10.3) at c10.6 in
+    let d = known.args.distance in
+    let at = known.args.at in
+    let len = known.args.len in
+    let old = known.args.dst.old in
+    let new = known.borrow-copy_within-then-len-distance.new in
+    let C : copy_back 0 d (take (at + len) new) ≡ copy_back len d (take at old) =
+        chunk old new at _ d len _ len 0 (omega known.requires) (omega known.requires) (omega known.requires)
+          (omega known.if-len-distance-2.is) omega omega c1.1 in
+    (rw known.end-dst known.borrow-copy_within-then-len-distance.length, rw known.end-dst C)
+
+-- ---- field: the invariant says what is left of the length, as `more` from byte i on
+
+pub field-returns-else-checked_add {𝓁} : field-returns-else-checked_add-goal {𝓁}
+field-returns-else-checked_add known x h =
+    let inv = known.loop-i.invariant in
+    let next = drop_next known.args.src.now known.loop-i.i known.element-src.is in
+    let at_i = sym inv.3 ∙ rw inv.0 at h in
+    let at_b = rw next at at_i in
+    let over = rw known.in-None.is at known.checked_add-sum.ensures.value in
+    grind (more-ge (known.loop-i.n + 255) (drop (known.loop-i.i + 1) known.args.src.now) x, at_b, over, known.b.is)
+
+pub field-returns-then-b-ne255 {𝓁} : field-returns-then-b-ne255-goal {𝓁}
+field-returns-then-b-ne255 known =
+    let inv = known.loop-i.invariant in
+    let next = drop_next known.args.src.now known.loop-i.i known.element-src.is in
+    let sum = rw known.in-Some.is at known.checked_add-sum.ensures.value in
+    grind (inv.0, inv.2, inv.3, next, sum, known.b.is, known.i.is, known.if-b-ne255.is)
+
+pub field-loop-i-preserved {𝓁} : field-loop-i-preserved-goal {𝓁}
+field-loop-i-preserved known =
+    let inv = known.loop-i.invariant in
+    let next = drop_next known.args.src.now known.loop-i.i known.element-src.is in
+    let sum = rw known.in-Some.is at known.checked_add-sum.ensures.value in
+    grind (inv.0, inv.1, inv.2, inv.3, next, sum, known.b.is, known.i.is, known.if-b-ne255.is)
+
+-- ---- put: the slice copy, at the front up to where it ends
+pub put-returns {𝓁} : put-returns-goal {𝓁}
+put-returns known =
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let L = known.args.n in
+    let src = known.args.src.now in
+    let p = known.args.p in
+    let P = known.index-3.result.now in
+    let pp : P ≡ drop p (take (p + L) src) = known.index-3.ensures.value in
+    let lp : length P ≡ L =
+      ap length pp ∙ length-drop p (take (p + L) src) ∙ ap (λ k. k - p) (length-take_of_le (p + L) src (omega known.requires))
+        ∙ omega in
+    let R = known.index-2.result.new in
+    let rp : R ≡ P = known.copy_from_slice-2.ensures.value in
+    let ll : length (take (at + L) old) ≡ at + L = length-take_of_le (at + L) old (omega known.requires) in
+    let F = front (take (at + L) old) R (drop (at + L) old) at L (omega ll) (ap length rp ∙ lp) in
+    let m : min at (at + L) ≡ at = omega in
+    let A : take at (take (at + L) old) ≡ take at old = take-take at (at + L) old ∙ ap (λ k. take k old) m in
+    ap (take (at + L)) (known.end-dst ∙ known.index-2.ensures.value.1 ∙ append_assoc (take at (take (at + L) old)) R (drop (at + L) old))
+      ∙ F ∙ ap (λ a. a ++ R) A ∙ ap (λ u. take at old ++ u) (rp ∙ pp)
+
+-- A short run with room: 32 bytes copied, the first `n` of them the run.
+pub put-returns-then-at-len {𝓁} : put-returns-then-at-len-goal {𝓁}
+put-returns-then-at-len known =
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let L = known.args.n in
+    let src = known.args.src.now in
+    let p = known.args.p in
+    let sl : p + 32 ≤ length src = omega (known.if-p-len.is, known.len.ensures.value) in
+    let dl : at + 32 ≤ length old = omega (known.if-at-len.is, known.len-then-p-len.ensures.value) in
+    let P = known.index-then-at-len.result.now in
+    let pp : P ≡ drop p (take (p + 32) src) = known.index-then-at-len.ensures.value in
+    let lp : length P ≡ 32 =
+      ap length pp ∙ length-drop p (take (p + 32) src) ∙ ap (λ k. k - p) (length-take_of_le (p + 32) src sl) ∙ omega in
+    let R = known.index.result.new in
+    let rp : R ≡ P = known.copy_from_slice.ensures.value in
+    let ll : length (take (at + 32) old) ≡ at + 32 = length-take_of_le (at + 32) old dl in
+    let F = front (take (at + 32) old) R (drop (at + 32) old) at 32 (omega ll) (ap length rp ∙ lp) in
+    let m : min at (at + 32) ≡ at = omega in
+    let A : take at (take (at + 32) old) ≡ take at old = take-take at (at + 32) old ∙ ap (λ k. take k old) m in
+    let W : take (at + 32) known.args.dst.new ≡ take at old ++ drop p (take (p + 32) src) =
+      ap (take (at + 32)) (known.end-dst ∙ known.index.ensures.value.1 ∙ append_assoc (take at (take (at + 32) old)) R (drop (at + 32) old))
+        ∙ F ∙ ap (λ a. a ++ R) A ∙ ap (λ u. take at old ++ u) (rp ∙ pp) in
+    let mm : min (at + L) (at + 32) ≡ at + L = omega known.if-n-le32.is in
+    let lo : length (take at old) ≡ at = length-take_of_le at old (omega dl) in
+    sym (take-take (at + L) (at + 32) known.args.dst.new ∙ ap (λ k. take k known.args.dst.new) mm)
+      ∙ ap (take (at + L)) W ∙ pre (take at old) (drop p (take (p + 32) src)) at L lo
+      ∙ ap (λ u. take at old ++ u) (shorter src p L 32 known.if-n-le32.is)
+
+
+-- ---- field_m: the next byte read without a branch, masked to 0 unless the bits are 15
+
+pub field_m-returns {𝓁} : field_m-returns-goal {𝓁}
+field_m-returns known =
+    let src = known.args.src.now in
+    let pos = known.args.pos in
+    let e = known.ext.result in
+    let next = drop_next src pos known.element-src.is in
+    let el : e ≤ 1 = mask-ext known.args.bits e known.ext.is in
+    let F = mask known.args.bits known.element-src.value e known.b.result (drop (pos + 1) src) known.ranges-src.value
+        known.ext.is known.b.is (λ q. omega (q, known.if-b-gt45.is)) in
+    let bits = known.args.bits in
+    let b = known.b.result in
+    let G : lz4.field bits (drop pos src) ≡ some (bits + b, drop (pos + e) src) =
+        ap (lz4.field bits) next ∙ F ∙ ap (λ l. some (bits + b, drop e l)) (sym next)
+          ∙ ap (λ l. some (bits + b, l)) (drop-drop e pos src) in
+    (omega (el, known.requires), G, omega)
+
+-- A match 1 back: the byte before it, filled in.
+pub copy_back-returns-then-distance-eq1 {𝓁} : copy_back-returns-then-distance-eq1-goal {𝓁}
+copy_back-returns-then-distance-eq1 known =
+    let old = known.args.dst.old in
+    let at = known.args.at in
+    let L = known.args.len in
+    let v = known.element-dst.value in
+    let R = known.index.result in
+    let dl : at + L ≤ length old = omega known.requires in
+    let ro : R.old ≡ drop at (take (at + L) old) = known.index.ensures.value.0 in
+    let lr : length R.old ≡ L =
+      ap length ro ∙ length-drop at (take (at + L) old) ∙ ap (λ k. k - at) (length-take_of_le (at + L) old dl) ∙ omega in
+    let rf : R.new ≡ replicate L v = equal_copies _ _ known.fill.ensures.value ∙ ap (λ k. replicate k v) lr in
+    let ll : length (take (at + L) old) ≡ at + L = length-take_of_le (at + L) old dl in
+    let lrn : length R.new ≡ L = known.index.range-last_length ∙ lr in
+    let F = front (take (at + L) old) R.new (drop (at + L) old) at L (omega ll) lrn in
+    let m : min at (at + L) ≡ at = omega in
+    let A : take at (take (at + L) old) ≡ take at old = take-take at (at + L) old ∙ ap (λ k. take k old) m in
+    let W : take (at + L) known.args.dst.new ≡ take at old ++ replicate L v =
+      ap (take (at + L)) (known.end-dst ∙ known.index.ensures.value.1 ∙ append_assoc (take at (take (at + L) old)) R.new (drop (at + L) old))
+        ∙ F ∙ ap (λ a. a ++ R.new) A ∙ ap (λ u. take at old ++ u) rf in
+    let o = take at old in
+    let lo : length o ≡ at = length-take_of_le at old (omega known.requires) in
+    let d1 : known.args.distance ≡ 1 = known.if-distance-eq1.is in
+    let i1 : length o - 1 ≡ at - 1 = omega lo in
+    let k1 : at - (at - 1) ≡ 1 = omega (known.requires, d1) in
+    let X : drop (length o - 1) o ≡ [ v ] =
+      ap (λ i. drop i o) i1 ∙ drop-take (at - 1) at old ∙ ap (λ k. take k (drop (at - 1) old)) k1
+        ∙ ap (take 1) (drop_next old (at - 1) known.element-dst.is) ∙ take_left [ v ] (drop (at - 1 + 1) old) in
+    let C : copy_back L 1 o ≡ o ++ replicate L v =
+      copy-rep L 1 o (omega) (omega (lo, known.requires, d1)) ∙ ap (λ y. o ++ take L (rep L y)) X
+        ∙ ap (λ t. o ++ t) (take-rep-one L v) in
+    (rw known.end-dst known.borrow-index.length, W ∙ sym C ∙ ap (λ d. copy_back L d o) (sym d1))

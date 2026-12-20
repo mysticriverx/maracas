@@ -1,0 +1,21 @@
+-- The contract of `decode(src, dst)` for the port of `mbedtls_base64_decode`: the template's decoder shape, unchanged.
+-- The capacity is the length of `dst` (the original's `dlen`), and `Ok n` stands for a return of 0 with `*olen = n`.
+-- `Ok n` only if the input is valid base64 (see Ref.decode) and its output fits in `dst`; then `dst` starts with exactly
+--   that output. An exact fit is `Ok`.
+-- `Err` only if the input is invalid, or its output is longer than `dst`. Both of the original's error codes
+--   (INVALID_CHARACTER and BUFFER_TOO_SMALL) are `Err`. After `Err`, `dst` may hold anything.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.reference.specs.Ref use decode
+from native.List use length, take
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub Decodes : (src dst : List ℕ) → Result ℕ ⊤ → Type 0
+Decodes src dst result =
+  elim result [
+    | Ok n ↦ (n ≤ length dst) × (decode src ≡ some (take n dst))
+    | Err _ ↦ (out : List ℕ) → decode src ≡ some out → length dst < length out
+  ]

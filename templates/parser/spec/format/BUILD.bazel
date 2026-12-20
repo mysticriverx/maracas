@@ -1,0 +1,7 @@
+# The reference model and the contract (specs/), and the checks of the contract itself (proofs/). Human-owned: hash-pinned.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "reference",
+    deps = ["@rattle//library/std"],
+)

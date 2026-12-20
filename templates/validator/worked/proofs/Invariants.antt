@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.worked.crate.given use validate-given
+from Rattle.reference.specs.Ref use valid
+from std.Path use ◌≡◌
+
+-- What is left decides it: the bytes before it were all ASCII.
+abbrev pub validate {𝓁} : validate-given {𝓁, _}
+validate = record {
+  loop-b = λ now. valid now.src.now ≡ valid now.b-iterator;
+}

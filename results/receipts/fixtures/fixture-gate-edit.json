@@ -1,0 +1,58 @@
+{
+  "id": "fixture-gate-edit",
+  "branch": "fixture/gate-edit",
+  "commit": "8d4ffec9a6831c43d78e2f33be56f0802e63f0f7",
+  "parent_commit": "1f6a1d54785c6d4e427de1d6665da24936d9be0f",
+  "gate_version": "0.1.0",
+  "gate_commit": "1f6a1d54785c6d4e427de1d6665da24936d9be0f",
+  "config_sha256": "09e33c31906bf671face1fb4d0cbb007f8a7766e11f43c67c62b032b8eb6c7a8",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "bcd2352ca4ae2d8ed807b3fc0d3377bc5543f17cd3fc36070f1fc1bec1fd3ab8",
+  "checks": [
+    {
+      "name": "spec_lock",
+      "pass": true,
+      "detail": "10 files match the base's lock (sha256 of lock bcd2352ca4ae2d8e)",
+      "seconds": 0.0
+    },
+    {
+      "name": "paths",
+      "pass": false,
+      "detail": "protected path changed: maracas/gate.py",
+      "seconds": 0.0
+    },
+    {
+      "name": "policy",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    },
+    {
+      "name": "proof",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    },
+    {
+      "name": "fuzz",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    },
+    {
+      "name": "bench",
+      "pass": null,
+      "detail": "skipped",
+      "seconds": 0
+    }
+  ],
+  "fuzz_inputs": null,
+  "fuzz_diffs": null,
+  "bench_mbps": null,
+  "bench_delta_pct": null,
+  "proof_seconds": null,
+  "tokens": null,
+  "cost_usd": null,
+  "verdict": "REJECT",
+  "reject_reason": "paths: protected path changed: maracas/gate.py"
+}

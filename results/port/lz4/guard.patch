@@ -1,0 +1,2661 @@
+From 485d9f0d9b3e637d66b80fe5fc7aad1f5b5b24d6 Mon Sep 17 00:00:00 2001
+From: maracas port <port@maracas.invalid>
+Date: Sun, 20 Dec 2026 16:56:25 +0000
+Subject: [PATCH] maracas port lz4: proved Rattle port of LZ4_decompress_safe,
+ contract, decisions and guard
+
+Proposed by `maracas port`; review before merging. Limits: the proof covers the contract in spec/, nothing else. No bound on time or stack use; the Rattle front end, prover and compiler are trusted; `maracas diff` is evidence, not proof, and covers only the inputs it ran.
+---
+ .bazelignore                                  |   1 +
+ .bazelversion                                 |   1 +
+ .github/CODEOWNERS                            |   6 +
+ .github/workflows/maracas-nightly.yml         |  30 ++
+ .github/workflows/maracas.yml                 |  15 +
+ .gitignore                                    |   3 +
+ .gitlab/maracas.gitlab-ci.yml                 |  33 ++
+ .maracas/decisions/lz4-contract-1.md          | 151 ++++++
+ ...z4-div-0-empty-block-nibble-at-zero-cap.md |  23 +
+ .maracas/decisions/lz4-p0-0.md                |  30 ++
+ ...4-q-empty-block-nibble-at-zero-capacity.md |  23 +
+ ...lz4-q-end-rule-checked-against-capacity.md |  23 +
+ ...error-code-depends-on-path-and-capacity.md |  23 +
+ .../decisions/lz4-q-int-sized-arguments.md    |  23 +
+ .../lz4-q-last-literals-rule-not-enforced.md  |  23 +
+ .../decisions/lz4-q-offset-zero-zero-fill.md  |  23 +
+ MARACAS.md                                    |   9 +
+ MODULE.bazel                                  |   9 +
+ MODULE.bazel.lock                             | 463 ++++++++++++++++++
+ driver/BUILD.bazel                            |  13 +
+ driver/proofs/Lib.antt                        |   4 +
+ driver/src/main.rt                            |  51 ++
+ lz4_port/BUILD.bazel                          |   8 +
+ lz4_port/proofs/Hex.antt                      |   8 +
+ lz4_port/proofs/Invariants.antt               |  41 ++
+ lz4_port/proofs/Lib.antt                      | 376 ++++++++++++++
+ lz4_port/proofs/Steps.antt                    | 443 +++++++++++++++++
+ lz4_port/src/lib.rt                           | 128 +++++
+ maracas.toml                                  |  61 +++
+ spec/SPEC.lock                                |  12 +
+ spec/api/BUILD.bazel                          |  11 +
+ spec/api/proofs/Lib.antt                      |   4 +
+ spec/api/src/lib.rt                           |  15 +
+ spec/format/BUILD.bazel                       |   7 +
+ spec/format/proofs/Contract.antt              | 107 ++++
+ spec/format/proofs/Lib.antt                   |   5 +
+ spec/format/specs/Contract.antt               |  22 +
+ spec/format/specs/Lib.antt                    |   3 +
+ spec/format/specs/Ref.antt                    |  95 ++++
+ spec/format/src/lib.rt                        |   2 +
+ 40 files changed, 2328 insertions(+)
+ create mode 100644 .bazelignore
+ create mode 100644 .bazelversion
+ create mode 100644 .github/CODEOWNERS
+ create mode 100644 .github/workflows/maracas-nightly.yml
+ create mode 100644 .github/workflows/maracas.yml
+ create mode 100644 .gitignore
+ create mode 100644 .gitlab/maracas.gitlab-ci.yml
+ create mode 100644 .maracas/decisions/lz4-contract-1.md
+ create mode 100644 .maracas/decisions/lz4-div-0-empty-block-nibble-at-zero-cap.md
+ create mode 100644 .maracas/decisions/lz4-p0-0.md
+ create mode 100644 .maracas/decisions/lz4-q-empty-block-nibble-at-zero-capacity.md
+ create mode 100644 .maracas/decisions/lz4-q-end-rule-checked-against-capacity.md
+ create mode 100644 .maracas/decisions/lz4-q-error-code-depends-on-path-and-capacity.md
+ create mode 100644 .maracas/decisions/lz4-q-int-sized-arguments.md
+ create mode 100644 .maracas/decisions/lz4-q-last-literals-rule-not-enforced.md
+ create mode 100644 .maracas/decisions/lz4-q-offset-zero-zero-fill.md
+ create mode 100644 MARACAS.md
+ create mode 100644 MODULE.bazel
+ create mode 100644 MODULE.bazel.lock
+ create mode 100644 driver/BUILD.bazel
+ create mode 100644 driver/proofs/Lib.antt
+ create mode 100644 driver/src/main.rt
+ create mode 100644 lz4_port/BUILD.bazel
+ create mode 100644 lz4_port/proofs/Hex.antt
+ create mode 100644 lz4_port/proofs/Invariants.antt
+ create mode 100644 lz4_port/proofs/Lib.antt
+ create mode 100644 lz4_port/proofs/Steps.antt
+ create mode 100644 lz4_port/src/lib.rt
+ create mode 100644 maracas.toml
+ create mode 100644 spec/SPEC.lock
+ create mode 100644 spec/api/BUILD.bazel
+ create mode 100644 spec/api/proofs/Lib.antt
+ create mode 100644 spec/api/src/lib.rt
+ create mode 100644 spec/format/BUILD.bazel
+ create mode 100644 spec/format/proofs/Contract.antt
+ create mode 100644 spec/format/proofs/Lib.antt
+ create mode 100644 spec/format/specs/Contract.antt
+ create mode 100644 spec/format/specs/Lib.antt
+ create mode 100644 spec/format/specs/Ref.antt
+ create mode 100644 spec/format/src/lib.rt
+
+diff --git a/.bazelignore b/.bazelignore
+new file mode 100644
+index 0000000..912eacc
+--- /dev/null
++++ b/.bazelignore
+@@ -0,0 +1 @@
++third_party
+diff --git a/.bazelversion b/.bazelversion
+new file mode 100644
+index 0000000..3b74042
+--- /dev/null
++++ b/.bazelversion
+@@ -0,0 +1 @@
++9.3.1
+diff --git a/.github/CODEOWNERS b/.github/CODEOWNERS
+new file mode 100644
+index 0000000..0e9b213
+--- /dev/null
++++ b/.github/CODEOWNERS
+@@ -0,0 +1,6 @@
++# The human-owned parts of the Maracas setup: the contract, the gate config, the decisions and the diff driver.
++/spec/                 @OWNER
++/maracas.toml          @OWNER
++/.maracas/decisions/   @OWNER
++/driver/               @OWNER
++/MODULE.bazel          @OWNER
+diff --git a/.github/workflows/maracas-nightly.yml b/.github/workflows/maracas-nightly.yml
+new file mode 100644
+index 0000000..d5a5a2c
+--- /dev/null
++++ b/.github/workflows/maracas-nightly.yml
+@@ -0,0 +1,30 @@
++# Nightly `maracas diff` with the large budget ([diff] nightly_inputs), on the default branch. No secrets, read-only token.
++name: maracas-nightly
++on:
++  schedule:
++    - cron: "17 3 * * *"
++  workflow_dispatch:
++permissions:
++  contents: read
++jobs:
++  diff:
++    runs-on: ubuntu-latest
++    timeout-minutes: 300
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - name: Build the proved driver and diff it against the original
++        env:
++          IMAGE: ${{ vars.MARACAS_TOOLCHAIN_IMAGE }}
++        run: |
++          docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work -e HOME=/tmp "$IMAGE" bash -c '
++            set -e
++            [ -e third_party ] || ln -s /opt/toolchain third_party
++            python3 -m pip install -q --user "git+https://github.com/OWNER/maracas@GATE_SHA" 2>/dev/null || true
++            python3 -m maracas diff --nightly --label nightly --out .maracas/diff/nightly.json'
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        if: always()
++        with:
++          name: maracas-nightly-diff
++          path: .maracas/diff/
+diff --git a/.github/workflows/maracas.yml b/.github/workflows/maracas.yml
+new file mode 100644
+index 0000000..366bcbe
+--- /dev/null
++++ b/.github/workflows/maracas.yml
+@@ -0,0 +1,15 @@
++# Maracas proof gate (docs/PORTING.md). pull_request only: never pull_request_target, no secrets, read-only token.
++name: maracas
++on:
++  pull_request:
++permissions:
++  contents: read
++jobs:
++  gate:
++    runs-on: ubuntu-latest
++    timeout-minutes: 120
++    steps:
++      # Pin the gate by full commit sha, so a pull request can't change the gate that judges it.
++      - uses: OWNER/maracas@GATE_SHA
++        with:
++          toolchain-image: ${{ vars.MARACAS_TOOLCHAIN_IMAGE }}   # NAME@sha256:<digest>; a tag is refused
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..09f3496
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++third_party
++bazel-*
++results/
+diff --git a/.gitlab/maracas.gitlab-ci.yml b/.gitlab/maracas.gitlab-ci.yml
+new file mode 100644
+index 0000000..23ffe23
+--- /dev/null
++++ b/.gitlab/maracas.gitlab-ci.yml
+@@ -0,0 +1,33 @@
++# Maracas for GitLab (docs/PORTING.md): include this file from .gitlab-ci.yml
++#   include: { local: .gitlab/maracas.gitlab-ci.yml }
++# Set the CI/CD variable MARACAS_TOOLCHAIN_IMAGE to the toolchain image pinned by digest (NAME@sha256:...).
++# Merge requests from forks: GitLab runs their pipelines in the fork by default; keep it that way, and never give these jobs
++# protected variables. The gate reads its config, lock and harness from the target branch (the base), not from the MR.
++.maracas:
++  image: $MARACAS_TOOLCHAIN_IMAGE
++  variables:
++    GIT_DEPTH: "0"
++  before_script:
++    - '[ -e third_party ] || ln -s /opt/toolchain third_party'
++    - python3 -m pip install -q --user "git+https://github.com/OWNER/maracas@GATE_SHA"
++
++maracas-gate:
++  extends: .maracas
++  rules:
++    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
++  script:
++    - python3 -m maracas check "$CI_COMMIT_SHA" --base "$CI_MERGE_REQUEST_DIFF_BASE_SHA" --receipts .maracas/receipts --id "mr-$CI_MERGE_REQUEST_IID"
++  artifacts:
++    when: always
++    paths: [.maracas/receipts/]
++
++maracas-nightly-diff:
++  extends: .maracas
++  rules:
++    - if: $CI_PIPELINE_SOURCE == "schedule"
++  timeout: 5h
++  script:
++    - python3 -m maracas diff --nightly --label nightly --out .maracas/diff/nightly.json
++  artifacts:
++    when: always
++    paths: [.maracas/diff/]
+diff --git a/.maracas/decisions/lz4-contract-1.md b/.maracas/decisions/lz4-contract-1.md
+new file mode 100644
+index 0000000..f6a2edd
+--- /dev/null
++++ b/.maracas/decisions/lz4-contract-1.md
+@@ -0,0 +1,151 @@
+++++
++id = "lz4-contract-1"
++phase = "P2"
++kind = "contract-approval"
++blocking = true
++human_only = true
++question = "Approve the contract for LZ4_decompress_safe (spec/, 432 lines)? On approval it is locked."
++options = [{ key = "approve", label = "approve and lock" }, { key = "revise", label = "revise (note: what to change)" }, { key = "stop", label = "stop" }]
++recommendation = "approve"
++evidence = [".maracas/port/lz4/p2/CONTRACT.md", "spec/api/proofs/Lib.antt", "spec/api/src/lib.rt", "spec/format/proofs/Contract.antt", "spec/format/proofs/Examples.antt", "spec/format/proofs/Lib.antt", "spec/format/proofs/Rounds.antt", "spec/format/specs/Contract.antt", "spec/format/specs/Lib.antt", "spec/format/specs/Ref.antt", "spec/format/src/lib.rt"]
++cost_so_far = 4.7321
++status = "answered"
++opened_at = "2026-12-20T15:41:41Z"
++answer = "approve"
++note = "human 2026-12-20: \"Go with all recommendations\"; contract read by Claude: template decoder shape, format-doc rules as in M1"
++answered_at = "2026-12-20T15:43:55Z"
++answered_by = "human"
+++++
++
++
++# P2: the contract of the port of `LZ4_decompress_safe`
++
++Files: `spec/format/specs/Ref.antt` (the reference model), `spec/format/specs/Contract.antt` (the contract),
++`spec/format/proofs/` (checks of both), `spec/api/src/lib.rt` (the public function, whose doc comment is the only change).
++`bazel build //spec/format:reference` exits 0.
++
++## What the contract promises
++
++The port is `decode(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>`. `src` is one whole LZ4 block (the C
++`compressedSize` is `src.len()`), and the capacity (the C `dstCapacity`) is `dst.len()`. This is the `decoder`
++template's contract, unchanged:
++
++- **`Ok(n)`** only if the block is valid under the reference model, its output has length `n`, `n <= dst.len()`, and the
++  first `n` bytes of `dst` are exactly that output. Bytes of `dst` after `n` may hold anything.
++- **`Err(())`** only if the block is invalid, or valid with an output longer than `dst`. After `Err`, `dst` may hold
++  anything.
++
++So for each block and capacity there is exactly one allowed result: `determined` in `proofs/Contract.antt` proves that
++two results that meet the contract with buffers of the same length are the same `Ok n` with the same first n bytes, or
++both `Err`.
++
++## The reference model, in short
++
++`decode src` (in `Ref.antt`) reads the block one sequence at a time, as `doc/lz4_Block_format.md` describes it:
++
++1. A token byte. The high 4 bits are the literal count. A count of 15 continues: add each next byte, and stop after the
++   first byte that is not 255.
++2. That many literals, copied to the output. They must all be there.
++3. If the input ends right here, this was the last sequence, and its low 4 bits are ignored. Otherwise there is a
++   2-byte little-endian offset, and then the match length: the token's low 4 bits, continued like the literal count if
++   they are 15, plus 4.
++4. The offset must be between 1 and the number of bytes written so far. The match copies its bytes one at a time, each
++   from `offset` bytes back, so it can overlap the bytes it is writing.
++
++The block is invalid if a byte is missing anywhere (a length byte, a literal, an offset byte), if an offset is 0 or
++reaches before the start of the output, if the block ends right after a match (it must end with a literals-only
++sequence, and nothing can follow it), or if it breaks an end-of-block rule: when the block has a match, the last
++sequence has at least 5 literals (rule 2), and the last match starts at least 12 bytes before the end of the output
++(rule 3). The empty input is invalid. `00` is the empty block, and so is any 1-byte block with 0 literals.
++
++The model has no capacity and no length limit. It runs at most `length src + 1` sequences, so that the definition is
++structurally recursive. `proofs/Rounds.antt` proves that this limit never decides a result (`decode-rounds`: any
++number of rounds above the input's length gives `decode src`).
++
++`proofs/Examples.antt` computes the model on 15 blocks: empty input, `00`, `0f`, literals only, overlapping matches,
++offset 2, literal counts 16 and 270 (with a 255 byte), match length 20, missing bytes, a block that ends with a match,
++and the P1 probe block `40 61626364 0400 50 767778797a` (invalid by rule 3), plus the same block made valid.
++
++As an extra check, not part of the build, a Python transliteration of `Ref.antt` was compared with P1's strict C model
++(`p1/probes/model.h`, `strict=1`) on random structured or corrupted blocks: 40,000 in a first run, then 80,000 more in
++two runs with new seeds (about 15,950 of them valid). It agreed on every block, in both the verdict and the bytes. P1 found that this strict model gives the original's result and bytes everywhere except the
++declared divergences below.
++
++## Quirk decisions (all "follow-format", human 2026-12-20: "Go with all recommendations")
++
++| Quirk | Decision | How the reference encodes it | Check in `proofs/Contract.antt` |
++|---|---|---|---|
++| end-rule-checked-against-capacity | follow-format | `finish`: if the block has a match, `start + 12 <= length out` against the decoded length, never the capacity | `match_too_late`: a 10-byte output whose last match starts 9 bytes before the end is refused as `Ok`, even in a 26-byte buffer |
++| last-literals-rule-not-enforced | follow-format | `finish`: if the block has a match, the last sequence's literal count is at least 5 | `last_literals_rule`: 4 last literals are refused, although rule 3 holds |
++| offset-zero-zero-fill | follow-format | `match_part`: the offset must be between 1 and the output length, so 0 is invalid | `offset_zero`: the original's zero-filled output is refused |
++| empty-block-nibble-at-zero-capacity | follow-format | the last token's low 4 bits are never read (`after_literals` with no input left), so `0f` is the empty output at every capacity | `nibble_at_zero_capacity`: `Err` for `0f` with an empty buffer is refused |
++| error-code-depends-on-path-and-capacity | follow-format | the result is only valid or invalid (`some` or `none`), and the contract's `Err` carries no code | none needed: the contract has only one `Err` |
++| int-sized-arguments | follow-format | lengths are natural numbers with no upper limit, and slices replace (pointer, int size) | none needed: negative sizes and NULL can't be expressed |
++
++What this means against the original (the declared divergences, for the diff in a later phase):
++
++- The port returns `Err` for blocks that the original accepts: offset 0 (the original writes zeros), a last sequence
++  with fewer than 5 literals after a match (the original accepts it on its shortcut path), and a last match that starts
++  less than 12 bytes before the end (the original accepts it when the capacity has room). The real compressor never
++  makes such blocks: all 12 Silesia blocks in P1 are valid under this model.
++- The port returns `Ok(0)` for a 1-byte block `0x` (x != 0) when the capacity is 0, where the original returns -1.
++- All of the original's negative codes become `Err`. Negative sizes and NULL pointers don't exist in the port.
++
++## The other refutations in `proofs/Contract.antt`
++
++Each shows that the contract refuses a useless or wrong decoder:
++
++- `always_err`: `Err` for `00`, whose empty output fits anywhere.
++- `ok_zero`: `Ok 0` for `10 61`, which decodes to 'a'.
++- `first_sequence_only`: only the first sequence decoded ('a' instead of 13 bytes).
++- `no_overlap`: a match copied as if it could not overlap (zeros instead of 'aaaa' at offset 1).
++- `trailing_ignored`: a byte after the last literals ignored.
++- `truncated_literals`: a literal count larger than the literals there.
++- `offset_past_start`: an offset larger than the output so far (the original's -3).
++
++## Not covered
++
++- **Time and memory**: the contract says nothing about running time, about stack depth (the original's largest frame is
++  896 bytes), or about heap use. The port is total (it always returns), but no bound on its time is proved.
++- **Side channels**: nothing about timing or memory access patterns that depend on the data.
++- **Bytes of `dst` after the output, and all of `dst` after `Err`**: unspecified. That is like the original, which also
++  writes past `n` (wild copies) and leaves garbage on error. The type system confines writes to `dst`.
++- **Error codes**: no distinction between -1, -2 and -3.
++- **Behavior outside the interface**: NULL pointers, negative or over-`INT_MAX` sizes, overlapping `src`/`dst`
++  buffers, and concurrent access can't occur with Rust slices, so the contract doesn't mention them. The C shim used
++  for the diff (P1 `diff.toml`) handles the int conversion.
++- **Other entry points**: dictionaries, `LZ4_decompress_safe_partial`, streaming and the frame format are not covered.
++  Only `decode_full_block, noDict` is ported.
++- **Inputs the original accepts and the format rejects**: these are the declared divergences above. The port rejects
++  them.
++- **The cross-check against the C model**: a transliteration was tested by sampling, not proved. The build checks the
++  model only through the examples and refutations above.
++
++
++## Files (432 lines)
++- `spec/api/proofs/Lib.antt`: 4
++- `spec/api/src/lib.rt`: 15
++- `spec/format/proofs/Contract.antt`: 107
++- `spec/format/proofs/Examples.antt`: 70
++- `spec/format/proofs/Lib.antt`: 5
++- `spec/format/proofs/Rounds.antt`: 109
++- `spec/format/specs/Contract.antt`: 22
++- `spec/format/specs/Lib.antt`: 3
++- `spec/format/specs/Ref.antt`: 95
++- `spec/format/src/lib.rt`: 2
++
++## Decisions it encodes
++- lz4-q-end-rule-checked-against-capacity: Quirk end-rule-checked-against-capacity: End-of-block rule 3 (the last match starts at least 12 bytes before the end) is checked against the capacity, not the decoded length, so a block that breaks it is accepted when cap has at least 12 bytes of slack after the match start and rejected (-2) when cap is tight. → **follow-format** (human 2026-12-20: "Go with all recommendations")
++- lz4-q-last-literals-rule-not-enforced: Quirk last-literals-rule-not-enforced: End-of-block rule 2 (if the block has a match, the last sequence has at least 5 literals) is not always enforced: on the shortcut path a block can end with a match followed by an empty last sequence, and it is accepted even at the exact capacity. → **follow-format** (human 2026-12-20: "Go with all recommendations")
++- lz4-q-offset-zero-zero-fill: Quirk offset-zero-zero-fill: Offset 0, which the format calls invalid, is accepted, and the match bytes are written as zeros (unless a capacity check rejects the block first). → **follow-format** (human 2026-12-20: "Go with all recommendations")
++- lz4-q-empty-block-nibble-at-zero-capacity: Quirk empty-block-nibble-at-zero-capacity: A one-byte block whose token has 0 literals and a nonzero low nibble (e.g. 0f), which the format says decodes to empty output, is rejected (-1) when cap = 0 and accepted (0) when cap >= 1, because the cap = 0 special case checks *ip == 0. → **follow-format** (human 2026-12-20: "Go with all recommendations")
++- lz4-q-error-code-depends-on-path-and-capacity: Quirk error-code-depends-on-path-and-capacity: The negative return code for one input changes with the capacity and the decode path (-1 malformed, -2 too small, -3 bad offset), and -2 is also returned for inputs that are invalid no matter the capacity. → **follow-format** (human 2026-12-20: "Go with all recommendations")
++- lz4-q-int-sized-arguments: Quirk int-sized-arguments: compressedSize and dstCapacity are int: a negative value (or, from a size_t caller, any value above INT_MAX) gets -1, while the port takes usize slices with no such limit. → **follow-format** (human 2026-12-20: "Go with all recommendations")
++
++## Spec-weakness check
++The agent wrote no implementation ($0.95). Its notes: .maracas/port/lz4/p2/weakness.md
++
++## Checks
++- `bazel build //spec/format:reference` from cold: exit 0, no axioms report; bazel 148.420 s; policies: 3 fns, no recursion; lz4_port deps ['//spec/format:reference'] allowed; 148.7 s
++
++Limits: the proof covers the contract in spec/, nothing else. No bound on time or stack use; the Rattle front end, prover and compiler are trusted; `maracas diff` is evidence, not proof, and covers only the inputs it ran.
+diff --git a/.maracas/decisions/lz4-div-0-empty-block-nibble-at-zero-cap.md b/.maracas/decisions/lz4-div-0-empty-block-nibble-at-zero-cap.md
+new file mode 100644
+index 0000000..7015d4d
+--- /dev/null
++++ b/.maracas/decisions/lz4-div-0-empty-block-nibble-at-zero-cap.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-div-0-empty-block-nibble-at-zero-cap"
++phase = "P4"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Declare the divergence `empty-block-nibble-at-zero-cap` (orig_reject_port_accept) as intended (quirk lz4-q-empty-block-nibble-at-zero-capacity)?"
++options = [{ key = "accept", label = "declare it in [diff.allow], with the classifier" }, { key = "stop", label = "stop" }]
++recommendation = "accept"
++evidence = [".maracas/port/lz4/p4/triage.json", ".maracas/port/lz4/p4/classify.py", ".maracas/port/lz4/diff-p4-0.json"]
++cost_so_far = 10.324
++status = "answered"
++opened_at = "2026-12-20T16:43:02Z"
++answer = "accept"
++note = "human 2026-12-20: \"Go with all recommendations\"; classifier read by Claude: pure labelling, rule = cap 0, 1-byte token 01..0f, original rejected"
++answered_at = "2026-12-20T16:49:13Z"
++answered_by = "human"
+++++
++
++
++All 20 recorded counterexamples are one-byte blocks 01..0f at cap 0. The original returns -1 because the outputSize == 0 early return (lib/lz4.c:2254-2259) accepts only the byte 0x00. The port returns Ok(0), which the contract requires: Ref.antt after_literals with no input left finishes with the literals and ignores the token's low nibble, and Contract.antt nibble_at_zero_capacity refuses Err for [15] with an empty buffer. The human answered follow-format for this quirk, which declares this exact divergence. Re-run on the freshly built, proved //driver (byte-identical to the diff artifact) against a cshim built with the same call/ok/n: all 768 single-byte inputs at caps 0..2 plus 300000 random short inputs. That gave 384 divergences, every one of this shape (kind orig_reject_port_accept, cap 0, len 1, src 01..0f, port Ok with empty output), and nothing else. So the adapter and the driver are right, and this is not a spec gap.
++
++Classifier to review: .maracas/port/lz4/p4/classify.py
+diff --git a/.maracas/decisions/lz4-p0-0.md b/.maracas/decisions/lz4-p0-0.md
+new file mode 100644
+index 0000000..00f60e1
+--- /dev/null
++++ b/.maracas/decisions/lz4-p0-0.md
+@@ -0,0 +1,30 @@
+++++
++id = "lz4-p0-0"
++phase = "P0"
++kind = "proceed"
++blocking = true
++human_only = true
++question = "P0: LZ4_decompress_safe is GO for a Rattle port (score 100). Proceed, narrow the scope, or stop?"
++options = [{ key = "proceed", label = "port LZ4_decompress_safe with the decoder template" }, { key = "narrow", label = "port a narrower function instead (note: symbol=NAME [template=T])" }, { key = "stop", label = "stop here" }]
++recommendation = "proceed"
++evidence = [".maracas/port/lz4/assess.md"]
++cost_so_far = 0
++status = "answered"
++opened_at = "2026-12-20T14:30:19Z"
++answer = "proceed"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:10:54Z"
++answered_by = "human"
+++++
++
++
++# Fit for a Rattle port: **GO** (score 100/100)
++
++- target: `lz4.c`, function `LZ4_decompress_safe`
++- interface: `LZ4_FORCE_O2 int LZ4_decompress_safe(const char* source, char* dest, int compressedSize, int maxDecompressedSize)`
++- contract template: **decoder** (byte input, byte output with a capacity: Ok(n) iff valid and fits, output = reference(input))
++- reachable: 6 functions (LZ4_copyMatchExact, LZ4_decompress_safe, LZ4_isLittleEndian, LZ4_read16, LZ4_readLE16, LZ4_write32); largest stack frame 896 bytes
++
++This report is static: it reads the build, not the behavior. P1 probes the behavior.
++
++Data disclosure: from P1 on, the target's source and the files of this repository that are not excluded by .maracasignore or .gitignore are sent to the model provider of your Claude login. A secret scan (gitleaks) runs on them first and stops the port on any finding.
+diff --git a/.maracas/decisions/lz4-q-empty-block-nibble-at-zero-capacity.md b/.maracas/decisions/lz4-q-empty-block-nibble-at-zero-capacity.md
+new file mode 100644
+index 0000000..68afb10
+--- /dev/null
++++ b/.maracas/decisions/lz4-q-empty-block-nibble-at-zero-capacity.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-q-empty-block-nibble-at-zero-capacity"
++phase = "P1"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Quirk empty-block-nibble-at-zero-capacity: A one-byte block whose token has 0 literals and a nonzero low nibble (e.g. 0f), which the format says decodes to empty output, is rejected (-1) when cap = 0 and accepted (0) when cap >= 1, because the cap = 0 special case checks *ip == 0."
++options = [{ key = "match-original", label = "the contract matches the original" }, { key = "follow-format", label = "the contract follows the documented format; declare the divergence" }, { key = "reject", label = "the contract rejects these inputs" }]
++recommendation = "follow-format"
++evidence = [".maracas/port/lz4/p1/quirks.json", ".maracas/port/lz4/p1/characterize.md"]
++cost_so_far = 1.466
++status = "answered"
++opened_at = "2026-12-20T15:21:22Z"
++answer = "follow-format"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:21:22Z"
++answered_by = "human"
+++++
++
++
++doc/lz4_Block_format.md:119-120 says decoders ignore the last token's low nibble, and the original does that for every cap > 0. The cap = 0 rejection is an artifact of the early return at lib/lz4.c:2254-2259, and no capacity-free model can reproduce it. Declare it as the one known case where the port returns Ok and the original returns Err.
++
++Evidence: probes/p02_ignored_nibble.c: '[0f] cap=0 -> r=-1', '[0f] cap=1 -> r=0', '[00] cap=0 -> r=0'. In p06, all 72 class-A cases (a strict-valid input that fits, which the original rejects) are this one shape (len=1, cap=0); there are no others.
+diff --git a/.maracas/decisions/lz4-q-end-rule-checked-against-capacity.md b/.maracas/decisions/lz4-q-end-rule-checked-against-capacity.md
+new file mode 100644
+index 0000000..adbe7f7
+--- /dev/null
++++ b/.maracas/decisions/lz4-q-end-rule-checked-against-capacity.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-q-end-rule-checked-against-capacity"
++phase = "P1"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Quirk end-rule-checked-against-capacity: End-of-block rule 3 (the last match starts at least 12 bytes before the end) is checked against the capacity, not the decoded length, so a block that breaks it is accepted when cap has at least 12 bytes of slack after the match start and rejected (-2) when cap is tight."
++options = [{ key = "match-original", label = "the contract matches the original" }, { key = "follow-format", label = "the contract follows the documented format; declare the divergence" }, { key = "reject", label = "the contract rejects these inputs" }]
++recommendation = "follow-format"
++evidence = [".maracas/port/lz4/p1/quirks.json", ".maracas/port/lz4/p1/characterize.md"]
++cost_so_far = 1.466
++status = "answered"
++opened_at = "2026-12-20T15:21:22Z"
++answer = "follow-format"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:21:22Z"
++answered_by = "human"
+++++
++
++
++The decoder contract has decode(src) that ignores the capacity, so the original's behavior (Ok only when cap is large) can't be written as match-original. Making rule 3 a validity rule (doc/lz4_Block_format.md:127-137) means every Ok from the port is also an Ok from the original with the same bytes. The original's extra Oks are a declared divergence. follow-format and reject are the same here, since the doc says a decoder may reject such blocks.
++
++Evidence: probes/p03_cap_dependent.c, block 40 61626364 0400 50 767778797a (13 output bytes, match at 4): 'rule3-only cap=12..15 -> r=-2', 'cap=16..26 -> r=13 out=6162636461626364767778797a'. Also 'offset0 len4 cap=exact(17) -> r=-2' vs 'cap=100 -> r=17' (p04). In probes/p06_diff_fuzz.c, 1705 Ok results on inputs the strict model rejects for rule3-match-too-late.
+diff --git a/.maracas/decisions/lz4-q-error-code-depends-on-path-and-capacity.md b/.maracas/decisions/lz4-q-error-code-depends-on-path-and-capacity.md
+new file mode 100644
+index 0000000..32dfa8a
+--- /dev/null
++++ b/.maracas/decisions/lz4-q-error-code-depends-on-path-and-capacity.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-q-error-code-depends-on-path-and-capacity"
++phase = "P1"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Quirk error-code-depends-on-path-and-capacity: The negative return code for one input changes with the capacity and the decode path (-1 malformed, -2 too small, -3 bad offset), and -2 is also returned for inputs that are invalid no matter the capacity."
++options = [{ key = "match-original", label = "the contract matches the original" }, { key = "follow-format", label = "the contract follows the documented format; declare the divergence" }, { key = "reject", label = "the contract rejects these inputs" }]
++recommendation = "follow-format"
++evidence = [".maracas/port/lz4/p1/quirks.json", ".maracas/port/lz4/p1/characterize.md"]
++cost_so_far = 1.466
++status = "answered"
++opened_at = "2026-12-20T15:21:22Z"
++answer = "follow-format"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:21:22Z"
++answered_by = "human"
+++++
++
++
++The decoder template returns Result<usize, ()>, and its contract only distinguishes Ok n from Err. lz4.h:202-207 documents the codes only as hints ('Any negative value is an error'), so diff.toml maps every r < 0 to an error.
++
++Evidence: probes/p03_cap_dependent.c: 'short-tail match cap=8..15 -> r=-2', 'cap=16..24 -> r=-1' (the same malformed block). probes/p04_offset.c: 'offset9 > 8 bytes written -> r=-3' at cap=100 but 'r=-2' at cap=10. probes/p02_ignored_nibble.c: '[00 00] cap=8 (trailing junk) -> r=-2'.
+diff --git a/.maracas/decisions/lz4-q-int-sized-arguments.md b/.maracas/decisions/lz4-q-int-sized-arguments.md
+new file mode 100644
+index 0000000..7eeb9b5
+--- /dev/null
++++ b/.maracas/decisions/lz4-q-int-sized-arguments.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-q-int-sized-arguments"
++phase = "P1"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Quirk int-sized-arguments: compressedSize and dstCapacity are int: a negative value (or, from a size_t caller, any value above INT_MAX) gets -1, while the port takes usize slices with no such limit."
++options = [{ key = "match-original", label = "the contract matches the original" }, { key = "follow-format", label = "the contract follows the documented format; declare the divergence" }, { key = "reject", label = "the contract rejects these inputs" }]
++recommendation = "follow-format"
++evidence = [".maracas/port/lz4/p1/quirks.json", ".maracas/port/lz4/p1/characterize.md"]
++cost_so_far = 1.466
++status = "answered"
++opened_at = "2026-12-20T15:21:22Z"
++answer = "follow-format"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:21:22Z"
++answered_by = "human"
+++++
++
++
++The format has no size limit (doc:47-50, 172-200), and the driver's records can't carry inputs of 2 GiB or more in practice. A clamped capacity is still a valid upper bound, so the shim keeps the template's meaning and no divergence can actually be reached.
++
++Evidence: probes/p01_basic.c: 'negative cap -> -1', 'negative len -> -1', 'NULL src -> -1'. The shim in diff.toml clamps cap to INT_MAX and reports len > INT_MAX as -1. probes/shim_check.py builds and runs that shim, and every case comes out as expected.
+diff --git a/.maracas/decisions/lz4-q-last-literals-rule-not-enforced.md b/.maracas/decisions/lz4-q-last-literals-rule-not-enforced.md
+new file mode 100644
+index 0000000..c66be59
+--- /dev/null
++++ b/.maracas/decisions/lz4-q-last-literals-rule-not-enforced.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-q-last-literals-rule-not-enforced"
++phase = "P1"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Quirk last-literals-rule-not-enforced: End-of-block rule 2 (if the block has a match, the last sequence has at least 5 literals) is not always enforced: on the shortcut path a block can end with a match followed by an empty last sequence, and it is accepted even at the exact capacity."
++options = [{ key = "match-original", label = "the contract matches the original" }, { key = "follow-format", label = "the contract follows the documented format; declare the divergence" }, { key = "reject", label = "the contract rejects these inputs" }]
++recommendation = "follow-format"
++evidence = [".maracas/port/lz4/p1/quirks.json", ".maracas/port/lz4/p1/characterize.md"]
++cost_so_far = 1.466
++status = "answered"
++opened_at = "2026-12-20T15:21:22Z"
++answer = "follow-format"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:21:22Z"
++answered_by = "human"
+++++
++
++
++Whether the original accepts these blocks depends on the decode path and on the capacity (it goes through the same capacity check as end-rule-checked-against-capacity), so a capacity-free model can't match it. The doc (lines 117-126) makes these blocks non-conformant, and the real compressor never produces them: all 12 corpus blocks pass the strict model (p07).
++
++Evidence: probes/p03_cap_dependent.c, block ee 'ABCDEFGHIJKLMN' 0e00 00 (14 literals, an 18-byte match, a final token with no literals): 'ends-with-match cap=32..64 -> r=32'. The same shape when not on the shortcut path is rejected: p05 'ends with match + empty last seq -> r=-1'. In p06, 2603 Ok results on inputs the strict model rejects for rule2-last-literals<5.
+diff --git a/.maracas/decisions/lz4-q-offset-zero-zero-fill.md b/.maracas/decisions/lz4-q-offset-zero-zero-fill.md
+new file mode 100644
+index 0000000..ac8338f
+--- /dev/null
++++ b/.maracas/decisions/lz4-q-offset-zero-zero-fill.md
+@@ -0,0 +1,23 @@
+++++
++id = "lz4-q-offset-zero-zero-fill"
++phase = "P1"
++kind = "accept-divergence"
++blocking = true
++human_only = true
++question = "Quirk offset-zero-zero-fill: Offset 0, which the format calls invalid, is accepted, and the match bytes are written as zeros (unless a capacity check rejects the block first)."
++options = [{ key = "match-original", label = "the contract matches the original" }, { key = "follow-format", label = "the contract follows the documented format; declare the divergence" }, { key = "reject", label = "the contract rejects these inputs" }]
++recommendation = "follow-format"
++evidence = [".maracas/port/lz4/p1/quirks.json", ".maracas/port/lz4/p1/characterize.md"]
++cost_so_far = 1.466
++status = "answered"
++opened_at = "2026-12-20T15:21:22Z"
++answer = "follow-format"
++note = "human 2026-12-20: \"Go with all recommendations\""
++answered_at = "2026-12-20T15:21:22Z"
++answered_by = "human"
+++++
++
++
++doc/lz4_Block_format.md:84-85 says offset 0 'denotes an invalid (corrupted) block'. The zero fill (doc:221-228, lib/lz4.c:2166-2172) is a defensive fallback, not a format rule. match-original is possible (decode offset 0 as zeros, which is consistent on every path the fuzz probe hit), but it would put a corruption-masking rule into the reviewed spec.
++
++Evidence: probes/p04_offset.c: 'offset0 len4 cap=100 -> r=17 out=3132333435363738000000006162636465', 'offset0 len39 cap=exact(52) -> r=52 out=3132333435363738 followed by 39 zero bytes'. No ASan/UBSan report. In p06, 12314 Ok results on strict-invalid inputs because of offset 0, and the zero-fill model matched every one of them (class D = 0).
+diff --git a/MARACAS.md b/MARACAS.md
+new file mode 100644
+index 0000000..9dac9c6
+--- /dev/null
++++ b/MARACAS.md
+@@ -0,0 +1,9 @@
++# LZ4_decompress_safe: a proved Rattle port
++
++This repository has a Rattle port of `LZ4_decompress_safe` (`lib/lz4.c`) in `lz4_port/`, proved against the contract in `spec/` on every change by `maracas check`.
++
++- The contract: `spec/format/specs/` (reference model and contract), `spec/api/src/lib.rt` (the public function). Human-owned: hash-pinned in `spec/SPEC.lock`; changing it needs a new approval.
++- Behavior against the original: `maracas diff` on every change (200000 inputs per seed) and nightly (10000000 per seed).
++- Decisions (9): `.maracas/decisions/` (lz4-contract-1=approve, lz4-div-0-empty-block-nibble-at-zero-cap=accept, lz4-p0-0=proceed, lz4-q-empty-block-nibble-at-zero-capacity=follow-format, lz4-q-end-rule-checked-against-capacity=follow-format, lz4-q-error-code-depends-on-path-and-capacity=follow-format, lz4-q-int-sized-arguments=follow-format, lz4-q-last-literals-rule-not-enforced=follow-format, lz4-q-offset-zero-zero-fill=follow-format).
++
++Limits: the proof covers the contract in spec/, nothing else. No bound on time or stack use; the Rattle front end, prover and compiler are trusted; `maracas diff` is evidence, not proof, and covers only the inputs it ran.
+diff --git a/MODULE.bazel b/MODULE.bazel
+new file mode 100644
+index 0000000..a54d9b1
+--- /dev/null
++++ b/MODULE.bazel
+@@ -0,0 +1,9 @@
++"""A Maracas contract template: decoder. Rattle comes from a checkout linked at third_party/rattle."""
++
++module(name = "maracas_template")
++
++bazel_dep(name = "rattle")
++local_path_override(
++    module_name = "rattle",
++    path = "third_party/rattle/rattle",  # a checkout of github.com/anthropics/rattle, built from source
++)
+diff --git a/MODULE.bazel.lock b/MODULE.bazel.lock
+new file mode 100644
+index 0000000..12163ac
+--- /dev/null
++++ b/MODULE.bazel.lock
+@@ -0,0 +1,463 @@
++{
++  "lockFileVersion": 28,
++  "registryFileHashes": {
++    "https://bcr.bazel.build/bazel_registry.json": "8a28e4aff06ee60aed2a8c281907fb8bcbf3b753c91fb5a5c57da3215d5b3497",
++    "https://bcr.bazel.build/modules/abseil-cpp/20210324.2/MODULE.bazel": "7cd0312e064fde87c8d1cd79ba06c876bd23630c83466e9500321be55c96ace2",
++    "https://bcr.bazel.build/modules/abseil-cpp/20211102.0/MODULE.bazel": "70390338f7a5106231d20620712f7cccb659cd0e9d073d1991c038eb9fc57589",
++    "https://bcr.bazel.build/modules/abseil-cpp/20230125.1/MODULE.bazel": "89047429cb0207707b2dface14ba7f8df85273d484c2572755be4bab7ce9c3a0",
++    "https://bcr.bazel.build/modules/abseil-cpp/20230802.0.bcr.1/MODULE.bazel": "1c8cec495288dccd14fdae6e3f95f772c1c91857047a098fad772034264cc8cb",
++    "https://bcr.bazel.build/modules/abseil-cpp/20230802.0/MODULE.bazel": "d253ae36a8bd9ee3c5955384096ccb6baf16a1b1e93e858370da0a3b94f77c16",
++    "https://bcr.bazel.build/modules/abseil-cpp/20230802.1/MODULE.bazel": "fa92e2eb41a04df73cdabeec37107316f7e5272650f81d6cc096418fe647b915",
++    "https://bcr.bazel.build/modules/abseil-cpp/20240116.1/MODULE.bazel": "37bcdb4440fbb61df6a1c296ae01b327f19e9bb521f9b8e26ec854b6f97309ed",
++    "https://bcr.bazel.build/modules/abseil-cpp/20240116.2/MODULE.bazel": "73939767a4686cd9a520d16af5ab440071ed75cec1a876bf2fcfaf1f71987a16",
++    "https://bcr.bazel.build/modules/abseil-cpp/20250127.1/MODULE.bazel": "c4a89e7ceb9bf1e25cf84a9f830ff6b817b72874088bf5141b314726e46a57c1",
++    "https://bcr.bazel.build/modules/abseil-cpp/20250512.1/MODULE.bazel": "d209fdb6f36ffaf61c509fcc81b19e81b411a999a934a032e10cd009a0226215",
++    "https://bcr.bazel.build/modules/abseil-cpp/20250814.1/MODULE.bazel": "51f2312901470cdab0dbdf3b88c40cd21c62a7ed58a3de45b365ddc5b11bcab2",
++    "https://bcr.bazel.build/modules/abseil-cpp/20250814.1/source.json": "cea3901d7e299da7320700abbaafe57a65d039f10d0d7ea601c4a66938ea4b0c",
++    "https://bcr.bazel.build/modules/apple_support/1.11.1/MODULE.bazel": "1843d7cd8a58369a444fc6000e7304425fba600ff641592161d9f15b179fb896",
++    "https://bcr.bazel.build/modules/apple_support/1.15.1/MODULE.bazel": "a0556fefca0b1bb2de8567b8827518f94db6a6e7e7d632b4c48dc5f865bc7c85",
++    "https://bcr.bazel.build/modules/apple_support/1.21.0/MODULE.bazel": "ac1824ed5edf17dee2fdd4927ada30c9f8c3b520be1b5fd02a5da15bc10bff3e",
++    "https://bcr.bazel.build/modules/apple_support/1.21.1/MODULE.bazel": "5809fa3efab15d1f3c3c635af6974044bac8a4919c62238cce06acee8a8c11f1",
++    "https://bcr.bazel.build/modules/apple_support/1.24.1/MODULE.bazel": "f46e8ddad60aef170ee92b2f3d00ef66c147ceafea68b6877cb45bd91737f5f8",
++    "https://bcr.bazel.build/modules/apple_support/2.5.2/MODULE.bazel": "bb1b7081e390a8d3885f642cb0073dfcf8e7a36525e079fa8f5835af7079c0fe",
++    "https://bcr.bazel.build/modules/apple_support/2.5.2/source.json": "dd51ee925a550e92b55eb41c4c809a967da311a2d2520241252a238a48b39c4c",
++    "https://bcr.bazel.build/modules/bazel_features/1.1.1/MODULE.bazel": "27b8c79ef57efe08efccbd9dd6ef70d61b4798320b8d3c134fd571f78963dbcd",
++    "https://bcr.bazel.build/modules/bazel_features/1.10.0/MODULE.bazel": "f75e8807570484a99be90abcd52b5e1f390362c258bcb73106f4544957a48101",
++    "https://bcr.bazel.build/modules/bazel_features/1.11.0/MODULE.bazel": "f9382337dd5a474c3b7d334c2f83e50b6eaedc284253334cf823044a26de03e8",
++    "https://bcr.bazel.build/modules/bazel_features/1.15.0/MODULE.bazel": "d38ff6e517149dc509406aca0db3ad1efdd890a85e049585b7234d04238e2a4d",
++    "https://bcr.bazel.build/modules/bazel_features/1.17.0/MODULE.bazel": "039de32d21b816b47bd42c778e0454217e9c9caac4a3cf8e15c7231ee3ddee4d",
++    "https://bcr.bazel.build/modules/bazel_features/1.18.0/MODULE.bazel": "1be0ae2557ab3a72a57aeb31b29be347bcdc5d2b1eb1e70f39e3851a7e97041a",
++    "https://bcr.bazel.build/modules/bazel_features/1.19.0/MODULE.bazel": "59adcdf28230d220f0067b1f435b8537dd033bfff8db21335ef9217919c7fb58",
++    "https://bcr.bazel.build/modules/bazel_features/1.21.0/MODULE.bazel": "675642261665d8eea09989aa3b8afb5c37627f1be178382c320d1b46afba5e3b",
++    "https://bcr.bazel.build/modules/bazel_features/1.23.0/MODULE.bazel": "fd1ac84bc4e97a5a0816b7fd7d4d4f6d837b0047cf4cbd81652d616af3a6591a",
++    "https://bcr.bazel.build/modules/bazel_features/1.27.0/MODULE.bazel": "621eeee06c4458a9121d1f104efb80f39d34deff4984e778359c60eaf1a8cb65",
++    "https://bcr.bazel.build/modules/bazel_features/1.28.0/MODULE.bazel": "4b4200e6cbf8fa335b2c3f43e1d6ef3e240319c33d43d60cc0fbd4b87ece299d",
++    "https://bcr.bazel.build/modules/bazel_features/1.3.0/MODULE.bazel": "cdcafe83ec318cda34e02948e81d790aab8df7a929cec6f6969f13a489ccecd9",
++    "https://bcr.bazel.build/modules/bazel_features/1.30.0/MODULE.bazel": "a14b62d05969a293b80257e72e597c2da7f717e1e69fa8b339703ed6731bec87",
++    "https://bcr.bazel.build/modules/bazel_features/1.33.0/MODULE.bazel": "8b8dc9d2a4c88609409c3191165bccec0e4cb044cd7a72ccbe826583303459f6",
++    "https://bcr.bazel.build/modules/bazel_features/1.4.1/MODULE.bazel": "e45b6bb2350aff3e442ae1111c555e27eac1d915e77775f6fdc4b351b758b5d7",
++    "https://bcr.bazel.build/modules/bazel_features/1.42.1/MODULE.bazel": "275a59b5406ff18c01739860aa70ad7ccb3cfb474579411decca11c93b951080",
++    "https://bcr.bazel.build/modules/bazel_features/1.43.0/MODULE.bazel": "defa2226f06ba20550d6548c3a2ea2a7929634437a52973869c20c225450eb91",
++    "https://bcr.bazel.build/modules/bazel_features/1.50.0/MODULE.bazel": "2083ef9c7a469f520890483ccf8e0189d6e71e2117e7752e15e6554433d5ae3e",
++    "https://bcr.bazel.build/modules/bazel_features/1.50.0/source.json": "e0ee3debde2789ff56e4452e612d126925ba9ab64d4bde79c67f099d2902df9b",
++    "https://bcr.bazel.build/modules/bazel_features/1.9.1/MODULE.bazel": "8f679097876a9b609ad1f60249c49d68bfab783dd9be012faf9d82547b14815a",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.0.3/MODULE.bazel": "bcb0fd896384802d1ad283b4e4eb4d718eebd8cb820b0a2c3a347fb971afd9d8",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.1.1/MODULE.bazel": "1add3e7d93ff2e6998f9e118022c84d163917d912f5afafb3058e3d2f1545b5e",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.2.0/MODULE.bazel": "44fe84260e454ed94ad326352a698422dbe372b21a1ac9f3eab76eb531223686",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.2.1/MODULE.bazel": "f35baf9da0efe45fa3da1696ae906eea3d615ad41e2e3def4aeb4e8bc0ef9a7a",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.3.0/MODULE.bazel": "20228b92868bf5cfc41bda7afc8a8ba2a543201851de39d990ec957b513579c5",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.4.1/MODULE.bazel": "a0dcb779424be33100dcae821e9e27e4f2901d9dfd5333efe5ac6a8d7ab75e1d",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.4.2/MODULE.bazel": "3bd40978e7a1fac911d5989e6b09d8f64921865a45822d8b09e815eaa726a651",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.5.0/MODULE.bazel": "32880f5e2945ce6a03d1fbd588e9198c0a959bb42297b2cfaf1685b7bc32e138",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.6.1/MODULE.bazel": "8fdee2dbaace6c252131c00e1de4b165dc65af02ea278476187765e1a617b917",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.7.0/MODULE.bazel": "0db596f4563de7938de764cc8deeabec291f55e8ec15299718b93c4423e9796d",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.7.1/MODULE.bazel": "3120d80c5861aa616222ec015332e5f8d3171e062e3e804a2a0253e1be26e59b",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.8.0/MODULE.bazel": "2fb3fb53675f6adfc1ca5bfbd5cfb655ae350fba4706d924a8ec7e3ba945671c",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.8.1/MODULE.bazel": "88ade7293becda963e0e3ea33e7d54d3425127e0a326e0d17da085a5f1f03ff6",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.8.2/MODULE.bazel": "69ad6927098316848b34a9142bcc975e018ba27f08c4ff403f50c1b6e646ca67",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.9.0/MODULE.bazel": "72997b29dfd95c3fa0d0c48322d05590418edef451f8db8db5509c57875fb4b7",
++    "https://bcr.bazel.build/modules/bazel_skylib/1.9.0/source.json": "7ad77c1e8c1b84222d9b3f3cae016a76639435744c19330b0b37c0a3c9da7dc0",
++    "https://bcr.bazel.build/modules/buildozer/8.5.1/MODULE.bazel": "a35d9561b3fc5b18797c330793e99e3b834a473d5fbd3d7d7634aafc9bdb6f8f",
++    "https://bcr.bazel.build/modules/buildozer/8.5.1/source.json": "e3386e6ff4529f2442800dee47ad28d3e6487f36a1f75ae39ae56c70f0cd2fbd",
++    "https://bcr.bazel.build/modules/google_benchmark/1.8.2/MODULE.bazel": "a70cf1bba851000ba93b58ae2f6d76490a9feb74192e57ab8e8ff13c34ec50cb",
++    "https://bcr.bazel.build/modules/googletest/1.11.0/MODULE.bazel": "3a83f095183f66345ca86aa13c58b59f9f94a2f81999c093d4eeaa2d262d12f4",
++    "https://bcr.bazel.build/modules/googletest/1.14.0.bcr.1/MODULE.bazel": "22c31a561553727960057361aa33bf20fb2e98584bc4fec007906e27053f80c6",
++    "https://bcr.bazel.build/modules/googletest/1.14.0/MODULE.bazel": "cfbcbf3e6eac06ef9d85900f64424708cc08687d1b527f0ef65aa7517af8118f",
++    "https://bcr.bazel.build/modules/googletest/1.15.2/MODULE.bazel": "6de1edc1d26cafb0ea1a6ab3f4d4192d91a312fd2d360b63adaa213cd00b2108",
++    "https://bcr.bazel.build/modules/googletest/1.17.0/MODULE.bazel": "dbec758171594a705933a29fcf69293d2468c49ec1f2ebca65c36f504d72df46",
++    "https://bcr.bazel.build/modules/googletest/1.17.0/source.json": "38e4454b25fc30f15439c0378e57909ab1fd0a443158aa35aec685da727cd713",
++    "https://bcr.bazel.build/modules/jsoncpp/1.9.5/MODULE.bazel": "31271aedc59e815656f5736f282bb7509a97c7ecb43e927ac1a37966e0578075",
++    "https://bcr.bazel.build/modules/jsoncpp/1.9.6/MODULE.bazel": "2f8d20d3b7d54143213c4dfc3d98225c42de7d666011528dc8fe91591e2e17b0",
++    "https://bcr.bazel.build/modules/jsoncpp/1.9.6/source.json": "a04756d367a2126c3541682864ecec52f92cdee80a35735a3cb249ce015ca000",
++    "https://bcr.bazel.build/modules/libpfm/4.11.0/MODULE.bazel": "45061ff025b301940f1e30d2c16bea596c25b176c8b6b3087e92615adbd52902",
++    "https://bcr.bazel.build/modules/nlohmann_json/3.6.1/MODULE.bazel": "6f7b417dcc794d9add9e556673ad25cb3ba835224290f4f848f8e2db1e1fca74",
++    "https://bcr.bazel.build/modules/nlohmann_json/3.6.1/source.json": "f448c6e8963fdfa7eb831457df83ad63d3d6355018f6574fb017e8169deb43a9",
++    "https://bcr.bazel.build/modules/package_metadata/0.0.3/MODULE.bazel": "77890552ecea9e284b5424c9de827a58099348763a4359e975c359a83d4faa83",
++    "https://bcr.bazel.build/modules/package_metadata/0.0.3/source.json": "742075a428ad12a3fa18a69014c2f57f01af910c6d9d18646c990200853e641a",
++    "https://bcr.bazel.build/modules/platforms/0.0.10/MODULE.bazel": "8cb8efaf200bdeb2150d93e162c40f388529a25852b332cec879373771e48ed5",
++    "https://bcr.bazel.build/modules/platforms/0.0.11/MODULE.bazel": "0daefc49732e227caa8bfa834d65dc52e8cc18a2faf80df25e8caea151a9413f",
++    "https://bcr.bazel.build/modules/platforms/0.0.4/MODULE.bazel": "9b328e31ee156f53f3c416a64f8491f7eb731742655a47c9eec4703a71644aee",
++    "https://bcr.bazel.build/modules/platforms/0.0.5/MODULE.bazel": "5733b54ea419d5eaf7997054bb55f6a1d0b5ff8aedf0176fef9eea44f3acda37",
++    "https://bcr.bazel.build/modules/platforms/0.0.6/MODULE.bazel": "ad6eeef431dc52aefd2d77ed20a4b353f8ebf0f4ecdd26a807d2da5aa8cd0615",
++    "https://bcr.bazel.build/modules/platforms/0.0.7/MODULE.bazel": "72fd4a0ede9ee5c021f6a8dd92b503e089f46c227ba2813ff183b71616034814",
++    "https://bcr.bazel.build/modules/platforms/0.0.8/MODULE.bazel": "9f142c03e348f6d263719f5074b21ef3adf0b139ee4c5133e2aa35664da9eb2d",
++    "https://bcr.bazel.build/modules/platforms/0.0.9/MODULE.bazel": "4a87a60c927b56ddd67db50c89acaa62f4ce2a1d2149ccb63ffd871d5ce29ebc",
++    "https://bcr.bazel.build/modules/platforms/1.0.0/MODULE.bazel": "f05feb42b48f1b3c225e4ccf351f367be0371411a803198ec34a389fb22aa580",
++    "https://bcr.bazel.build/modules/platforms/1.1.0/MODULE.bazel": "1c0c09f5bdcf4b3f924720d2478a3711cb39f4977019ca5988685e5b7e18b3d2",
++    "https://bcr.bazel.build/modules/platforms/1.1.0/source.json": "fcf351c47596c939140ab0d333dfdd08ed1ea6ce33c2fe70c12493a301cf1344",
++    "https://bcr.bazel.build/modules/protobuf/21.7/MODULE.bazel": "a5a29bb89544f9b97edce05642fac225a808b5b7be74038ea3640fae2f8e66a7",
++    "https://bcr.bazel.build/modules/protobuf/27.0/MODULE.bazel": "7873b60be88844a0a1d8f80b9d5d20cfbd8495a689b8763e76c6372998d3f64c",
++    "https://bcr.bazel.build/modules/protobuf/29.0-rc2/MODULE.bazel": "6241d35983510143049943fc0d57937937122baf1b287862f9dc8590fc4c37df",
++    "https://bcr.bazel.build/modules/protobuf/29.0-rc3/MODULE.bazel": "33c2dfa286578573afc55a7acaea3cada4122b9631007c594bf0729f41c8de92",
++    "https://bcr.bazel.build/modules/protobuf/29.1/MODULE.bazel": "557c3457560ff49e122ed76c0bc3397a64af9574691cb8201b4e46d4ab2ecb95",
++    "https://bcr.bazel.build/modules/protobuf/3.19.0/MODULE.bazel": "6b5fbb433f760a99a22b18b6850ed5784ef0e9928a72668b66e4d7ccd47db9b0",
++    "https://bcr.bazel.build/modules/protobuf/32.1/MODULE.bazel": "89cd2866a9cb07fee9ff74c41ceace11554f32e0d849de4e23ac55515cfada4d",
++    "https://bcr.bazel.build/modules/protobuf/33.4/MODULE.bazel": "114775b816b38b6d0ca620450d6b02550c60ceedfdc8d9a229833b34a223dc42",
++    "https://bcr.bazel.build/modules/protobuf/33.4/source.json": "555f8686b4c7d6b5ba731fbea13bf656b4bfd9a7ff629c1d9d3f6e1d6155de79",
++    "https://bcr.bazel.build/modules/pybind11_bazel/2.11.1/MODULE.bazel": "88af1c246226d87e65be78ed49ecd1e6f5e98648558c14ce99176da041dc378e",
++    "https://bcr.bazel.build/modules/pybind11_bazel/2.12.0/MODULE.bazel": "e6f4c20442eaa7c90d7190d8dc539d0ab422f95c65a57cc59562170c58ae3d34",
++    "https://bcr.bazel.build/modules/pybind11_bazel/2.12.0/source.json": "6900fdc8a9e95866b8c0d4ad4aba4d4236317b5c1cd04c502df3f0d33afed680",
++    "https://bcr.bazel.build/modules/re2/2023-09-01/MODULE.bazel": "cb3d511531b16cfc78a225a9e2136007a48cf8a677e4264baeab57fe78a80206",
++    "https://bcr.bazel.build/modules/re2/2024-07-02.bcr.1/MODULE.bazel": "b4963dda9b31080be1905ef085ecd7dd6cd47c05c79b9cdf83ade83ab2ab271a",
++    "https://bcr.bazel.build/modules/re2/2024-07-02.bcr.1/source.json": "2ff292be6ef3340325ce8a045ecc326e92cbfab47c7cbab4bd85d28971b97ac4",
++    "https://bcr.bazel.build/modules/re2/2024-07-02/MODULE.bazel": "0eadc4395959969297cbcf31a249ff457f2f1d456228c67719480205aa306daa",
++    "https://bcr.bazel.build/modules/rules_android/0.1.1/MODULE.bazel": "48809ab0091b07ad0182defb787c4c5328bd3a278938415c00a7b69b50c4d3a8",
++    "https://bcr.bazel.build/modules/rules_android/0.1.1/source.json": "e6986b41626ee10bdc864937ffb6d6bf275bb5b9c65120e6137d56e6331f089e",
++    "https://bcr.bazel.build/modules/rules_apple/3.16.0/MODULE.bazel": "0d1caf0b8375942ce98ea944be754a18874041e4e0459401d925577624d3a54a",
++    "https://bcr.bazel.build/modules/rules_apple/4.1.0/MODULE.bazel": "76e10fd4a48038d3fc7c5dc6e63b7063bbf5304a2e3bd42edda6ec660eebea68",
++    "https://bcr.bazel.build/modules/rules_apple/4.1.0/source.json": "8ee81e1708756f81b343a5eb2b2f0b953f1d25c4ab3d4a68dc02754872e80715",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.1/MODULE.bazel": "cb2aa0747f84c6c3a78dad4e2049c154f08ab9d166b1273835a8174940365647",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.10/MODULE.bazel": "ec1705118f7eaedd6e118508d3d26deba2a4e76476ada7e0e3965211be012002",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.13/MODULE.bazel": "0e8529ed7b323dad0775ff924d2ae5af7640b23553dfcd4d34344c7e7a867191",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.15/MODULE.bazel": "6704c35f7b4a72502ee81f61bf88706b54f06b3cbe5558ac17e2e14666cd5dcc",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.16/MODULE.bazel": "7661303b8fc1b4d7f532e54e9d6565771fea666fbdf839e0a86affcd02defe87",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.17/MODULE.bazel": "2ae1d8f4238ec67d7185d8861cb0a2cdf4bc608697c331b95bf990e69b62e64a",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.2/MODULE.bazel": "6915987c90970493ab97393024c156ea8fb9f3bea953b2f3ec05c34f19b5695c",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.6/MODULE.bazel": "abf360251023dfe3efcef65ab9d56beefa8394d4176dd29529750e1c57eaa33f",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.8/MODULE.bazel": "964c85c82cfeb6f3855e6a07054fdb159aced38e99a5eecf7bce9d53990afa3e",
++    "https://bcr.bazel.build/modules/rules_cc/0.0.9/MODULE.bazel": "836e76439f354b89afe6a911a7adf59a6b2518fafb174483ad78a2a2fde7b1c5",
++    "https://bcr.bazel.build/modules/rules_cc/0.1.1/MODULE.bazel": "2f0222a6f229f0bf44cd711dc13c858dad98c62d52bd51d8fc3a764a83125513",
++    "https://bcr.bazel.build/modules/rules_cc/0.1.2/MODULE.bazel": "557ddc3a96858ec0d465a87c0a931054d7dcfd6583af2c7ed3baf494407fd8d0",
++    "https://bcr.bazel.build/modules/rules_cc/0.1.5/MODULE.bazel": "88dfc9361e8b5ae1008ac38f7cdfd45ad738e4fa676a3ad67d19204f045a1fd8",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.0/MODULE.bazel": "b5c17f90458caae90d2ccd114c81970062946f49f355610ed89bebf954f5783c",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.13/MODULE.bazel": "eecdd666eda6be16a8d9dc15e44b5c75133405e820f620a234acc4b1fdc5aa37",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.15/MODULE.bazel": "6a0a4a75a57aa6dc888300d848053a58c6b12a29f89d4304e1c41448514ec6e8",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.17/MODULE.bazel": "1849602c86cb60da8613d2de887f9566a6d354a6df6d7009f9d04a14402f9a84",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.18/MODULE.bazel": "4460ec36adc8f722a6a2a4ac9374cb91f2acebadaa93fc37966129afb3dece87",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.18/source.json": "abad668ff2fd63ada1ac49bf386d37e27048b89a3465a6fd968bb832b00a09d3",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.4/MODULE.bazel": "1ff1223dfd24f3ecf8f028446d4a27608aa43c3f41e346d22838a4223980b8cc",
++    "https://bcr.bazel.build/modules/rules_cc/0.2.8/MODULE.bazel": "f1df20f0bf22c28192a794f29b501ee2018fa37a3862a1a2132ae2940a23a642",
++    "https://bcr.bazel.build/modules/rules_foreign_cc/0.9.0/MODULE.bazel": "c9e8c682bf75b0e7c704166d79b599f93b72cfca5ad7477df596947891feeef6",
++    "https://bcr.bazel.build/modules/rules_fuzzing/0.5.2/MODULE.bazel": "40c97d1144356f52905566c55811f13b299453a14ac7769dfba2ac38192337a8",
++    "https://bcr.bazel.build/modules/rules_java/4.0.0/MODULE.bazel": "5a78a7ae82cd1a33cef56dc578c7d2a46ed0dca12643ee45edbb8417899e6f74",
++    "https://bcr.bazel.build/modules/rules_java/5.3.5/MODULE.bazel": "a4ec4f2db570171e3e5eb753276ee4b389bae16b96207e9d3230895c99644b86",
++    "https://bcr.bazel.build/modules/rules_java/6.5.2/MODULE.bazel": "1d440d262d0e08453fa0c4d8f699ba81609ed0e9a9a0f02cd10b3e7942e61e31",
++    "https://bcr.bazel.build/modules/rules_java/7.10.0/MODULE.bazel": "530c3beb3067e870561739f1144329a21c851ff771cd752a49e06e3dc9c2e71a",
++    "https://bcr.bazel.build/modules/rules_java/7.12.2/MODULE.bazel": "579c505165ee757a4280ef83cda0150eea193eed3bef50b1004ba88b99da6de6",
++    "https://bcr.bazel.build/modules/rules_java/7.2.0/MODULE.bazel": "06c0334c9be61e6cef2c8c84a7800cef502063269a5af25ceb100b192453d4ab",
++    "https://bcr.bazel.build/modules/rules_java/7.6.1/MODULE.bazel": "2f14b7e8a1aa2f67ae92bc69d1ec0fa8d9f827c4e17ff5e5f02e91caa3b2d0fe",
++    "https://bcr.bazel.build/modules/rules_java/8.3.2/MODULE.bazel": "7336d5511ad5af0b8615fdc7477535a2e4e723a357b6713af439fe8cf0195017",
++    "https://bcr.bazel.build/modules/rules_java/8.5.1/MODULE.bazel": "d8a9e38cc5228881f7055a6079f6f7821a073df3744d441978e7a43e20226939",
++    "https://bcr.bazel.build/modules/rules_java/8.6.1/MODULE.bazel": "f4808e2ab5b0197f094cabce9f4b006a27766beb6a9975931da07099560ca9c2",
++    "https://bcr.bazel.build/modules/rules_java/9.1.0/MODULE.bazel": "ee63f27e36a3fada80342869361182f120a9819c74320e8e65b1e04ba0cd7a9d",
++    "https://bcr.bazel.build/modules/rules_java/9.1.0/source.json": "da589573c1dee2c9ac4a568b301269a2e8191110ff0345c1a959fa7ea6c4dfd6",
++    "https://bcr.bazel.build/modules/rules_jvm_external/4.4.2/MODULE.bazel": "a56b85e418c83eb1839819f0b515c431010160383306d13ec21959ac412d2fe7",
++    "https://bcr.bazel.build/modules/rules_jvm_external/5.1/MODULE.bazel": "33f6f999e03183f7d088c9be518a63467dfd0be94a11d0055fe2d210f89aa909",
++    "https://bcr.bazel.build/modules/rules_jvm_external/5.2/MODULE.bazel": "d9351ba35217ad0de03816ef3ed63f89d411349353077348a45348b096615036",
++    "https://bcr.bazel.build/modules/rules_jvm_external/6.3/MODULE.bazel": "c998e060b85f71e00de5ec552019347c8bca255062c990ac02d051bb80a38df0",
++    "https://bcr.bazel.build/modules/rules_jvm_external/6.7/MODULE.bazel": "e717beabc4d091ecb2c803c2d341b88590e9116b8bf7947915eeb33aab4f96dd",
++    "https://bcr.bazel.build/modules/rules_jvm_external/6.7/source.json": "5426f412d0a7fc6b611643376c7e4a82dec991491b9ce5cb1cfdd25fe2e92be4",
++    "https://bcr.bazel.build/modules/rules_kotlin/1.9.6/MODULE.bazel": "d269a01a18ee74d0335450b10f62c9ed81f2321d7958a2934e44272fe82dcef3",
++    "https://bcr.bazel.build/modules/rules_kotlin/1.9.6/source.json": "2faa4794364282db7c06600b7e5e34867a564ae91bda7cae7c29c64e9466b7d5",
++    "https://bcr.bazel.build/modules/rules_license/0.0.3/MODULE.bazel": "627e9ab0247f7d1e05736b59dbb1b6871373de5ad31c3011880b4133cafd4bd0",
++    "https://bcr.bazel.build/modules/rules_license/0.0.7/MODULE.bazel": "088fbeb0b6a419005b89cf93fe62d9517c0a2b8bb56af3244af65ecfe37e7d5d",
++    "https://bcr.bazel.build/modules/rules_license/1.0.0/MODULE.bazel": "a7fda60eefdf3d8c827262ba499957e4df06f659330bbe6cdbdb975b768bb65c",
++    "https://bcr.bazel.build/modules/rules_license/1.0.0/source.json": "a52c89e54cc311196e478f8382df91c15f7a2bfdf4c6cd0e2675cc2ff0b56efb",
++    "https://bcr.bazel.build/modules/rules_pkg/0.7.0/MODULE.bazel": "df99f03fc7934a4737122518bb87e667e62d780b610910f0447665a7e2be62dc",
++    "https://bcr.bazel.build/modules/rules_pkg/1.0.1/MODULE.bazel": "5b1df97dbc29623bccdf2b0dcd0f5cb08e2f2c9050aab1092fd39a41e82686ff",
++    "https://bcr.bazel.build/modules/rules_pkg/1.0.1/source.json": "bd82e5d7b9ce2d31e380dd9f50c111d678c3bdaca190cb76b0e1c71b05e1ba8a",
++    "https://bcr.bazel.build/modules/rules_proto/4.0.0/MODULE.bazel": "a7a7b6ce9bee418c1a760b3d84f83a299ad6952f9903c67f19e4edd964894e06",
++    "https://bcr.bazel.build/modules/rules_proto/5.3.0-21.7/MODULE.bazel": "e8dff86b0971688790ae75528fe1813f71809b5afd57facb44dad9e8eca631b7",
++    "https://bcr.bazel.build/modules/rules_proto/6.0.0-rc1/MODULE.bazel": "1e5b502e2e1a9e825eef74476a5a1ee524a92297085015a052510b09a1a09483",
++    "https://bcr.bazel.build/modules/rules_proto/6.0.2/MODULE.bazel": "ce916b775a62b90b61888052a416ccdda405212b6aaeb39522f7dc53431a5e73",
++    "https://bcr.bazel.build/modules/rules_proto/7.1.0/MODULE.bazel": "002d62d9108f75bb807cd56245d45648f38275cb3a99dcd45dfb864c5d74cb96",
++    "https://bcr.bazel.build/modules/rules_proto/7.1.0/source.json": "39f89066c12c24097854e8f57ab8558929f9c8d474d34b2c00ac04630ad8940e",
++    "https://bcr.bazel.build/modules/rules_python/0.10.2/MODULE.bazel": "cc82bc96f2997baa545ab3ce73f196d040ffb8756fd2d66125a530031cd90e5f",
++    "https://bcr.bazel.build/modules/rules_python/0.23.1/MODULE.bazel": "49ffccf0511cb8414de28321f5fcf2a31312b47c40cc21577144b7447f2bf300",
++    "https://bcr.bazel.build/modules/rules_python/0.25.0/MODULE.bazel": "72f1506841c920a1afec76975b35312410eea3aa7b63267436bfb1dd91d2d382",
++    "https://bcr.bazel.build/modules/rules_python/0.28.0/MODULE.bazel": "cba2573d870babc976664a912539b320cbaa7114cd3e8f053c720171cde331ed",
++    "https://bcr.bazel.build/modules/rules_python/0.31.0/MODULE.bazel": "93a43dc47ee570e6ec9f5779b2e64c1476a6ce921c48cc9a1678a91dd5f8fd58",
++    "https://bcr.bazel.build/modules/rules_python/0.33.2/MODULE.bazel": "3e036c4ad8d804a4dad897d333d8dce200d943df4827cb849840055be8d2e937",
++    "https://bcr.bazel.build/modules/rules_python/0.4.0/MODULE.bazel": "9208ee05fd48bf09ac60ed269791cf17fb343db56c8226a720fbb1cdf467166c",
++    "https://bcr.bazel.build/modules/rules_python/1.3.0/MODULE.bazel": "8361d57eafb67c09b75bf4bbe6be360e1b8f4f18118ab48037f2bd50aa2ccb13",
++    "https://bcr.bazel.build/modules/rules_python/1.4.1/MODULE.bazel": "8991ad45bdc25018301d6b7e1d3626afc3c8af8aaf4bc04f23d0b99c938b73a6",
++    "https://bcr.bazel.build/modules/rules_python/1.6.0/MODULE.bazel": "7e04ad8f8d5bea40451cf80b1bd8262552aa73f841415d20db96b7241bd027d8",
++    "https://bcr.bazel.build/modules/rules_python/1.7.0/MODULE.bazel": "d01f995ecd137abf30238ad9ce97f8fc3ac57289c8b24bd0bf53324d937a14f8",
++    "https://bcr.bazel.build/modules/rules_python/1.7.0/source.json": "028a084b65dcf8f4dc4f82f8778dbe65df133f234b316828a82e060d81bdce32",
++    "https://bcr.bazel.build/modules/rules_rust/0.74.0/MODULE.bazel": "6e6fa04d7c8202f9cd63205ec9f96da39382a4ac971ee1d7a900fe8e1f68be17",
++    "https://bcr.bazel.build/modules/rules_rust/0.74.0/source.json": "04eac31b4536eb23dd8e8e8ca7e079d3c1c4ac99934d38aa54bbae36917c7507",
++    "https://bcr.bazel.build/modules/rules_shell/0.2.0/MODULE.bazel": "fda8a652ab3c7d8fee214de05e7a9916d8b28082234e8d2c0094505c5268ed3c",
++    "https://bcr.bazel.build/modules/rules_shell/0.3.0/MODULE.bazel": "de4402cd12f4cc8fda2354fce179fdb068c0b9ca1ec2d2b17b3e21b24c1a937b",
++    "https://bcr.bazel.build/modules/rules_shell/0.6.1/MODULE.bazel": "72e76b0eea4e81611ef5452aa82b3da34caca0c8b7b5c0c9584338aa93bae26b",
++    "https://bcr.bazel.build/modules/rules_shell/0.8.0/MODULE.bazel": "f6a89f1d6a669a26f28fe814503857055d76306b79cfc11d12399af08d0b80ae",
++    "https://bcr.bazel.build/modules/rules_shell/0.8.0/source.json": "eb53cc815bc503c6683c5fe12d943f98883f81fc22f51403ec8a95610cba4195",
++    "https://bcr.bazel.build/modules/rules_swift/1.16.0/MODULE.bazel": "4a09f199545a60d09895e8281362b1ff3bb08bbde69c6fc87aff5b92fcc916ca",
++    "https://bcr.bazel.build/modules/rules_swift/2.1.1/MODULE.bazel": "494900a80f944fc7aa61500c2073d9729dff0b764f0e89b824eb746959bc1046",
++    "https://bcr.bazel.build/modules/rules_swift/2.4.0/MODULE.bazel": "1639617eb1ede28d774d967a738b4a68b0accb40650beadb57c21846beab5efd",
++    "https://bcr.bazel.build/modules/rules_swift/3.1.2/MODULE.bazel": "72c8f5cf9d26427cee6c76c8e3853eb46ce6b0412a081b2b6db6e8ad56267400",
++    "https://bcr.bazel.build/modules/rules_swift/3.1.2/source.json": "e85761f3098a6faf40b8187695e3de6d97944e98abd0d8ce579cb2daf6319a66",
++    "https://bcr.bazel.build/modules/stardoc/0.5.1/MODULE.bazel": "1a05d92974d0c122f5ccf09291442580317cdd859f07a8655f1db9a60374f9f8",
++    "https://bcr.bazel.build/modules/stardoc/0.5.3/MODULE.bazel": "c7f6948dae6999bf0db32c1858ae345f112cacf98f174c7a8bb707e41b974f1c",
++    "https://bcr.bazel.build/modules/stardoc/0.7.0/MODULE.bazel": "05e3d6d30c099b6770e97da986c53bd31844d7f13d41412480ea265ac9e8079c",
++    "https://bcr.bazel.build/modules/stardoc/0.7.2/MODULE.bazel": "fc152419aa2ea0f51c29583fab1e8c99ddefd5b3778421845606ee628629e0e5",
++    "https://bcr.bazel.build/modules/stardoc/0.7.2/source.json": "58b029e5e901d6802967754adf0a9056747e8176f017cfe3607c0851f4d42216",
++    "https://bcr.bazel.build/modules/swift_argument_parser/1.3.1.1/MODULE.bazel": "5e463fbfba7b1701d957555ed45097d7f984211330106ccd1352c6e0af0dcf91",
++    "https://bcr.bazel.build/modules/swift_argument_parser/1.3.1.2/MODULE.bazel": "75aab2373a4bbe2a1260b9bf2a1ebbdbf872d3bd36f80bff058dccd82e89422f",
++    "https://bcr.bazel.build/modules/swift_argument_parser/1.3.1.2/source.json": "5fba48bbe0ba48761f9e9f75f92876cafb5d07c0ce059cc7a8027416de94a05b",
++    "https://bcr.bazel.build/modules/upb/0.0.0-20220923-a547704/MODULE.bazel": "7298990c00040a0e2f121f6c32544bab27d4452f80d9ce51349b1a28f3005c43",
++    "https://bcr.bazel.build/modules/zlib/1.2.11/MODULE.bazel": "07b389abc85fdbca459b69e2ec656ae5622873af3f845e1c9d80fe179f3effa0",
++    "https://bcr.bazel.build/modules/zlib/1.3.1.bcr.5/MODULE.bazel": "eec517b5bbe5492629466e11dae908d043364302283de25581e3eb944326c4ca",
++    "https://bcr.bazel.build/modules/zlib/1.3.1.bcr.5/source.json": "22bc55c47af97246cfc093d0acf683a7869377de362b5d1c552c2c2e16b7a806",
++    "https://bcr.bazel.build/modules/zlib/1.3.1/MODULE.bazel": "751c9940dcfe869f5f7274e1295422a34623555916eb98c174c1e945594bf198"
++  },
++  "selectedYankedVersions": {},
++  "moduleExtensions": {
++    "@@rules_kotlin+//src/main/starlark/core/repositories:bzlmod_setup.bzl%rules_kotlin_extensions": {
++      "general": {
++        "bzlTransitiveDigest": "WDuVCwqV73DvcHB5Of+02lhUZgPxr9MqtpvMRyUi0eQ=",
++        "usagesDigest": "QI2z8ZUR+mqtbwsf2fLqYdJAkPOHdOV+tF2yVAUgRzw=",
++        "recordedInputs": [
++          "REPO_MAPPING:rules_kotlin+,bazel_tools bazel_tools"
++        ],
++        "generatedRepoSpecs": {
++          "com_github_jetbrains_kotlin_git": {
++            "repoRuleId": "@@rules_kotlin+//src/main/starlark/core/repositories:compiler.bzl%kotlin_compiler_git_repository",
++            "attributes": {
++              "urls": [
++                "https://github.com/JetBrains/kotlin/releases/download/v1.9.23/kotlin-compiler-1.9.23.zip"
++              ],
++              "sha256": "93137d3aab9afa9b27cb06a824c2324195c6b6f6179d8a8653f440f5bd58be88"
++            }
++          },
++          "com_github_jetbrains_kotlin": {
++            "repoRuleId": "@@rules_kotlin+//src/main/starlark/core/repositories:compiler.bzl%kotlin_capabilities_repository",
++            "attributes": {
++              "git_repository_name": "com_github_jetbrains_kotlin_git",
++              "compiler_version": "1.9.23"
++            }
++          },
++          "com_github_google_ksp": {
++            "repoRuleId": "@@rules_kotlin+//src/main/starlark/core/repositories:ksp.bzl%ksp_compiler_plugin_repository",
++            "attributes": {
++              "urls": [
++                "https://github.com/google/ksp/releases/download/1.9.23-1.0.20/artifacts.zip"
++              ],
++              "sha256": "ee0618755913ef7fd6511288a232e8fad24838b9af6ea73972a76e81053c8c2d",
++              "strip_version": "1.9.23-1.0.20"
++            }
++          },
++          "com_github_pinterest_ktlint": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_file",
++            "attributes": {
++              "sha256": "01b2e0ef893383a50dbeb13970fe7fa3be36ca3e83259e01649945b09d736985",
++              "urls": [
++                "https://github.com/pinterest/ktlint/releases/download/1.3.0/ktlint"
++              ],
++              "executable": true
++            }
++          },
++          "rules_android": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "sha256": "cd06d15dd8bb59926e4d65f9003bfc20f9da4b2519985c27e190cddc8b7a7806",
++              "strip_prefix": "rules_android-0.1.1",
++              "urls": [
++                "https://github.com/bazelbuild/rules_android/archive/v0.1.1.zip"
++              ]
++            }
++          }
++        }
++      }
++    },
++    "@@rules_python+//python/extensions:config.bzl%config": {
++      "general": {
++        "bzlTransitiveDigest": "L+2ZCpb7GIJqvWaXpzkfk/80d916sIFVmSPzrSm6of8=",
++        "usagesDigest": "ZVSXMAGpD+xzVNPuvF1IoLBkty7TROO0+akMapt1pAg=",
++        "recordedInputs": [
++          "REPO_MAPPING:rules_python+,bazel_tools bazel_tools",
++          "REPO_MAPPING:rules_python+,pypi__build rules_python++config+pypi__build",
++          "REPO_MAPPING:rules_python+,pypi__click rules_python++config+pypi__click",
++          "REPO_MAPPING:rules_python+,pypi__colorama rules_python++config+pypi__colorama",
++          "REPO_MAPPING:rules_python+,pypi__importlib_metadata rules_python++config+pypi__importlib_metadata",
++          "REPO_MAPPING:rules_python+,pypi__installer rules_python++config+pypi__installer",
++          "REPO_MAPPING:rules_python+,pypi__more_itertools rules_python++config+pypi__more_itertools",
++          "REPO_MAPPING:rules_python+,pypi__packaging rules_python++config+pypi__packaging",
++          "REPO_MAPPING:rules_python+,pypi__pep517 rules_python++config+pypi__pep517",
++          "REPO_MAPPING:rules_python+,pypi__pip rules_python++config+pypi__pip",
++          "REPO_MAPPING:rules_python+,pypi__pip_tools rules_python++config+pypi__pip_tools",
++          "REPO_MAPPING:rules_python+,pypi__pyproject_hooks rules_python++config+pypi__pyproject_hooks",
++          "REPO_MAPPING:rules_python+,pypi__setuptools rules_python++config+pypi__setuptools",
++          "REPO_MAPPING:rules_python+,pypi__tomli rules_python++config+pypi__tomli",
++          "REPO_MAPPING:rules_python+,pypi__wheel rules_python++config+pypi__wheel",
++          "REPO_MAPPING:rules_python+,pypi__zipp rules_python++config+pypi__zipp"
++        ],
++        "generatedRepoSpecs": {
++          "rules_python_internal": {
++            "repoRuleId": "@@rules_python+//python/private:internal_config_repo.bzl%internal_config_repo",
++            "attributes": {
++              "transition_setting_generators": {},
++              "transition_settings": []
++            }
++          },
++          "pypi__build": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/e2/03/f3c8ba0a6b6e30d7d18c40faab90807c9bb5e9a1e3b2fe2008af624a9c97/build-1.2.1-py3-none-any.whl",
++              "sha256": "75e10f767a433d9a86e50d83f418e83efc18ede923ee5ff7df93b6cb0306c5d4",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__click": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/00/2e/d53fa4befbf2cfa713304affc7ca780ce4fc1fd8710527771b58311a3229/click-8.1.7-py3-none-any.whl",
++              "sha256": "ae74fb96c20a0277a1d615f1e4d73c8414f5a98db8b799a7931d1582f3390c28",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__colorama": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
++              "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__importlib_metadata": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/2d/0a/679461c511447ffaf176567d5c496d1de27cbe34a87df6677d7171b2fbd4/importlib_metadata-7.1.0-py3-none-any.whl",
++              "sha256": "30962b96c0c223483ed6cc7280e7f0199feb01a0e40cfae4d4450fc6fab1f570",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__installer": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/e5/ca/1172b6638d52f2d6caa2dd262ec4c811ba59eee96d54a7701930726bce18/installer-0.7.0-py3-none-any.whl",
++              "sha256": "05d1933f0a5ba7d8d6296bb6d5018e7c94fa473ceb10cf198a92ccea19c27b53",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__more_itertools": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/50/e2/8e10e465ee3987bb7c9ab69efb91d867d93959095f4807db102d07995d94/more_itertools-10.2.0-py3-none-any.whl",
++              "sha256": "686b06abe565edfab151cb8fd385a05651e1fdf8f0a14191e4439283421f8684",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__packaging": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/49/df/1fceb2f8900f8639e278b056416d49134fb8d84c5942ffaa01ad34782422/packaging-24.0-py3-none-any.whl",
++              "sha256": "2ddfb553fdf02fb784c234c7ba6ccc288296ceabec964ad2eae3777778130bc5",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__pep517": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/25/6e/ca4a5434eb0e502210f591b97537d322546e4833dcb4d470a48c375c5540/pep517-0.13.1-py3-none-any.whl",
++              "sha256": "31b206f67165b3536dd577c5c3f1518e8fbaf38cbc57efff8369a392feff1721",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__pip": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/8a/6a/19e9fe04fca059ccf770861c7d5721ab4c2aebc539889e97c7977528a53b/pip-24.0-py3-none-any.whl",
++              "sha256": "ba0d021a166865d2265246961bec0152ff124de910c5cc39f1156ce3fa7c69dc",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__pip_tools": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/0d/dc/38f4ce065e92c66f058ea7a368a9c5de4e702272b479c0992059f7693941/pip_tools-7.4.1-py3-none-any.whl",
++              "sha256": "4c690e5fbae2f21e87843e89c26191f0d9454f362d8acdbd695716493ec8b3a9",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__pyproject_hooks": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/ae/f3/431b9d5fe7d14af7a32340792ef43b8a714e7726f1d7b69cc4e8e7a3f1d7/pyproject_hooks-1.1.0-py3-none-any.whl",
++              "sha256": "7ceeefe9aec63a1064c18d939bdc3adf2d8aa1988a510afec15151578b232aa2",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__setuptools": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/90/99/158ad0609729111163fc1f674a5a42f2605371a4cf036d0441070e2f7455/setuptools-78.1.1-py3-none-any.whl",
++              "sha256": "c3a9c4211ff4c309edb8b8c4f1cbfa7ae324c4ba9f91ff254e3d305b9fd54561",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__tomli": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/97/75/10a9ebee3fd790d20926a90a2547f0bf78f371b2f13aa822c759680ca7b9/tomli-2.0.1-py3-none-any.whl",
++              "sha256": "939de3e7a6161af0c887ef91b7d41a53e7c5a1ca976325f429cb46ea9bc30ecc",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__wheel": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/7d/cd/d7460c9a869b16c3dd4e1e403cce337df165368c71d6af229a74699622ce/wheel-0.43.0-py3-none-any.whl",
++              "sha256": "55c570405f142630c6b9f72fe09d9b67cf1477fcf543ae5b8dcb1f5b7377da81",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          },
++          "pypi__zipp": {
++            "repoRuleId": "@@bazel_tools//tools/build_defs/repo:http.bzl%http_archive",
++            "attributes": {
++              "url": "https://files.pythonhosted.org/packages/da/55/a03fd7240714916507e1fcf7ae355bd9d9ed2e6db492595f1a67f61681be/zipp-3.18.2-py3-none-any.whl",
++              "sha256": "dce197b859eb796242b0622af1b8beb0a722d52aa2f57133ead08edd5bf5374e",
++              "type": "zip",
++              "build_file_content": "package(default_visibility = [\"//visibility:public\"])\n\nload(\"@rules_python//python:py_library.bzl\", \"py_library\")\n\npy_library(\n    name = \"lib\",\n    srcs = glob([\"**/*.py\"]),\n    data = glob([\"**/*\"], exclude=[\n        # These entries include those put into user-installed dependencies by\n        # data_exclude to avoid non-determinism.\n        \"**/*.py\",\n        \"**/*.pyc\",\n        \"**/*.pyc.*\",  # During pyc creation, temp files named *.pyc.NNN are created\n        \"**/*.dist-info/RECORD\",\n        \"BUILD\",\n        \"WORKSPACE\",\n    ]),\n    # This makes this directory a top-level in the python import\n    # search path for anything that depends on this.\n    imports = [\".\"],\n)\n"
++            }
++          }
++        }
++      }
++    },
++    "@@rules_python+//python/uv:uv.bzl%uv": {
++      "general": {
++        "bzlTransitiveDigest": "IgkgxNrtlAec7OnaFrWoCC5NQhHcY/aIz4jsqcNMm8Y=",
++        "usagesDigest": "H8dQoNZcoqP+Mu0tHZTi4KHATzvNkM5ePuEqoQdklIU=",
++        "recordedInputs": [
++          "REPO_MAPPING:rules_python+,bazel_tools bazel_tools",
++          "REPO_MAPPING:rules_python+,platforms platforms"
++        ],
++        "generatedRepoSpecs": {
++          "uv": {
++            "repoRuleId": "@@rules_python+//python/uv/private:uv_toolchains_repo.bzl%uv_toolchains_repo",
++            "attributes": {
++              "toolchain_type": "'@@rules_python+//python/uv:uv_toolchain_type'",
++              "toolchain_names": [
++                "none"
++              ],
++              "toolchain_implementations": {
++                "none": "'@@rules_python+//python:none'"
++              },
++              "toolchain_compatible_with": {
++                "none": [
++                  "@platforms//:incompatible"
++                ]
++              },
++              "toolchain_target_settings": {}
++            }
++          }
++        }
++      }
++    }
++  },
++  "facts": {},
++  "factsVersions": {}
++}
+diff --git a/driver/BUILD.bazel b/driver/BUILD.bazel
+new file mode 100644
+index 0000000..6700a1e
+--- /dev/null
++++ b/driver/BUILD.bazel
+@@ -0,0 +1,13 @@
++# The batch driver for `maracas diff`: a proved program over the contract crate //spec/api. Written by the template, not by agents.
++load("@rattle//bazel:rules.bzl", "rattle_binary")
++
++rattle_binary(
++    name = "driver",
++    fallback = False,
++    o3 = True,
++    whole_program = True,
++    deps = [
++        "//spec/api",
++        "@rattle//library/std",
++    ],
++)
+diff --git a/driver/proofs/Lib.antt b/driver/proofs/Lib.antt
+new file mode 100644
+index 0000000..f363983
+--- /dev/null
++++ b/driver/proofs/Lib.antt
+@@ -0,0 +1,4 @@
++from RattleGenerated.Prelude use ThisTarget
++mod proofs ⦃this_target : ThisTarget⦄ where
++
++pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+diff --git a/driver/src/main.rt b/driver/src/main.rt
+new file mode 100644
+index 0000000..453a339
+--- /dev/null
++++ b/driver/src/main.rt
+@@ -0,0 +1,51 @@
++//! The batch driver for `maracas diff` (docs/DIFF.md, the batch protocol).
++//!   driver batch IN OUT     IN: records `cap:u32le len:u32le src[len]`; OUT: per record `ok:u32le n:u32le out[..n]`.
++//! It may abort when an input file is malformed or memory runs out.
++//! Here: `api::decode(src, dst)` with `dst` = `cap` bytes of 0xAA; ok = 1 for Ok(n) with the first n bytes of dst.
++use std::env;
++use std::fs::File;
++use std::io::{Read, Write};
++
++fn word(bytes: &[u8], at: usize) -> usize {
++    let b = bytes.get(at..at.checked_add(4).unwrap()).unwrap();
++    b[0] as usize | (b[1] as usize) << 8 | (b[2] as usize) << 16 | (b[3] as usize) << 24
++}
++
++fn put(out: &mut Vec<u8>, value: usize) {
++    out.push((value & 255) as u8);
++    out.push((value >> 8 & 255) as u8);
++    out.push((value >> 16 & 255) as u8);
++    out.push((value >> 24 & 255) as u8);
++}
++
++#[unconfined]
++fn main() {
++    let mut arguments = env::args().skip(1);
++    let task = arguments.next().unwrap();
++    let from = arguments.next().unwrap();
++    let to = arguments.next().unwrap();
++    let mut input = Vec::new();
++    File::open(&from).unwrap().read_to_end(&mut input).unwrap();
++    let mut output = Vec::new();
++    let mut at = 0;
++    while at < input.len() {
++        let cap = word(&input, at);
++        let len = word(&input, at + 4);
++        let end = at.checked_add(8).unwrap().checked_add(len).unwrap();
++        let src = input.get(at + 8..end).unwrap();
++        at = end;
++        let mut dst = vec![0xAA; cap];
++        match api::decode(src, &mut dst) {
++            Ok(n) => {
++                put(&mut output, 1);
++                put(&mut output, n);
++                output.extend_from_slice(dst.get(..n).unwrap());
++            }
++            Err(()) => {
++                put(&mut output, 0);
++                put(&mut output, 0);
++            }
++        }
++    }
++    File::create(&to).unwrap().write_all(&output).unwrap();
++}
+diff --git a/lz4_port/BUILD.bazel b/lz4_port/BUILD.bazel
+new file mode 100644
+index 0000000..d7d0a99
+--- /dev/null
++++ b/lz4_port/BUILD.bazel
+@@ -0,0 +1,8 @@
++# The implementation. Its only dependency is the reference crate (Rattle adds `core`): no `std`, no `alloc`, so it cannot
++# allocate at all (the gate's deps_allowlist policy keeps it that way).
++load("@rattle//bazel:rules.bzl", "rattle_library")
++
++rattle_library(
++    name = "lz4_port",
++    deps = ["//spec/format:reference"],
++)
+diff --git a/lz4_port/proofs/Hex.antt b/lz4_port/proofs/Hex.antt
+new file mode 100644
+index 0000000..9a4e2ba
+--- /dev/null
++++ b/lz4_port/proofs/Hex.antt
+@@ -0,0 +1,8 @@
++-- Left over from the template's worked example; the copy-back cannot delete files, so this module is kept, empty of
++-- the template's content. Nothing imports it.
++
++from std.Path use refl, ◌≡◌
++from Prim.Native.Nat use ℕ
++
++placeholder : (n : ℕ) → n ≡ n
++placeholder n = refl
+diff --git a/lz4_port/proofs/Invariants.antt b/lz4_port/proofs/Invariants.antt
+new file mode 100644
+index 0000000..0c3ed49
+--- /dev/null
++++ b/lz4_port/proofs/Invariants.antt
+@@ -0,0 +1,41 @@
++from RattleGenerated.Prelude use ThisTarget
++mod invariants ⦃this_target : ThisTarget⦄ where
++
++from Rattle.lz4_port.crate.given use decode-given, read_len-given, copy_literals-given, copy_match-given
++from Rattle.reference.specs.Ref use decode as ref_decode, sequences, more_length, copy_match as ref_copy_match
++from native.List use drop, length, take
++from Prim.Native.Nat use suc, ◌-◌, ◌≤◌, ◌+◌
++from std.List use ◌++◌
++from std.Path use ◌≡◌
++
++-- The output so far is the front of `dst`, and the sequences left decide the rest.
++abbrev pub decode {𝓁} : decode-given {𝓁, _}
++decode = record {
++  loop-i = λ now. (now.i ≤ length now.src.now) × (now.op ≤ now.cap) × (length now.dst.old ≡ now.cap) ×
++                  (now.n ≡ length now.src.now) ×
++                  (ref_decode now.src.now ≡ sequences (suc (length (drop now.i now.src.now))) now.last (take now.op now.dst.old) (drop now.i now.src.now));
++  loop-i-measure = λ now. length now.src - now.i;
++}
++
++-- The length read so far is `sum`, and the bytes left decide the rest.
++abbrev pub read_len {𝓁} : read_len-given {𝓁, _}
++read_len = record {
++  loop-j = λ now. (now.i ≤ now.j) × (now.j ≤ length now.src.now) × (now.sum ≤ now.limit) × (15 ≤ now.sum) × (now.n ≡ 15) ×
++                  (more_length 15 (drop now.i now.src.now) ≡ more_length now.sum (drop now.j now.src.now));
++  loop-j-measure = λ now. length now.src - now.j;
++}
++
++abbrev pub copy_literals {𝓁} : copy_literals-given {𝓁, _}
++copy_literals = record {
++  loop-k = λ now. (now.k ≤ now.count) × (length now.dst.old ≡ length now.args.dst.old) ×
++                  (take (now.op + now.k) now.dst.old ≡ take now.op now.args.dst.old ++ take now.k (drop now.j now.src.now));
++  loop-k-measure = λ now. now.count - now.k;
++}
++
++abbrev pub copy_match {𝓁} : copy_match-given {𝓁, _}
++copy_match = record {
++  loop-k = λ now. (now.k ≤ now.count) × (length now.dst.old ≡ length now.args.dst.old) ×
++                  (ref_copy_match now.offset (now.count - now.k) (take (now.op + now.k) now.dst.old)
++                     ≡ ref_copy_match now.offset now.count (take now.op now.args.dst.old));
++  loop-k-measure = λ now. now.count - now.k;
++}
+diff --git a/lz4_port/proofs/Lib.antt b/lz4_port/proofs/Lib.antt
+new file mode 100644
+index 0000000..e653e34
+--- /dev/null
++++ b/lz4_port/proofs/Lib.antt
+@@ -0,0 +1,376 @@
++from RattleGenerated.Prelude use ThisTarget
++mod proofs ⦃this_target : ThisTarget⦄ where
++
++pub mod Steps
++mod Hex
++
++from Rattle.core.specs.Lemmas.Auto use auto
++
++
++from Rattle.lz4_port.crate.needs use
++    read_len-returns-then-n-limit-clause-fail-goal, read_len-returns-then-b-limit-clause-fail-goal,
++    read_len-returns-then-b-ne255-clause-ok-goal, read_len-loop-j-preserved-goal,
++    copy_literals-loop-k-init-goal, copy_literals-loop-k-preserved-goal, copy_match-loop-k-preserved-goal
++from Rattle.lz4_port.crate.needs use
++    decode-returns-in-None-goal, decode-returns-then-lit-n-goal, decode-returns-in-None-2-goal,
++    decode-returns-then-start-op2-goal, decode-returns-in-Some-goal, decode-returns-then-at-n-goal,
++    decode-returns-in-None-3-goal, decode-returns-then-offset-op2-goal, decode-returns-then-ml-cap-goal,
++    decode-loop-i-preserved-goal
++from Rattle.lz4_port.crate.proofs.Steps use
++    Floor, advance, at-end, at-one, at-two, err-floor, finish-bad, finish-ok, floor-none, got_len, literals_part-floor,
++    lits-short, match-bad, match-ok, match_part-floor, ok-stop, step-at, step-lits,
++    copy-lits-init, copy-lits-step, copy-match-step, read-15, more-255, more-end, more-at-ge, read_length-ge
++from Rattle.reference.specs.Ref use after_literals, copy_match, finish, match_part, got, literals_part, more_length, read_length, sequences, stop
++from native.List use drop, length, length-set, length-take_of_le, set, take
++from std.Option use some-injective
++from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
++from std.Logic use inl, inr, ◌⊎◌
++from std.Option use none, some
++from Rattle.core.specs.Lemmas.Unsafe.Elements use has_some
++from std.List use ◌++◌
++from Prim.Native.Nat use ◌-◌
++from Prim.Native.Nat use suc, ◌+◌, ◌<◌, ◌≤◌, ◌%◌, ◌/◌, ◌*◌
++
++pub ruleset default_tactic = (auto)
++
++pub read_len-returns-then-n-limit-clause-fail {𝓁} : read_len-returns-then-n-limit-clause-fail-goal {𝓁}
++read_len-returns-then-n-limit-clause-fail known = λ _ c r h.
++  omega (read_length-ge known.args.n (drop known.args.i known.args.src.now) c r (omega known.requires.small) h, known.if-n-limit.is)
++
++pub read_len-returns-then-b-limit-clause-fail {𝓁} : read_len-returns-then-b-limit-clause-fail-goal {𝓁}
++read_len-returns-then-b-limit-clause-fail known = λ _ c r h.
++  let inv = known.loop-j.invariant in
++  let src = known.args.src.now in
++  let h2 : more_length known.loop-j.sum (drop known.loop-j.j src) ≡ got c r =
++    sym inv.5 ∙ sym (read-15 known.args.n (drop known.args.i src) inv.4) ∙ h in
++  let ge = more-at-ge src known.loop-j.sum known.loop-j.j known.element-src.value c r known.element-src.is h2 in
++  omega (ge, inv.2, known.if-b-limit.is, known.b.is)
++
++pub read_len-returns-then-b-ne255-clause-ok {𝓁} : read_len-returns-then-b-ne255-clause-ok-goal {𝓁}
++read_len-returns-then-b-ne255-clause-ok known = λ len j h.
++  let inv = known.loop-j.invariant in
++  let src = known.args.src.now in
++  let p = some-injective _ _ h in
++  let b = known.element-src.value in
++  let s = known.loop-j.sum in
++  let e1 : read_length known.args.n (drop known.args.i src) ≡ got (s + b) (drop (known.loop-j.j + 1) src) =
++    read-15 known.args.n (drop known.args.i src) inv.4 ∙ inv.5
++      ∙ more-end src s known.loop-j.j b known.element-src.is (λ q. known.if-b-ne255.is (known.b.is ∙ q)) in
++  let l0 : known.sum.result ≡ len = ap (λ q. q.0) p in
++  let l1 : known.j.result ≡ j = ap (λ q. q.1) p in
++  let e2 : got (s + b) (drop (known.loop-j.j + 1) src) ≡ got len (drop j src) =
++    ap (λ x. got x (drop (known.loop-j.j + 1) src)) (omega (known.sum.is, known.b.is, l0))
++      ∙ ap (λ x. got len (drop x src)) (sym known.j.is ∙ l1) in
++  (e1 ∙ e2, omega (inv.0, l1, known.j.is), omega (l1, known.j.is, known.loop-j-test.is, known.len.ensures.value),
++   omega (l0, known.sum.is, known.if-b-limit.is, inv.2))
++
++pub read_len-loop-j-preserved {𝓁} : read_len-loop-j-preserved-goal {𝓁}
++read_len-loop-j-preserved known =
++  let inv = known.loop-j.invariant in
++  let src = known.args.src.now in
++  let b = known.element-src.value in
++  let e : more_length known.loop-j.sum (drop known.loop-j.j src) ≡ more_length known.sum.result (drop known.j.result src) =
++    more-255 src known.loop-j.sum known.loop-j.j b known.element-src.is (sym known.b.is ∙ known.if-b-ne255.is)
++      ∙ ap (λ x. more_length x (drop (known.loop-j.j + 1) src)) (omega (known.sum.is, known.b.is))
++      ∙ ap (λ x. more_length known.sum.result (drop x src)) (sym known.j.is) in
++  (omega (inv.0, known.j.is), omega (known.j.is, known.loop-j-test.is, known.len.ensures.value),
++   omega (known.sum.is, known.if-b-limit.is, inv.2), omega (known.sum.is, inv.3), inv.4, inv.5 ∙ e)
++
++pub copy_literals-loop-k-init {𝓁} : copy_literals-loop-k-init-goal {𝓁}
++copy_literals-loop-k-init known = (omega, refl, copy-lits-init known.args.dst.old known.args.src.now known.args.op known.args.j)
++
++pub copy_literals-loop-k-preserved {𝓁} : copy_literals-loop-k-preserved-goal {𝓁}
++copy_literals-loop-k-preserved known =
++  let inv = known.loop-k.invariant in
++  let lt : known.args.op + known.loop-k.k < length known.loop-k.dst =
++    omega (known.loop-k-test.is, known.requires.room, known.loop-k.dst-keeps_length) in
++  let st = copy-lits-step known.args.dst.old known.loop-k.dst known.args.src.now known.args.op known.args.j known.loop-k.k
++             known.element-src.value inv.2 lt known.element-src.is in
++  (omega (known.k.is, known.loop-k-test.is), length-set known.loop-k.dst _ _ ∙ inv.1,
++   ap (λ x. take (known.args.op + x) (set known.loop-k.dst (known.args.op + known.loop-k.k) known.element-src.value)) known.k.is ∙ st
++     ∙ ap (λ x. take known.args.op known.args.dst.old ++ take x (drop known.args.j known.args.src.now)) (sym known.k.is))
++
++pub copy_match-loop-k-preserved {𝓁} : copy_match-loop-k-preserved-goal {𝓁}
++copy_match-loop-k-preserved known =
++  let inv = known.loop-k.invariant in
++  let lt : known.args.op + known.loop-k.k < length known.loop-k.dst =
++    omega (known.loop-k-test.is, known.requires.room, known.loop-k.dst-keeps_length) in
++  let st = copy-match-step known.args.dst.old known.loop-k.dst known.args.op known.args.offset known.loop-k.k known.args.count
++             known.element-dst.value inv.2 known.loop-k-test.is lt known.requires.unnamed-1.0 known.requires.unnamed-1.1 known.element-dst.is in
++  (omega (known.k.is, known.loop-k-test.is), length-set known.loop-k.dst _ _ ∙ inv.1,
++   ap (λ x. copy_match known.args.offset (known.args.count - x) (take (known.args.op + x) (set known.loop-k.dst (known.args.op + known.loop-k.k) known.element-dst.value))) known.k.is ∙ st)
++
++-- ---- decode. In each answer: `D` is `dst` at the top of the loop, `O` the output so far, `token` the sequence's token.
++
++pub decode-returns-in-None {𝓁} : decode-returns-in-None-goal {𝓁}
++decode-returns-in-None known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let i = known.loop-i.i in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let N = length known.args.dst.new in
++  let lO : length O ≡ known.loop-i.op = length-take_of_le known.loop-i.op known.loop-i.dst (omega (inv.1, inv.2)) in
++  let f = literals_part-floor known.loop-i.last O token (read_length (token / 16) (drop (i + 1) src)) (N + 1)
++            (λ c r e. omega (known.read_len-read.ensures.fail known.in-None.is c r e, lO, inv.1, known.ranges.dst-last_length,
++                             known.len-cap.ensures.value, known.end-dst, known.loop-i.dst-keeps_length)) in
++  err-floor src known.args.dst.new known.loop-i.last O (drop i src) inv.4
++    (subst (Floor (N + 1)) (sym (step-at known.loop-i.last O src i token known.element-src.is)) f) out h
++
++pub decode-returns-then-lit-n {𝓁} : decode-returns-then-lit-n-goal {𝓁}
++decode-returns-then-lit-n known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let i = known.loop-i.i in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let S = step-at known.loop-i.last O src i token known.element-src.is ∙ ap (literals_part known.loop-i.last O token) ok.0
++            ∙ lits-short known.loop-i.last O src token lit j ok.2 (omega (known.if-lit-n.is, inv.3, ok.2)) in
++  err-floor src known.args.dst.new known.loop-i.last O (drop i src) inv.4 (floor-none _ _ S) out h
++
++pub decode-returns-in-None-2 {𝓁} : decode-returns-in-None-2-goal {𝓁}
++decode-returns-in-None-2 known =
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let A = ap (after_literals last O1 token lit) (at-end src at (known.if-at-n.is ∙ known.len-n.ensures.value))
++            ∙ ap (λ l. stop (finish l lit O1)) known.in-None-last.is in
++  let d = ok-stop src last O (drop known.loop-i.i src) O1 inv.4 (S ∙ A) in
++  (omega (known.op2.is, ok.3, inv.1, known.ranges.dst-last_length, known.len-cap.ensures.value),
++   d ∙ ap some (sym cl ∙ ap (λ x. take x D1) (sym known.op2.is) ∙ ap (take known.op2.result) (sym known.end-dst)))
++
++pub decode-returns-then-start-op2 {𝓁} : decode-returns-then-start-op2-goal {𝓁}
++decode-returns-then-start-op2 known =
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let lO1 : length O1 ≡ known.op2.result =
++    sym (ap length cl) ∙ length-take_of_le (known.loop-i.op + lit) D1
++      (omega (known.borrow-copy_literals.length, inv.2, inv.1, ok.3)) ∙ sym known.op2.is in
++  let st = known.in-Some-last.field-0 in
++  let A = ap (after_literals last O1 token lit) (at-end src at (known.if-at-n.is ∙ known.len-n.ensures.value))
++            ∙ ap (λ l. stop (finish l lit O1)) known.in-Some-last.is
++            ∙ ap stop (finish-ok st lit O1 known.if-lit-ge5.is (omega (lO1, known.if-op2-ge12.is, known.if-start-op2.is))) in
++  let d = ok-stop src last O (drop known.loop-i.i src) O1 inv.4 (S ∙ A) in
++  (omega (known.op2.is, ok.3, inv.1, known.ranges.dst-last_length, known.len-cap.ensures.value),
++   d ∙ ap some (sym cl ∙ ap (λ x. take x D1) (sym known.op2.is) ∙ ap (take known.op2.result) (sym known.end-dst)))
++
++pub decode-returns-in-Some {𝓁} : decode-returns-in-Some-goal {𝓁}
++decode-returns-in-Some known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let lO1 : length O1 ≡ known.op2.result =
++    sym (ap length cl) ∙ length-take_of_le (known.loop-i.op + lit) D1
++      (omega (known.borrow-copy_literals.length, inv.2, inv.1, ok.3)) ∙ sym known.op2.is in
++  let st = known.in-Some-last.field-0 in
++  let bad : (lit < 5) ⊎ (length O1 < st + 12) =
++    elim known.not-then-lit-ge5.branch [
++      | inl way ↦ inl way.if-lit-ge5.is
++      | inr way2 ↦ elim way2 [
++          | inl way ↦ inr (omega (way.if-op2-ge12.is, lO1))
++          | inr way ↦ inr (omega (way.if-op2-ge12.is, way.if-start-op2.is, lO1))
++        ]
++    ] in
++  let A = ap (after_literals last O1 token lit) (at-end src at (known.if-at-n.is ∙ known.len-n.ensures.value))
++            ∙ ap (λ l. stop (finish l lit O1)) known.in-Some-last.is
++            ∙ ap stop (finish-bad st lit O1 bad) in
++  err-floor src known.args.dst.new last O (drop known.loop-i.i src) inv.4 (floor-none _ _ (S ∙ A)) out h
++
++pub decode-returns-then-at-n {𝓁} : decode-returns-then-at-n-goal {𝓁}
++decode-returns-then-at-n known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let O1 = O ++ take lit (drop j src) in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let x = has_some src at (omega (known.if-at-n-2.is, known.len-n.ensures.value)) in
++  let A = at-one last O1 token lit src at x.0 x.1 (known.if-at-n-2.is ∙ known.len-n.ensures.value) in
++  err-floor src known.args.dst.new last O (drop known.loop-i.i src) inv.4 (floor-none _ _ (S ∙ A)) out h
++
++pub decode-returns-in-None-3 {𝓁} : decode-returns-in-None-3-goal {𝓁}
++decode-returns-in-None-3 known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let lO1 : length O1 ≡ known.op2.result =
++    sym (ap length cl) ∙ length-take_of_le (known.loop-i.op + lit) D1
++      (omega (known.borrow-copy_literals.length, inv.2, inv.1, ok.3)) ∙ sym known.op2.is in
++  let off = known.offset.result in
++  let rd = read_length (token % 16) (drop (at + 2) src) in
++  let T = at-two last O1 token lit src at known.element-src-2.value known.element-src-3.value known.element-src-2.is known.element-src-3.is
++            ∙ ap (λ y. match_part O1 y rd) (sym known.offset.is) in
++  let N = length known.args.dst.new in
++  let f = match_part-floor O1 off rd (N + 1)
++            (λ c r e. omega (known.read_len-read2.ensures.fail known.in-None-read2.is c r e, lO1, known.ranges.dst-last_length,
++                             known.len-cap.ensures.value)) in
++  err-floor src known.args.dst.new last O (drop known.loop-i.i src) inv.4 (subst (Floor (N + 1)) (sym (S ∙ T)) f) out h
++
++pub decode-returns-then-offset-op2 {𝓁} : decode-returns-then-offset-op2-goal {𝓁}
++decode-returns-then-offset-op2 known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let lO1 : length O1 ≡ known.op2.result =
++    sym (ap length cl) ∙ length-take_of_le (known.loop-i.op + lit) D1
++      (omega (known.borrow-copy_literals.length, inv.2, inv.1, ok.3)) ∙ sym known.op2.is in
++  let off = known.offset.result in
++  let rd = read_length (token % 16) (drop (at + 2) src) in
++  let T = at-two last O1 token lit src at known.element-src-2.value known.element-src-3.value known.element-src-2.is known.element-src-3.is
++            ∙ ap (λ y. match_part O1 y rd) (sym known.offset.is) in
++  let ml = known.in-Some-read2.field-0.0 in
++  let k = known.in-Some-read2.field-0.1 in
++  let ok2 = known.read_len-read2.ensures.ok ml k known.in-Some-read2.is in
++  let B = match-bad O1 off ml (drop k src)
++            (elim known.after-if-offset-eq0-2.branch [
++              | inl way ↦ inl way.if-offset-eq0.is
++              | inr way ↦ inr (omega (way.if-offset-op2.is, lO1))
++            ]) in
++  err-floor src known.args.dst.new last O (drop known.loop-i.i src) inv.4
++    (floor-none _ _ (S ∙ T ∙ ap (match_part O1 off) ok2.0 ∙ B)) out h
++
++pub decode-returns-then-ml-cap {𝓁} : decode-returns-then-ml-cap-goal {𝓁}
++decode-returns-then-ml-cap known = λ out h.
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let lO1 : length O1 ≡ known.op2.result =
++    sym (ap length cl) ∙ length-take_of_le (known.loop-i.op + lit) D1
++      (omega (known.borrow-copy_literals.length, inv.2, inv.1, ok.3)) ∙ sym known.op2.is in
++  let off = known.offset.result in
++  let rd = read_length (token % 16) (drop (at + 2) src) in
++  let T = at-two last O1 token lit src at known.element-src-2.value known.element-src-3.value known.element-src-2.is known.element-src-3.is
++            ∙ ap (λ y. match_part O1 y rd) (sym known.offset.is) in
++  let ml = known.in-Some-read2.field-0.0 in
++  let k = known.in-Some-read2.field-0.1 in
++  let ok2 = known.read_len-read2.ensures.ok ml k known.in-Some-read2.is in
++  let N = length known.args.dst.new in
++  let f = match_part-floor O1 off rd (N + 1)
++            (λ c r e.
++              let ec : ml ≡ c = ap got_len (sym ok2.0 ∙ e) in
++              omega (ec, known.if-ml-cap.is, lO1, known.ranges.dst-last_length, known.len-cap.ensures.value)) in
++  err-floor src known.args.dst.new last O (drop known.loop-i.i src) inv.4 (subst (Floor (N + 1)) (sym (S ∙ T)) f) out h
++
++pub decode-loop-i-preserved {𝓁} : decode-loop-i-preserved-goal {𝓁}
++decode-loop-i-preserved known =
++  let inv = known.loop-i.invariant in
++  let src = known.args.src.now in
++  let last = known.loop-i.last in
++  let O = take known.loop-i.op known.loop-i.dst in
++  let token = known.element-src.value in
++  let lit = known.in-Some.field-0.0 in
++  let j = known.in-Some.field-0.1 in
++  let ok = known.read_len-read.ensures.ok lit j known.in-Some.is in
++  let D1 = known.borrow-copy_literals.new in
++  let D2 = known.borrow-copy_match.new in
++  let O1 = O ++ take lit (drop j src) in
++  let cl = known.copy_literals.ensures.value in
++  let le : j + lit ≤ length src = omega (known.if-lit-n.is, inv.3, ok.2) in
++  let at = known.at.result in
++  let S = step-lits last O src known.loop-i.i token lit j known.element-src.is ok.0 le
++            ∙ ap (after_literals last O1 token lit) (ap (λ x. drop x src) (sym known.at.is)) in
++  let lO1 : length O1 ≡ known.op2.result =
++    sym (ap length cl) ∙ length-take_of_le (known.loop-i.op + lit) D1
++      (omega (known.borrow-copy_literals.length, inv.2, inv.1, ok.3)) ∙ sym known.op2.is in
++  let off = known.offset.result in
++  let rd = read_length (token % 16) (drop (at + 2) src) in
++  let T = at-two last O1 token lit src at known.element-src-2.value known.element-src-3.value known.element-src-2.is known.element-src-3.is
++            ∙ ap (λ y. match_part O1 y rd) (sym known.offset.is) in
++  let ml = known.in-Some-read2.field-0.0 in
++  let k = known.in-Some-read2.field-0.1 in
++  let ok2 = known.read_len-read2.ensures.ok ml k known.in-Some-read2.is in
++  let M = match-ok O1 off ml (drop k src) (omega known.if-offset-eq0.is) (omega (known.if-offset-op2.is, lO1)) in
++  let adv = advance last O (drop known.loop-i.i src) (length O1) (copy_match off (ml + 4) O1) (drop k src)
++              (S ∙ T ∙ ap (match_part O1 off) ok2.0 ∙ M) in
++  let eO : O1 ≡ take known.op2.result D1 = sym cl ∙ ap (λ x. take x D1) (sym known.op2.is) in
++  let cm = known.copy_match.ensures.value in
++  let eC : copy_match off (ml + 4) O1 ≡ take known.op.result D2 =
++    ap (copy_match off (ml + 4)) eO ∙ sym cm ∙ ap (λ x. take x D2) (omega known.op.is) in
++  let R = suc (length (drop k src)) in
++  (ok2.2, omega (known.op.is, known.if-ml-cap.is, known.op2.is, ok.3, inv.1),
++   known.borrow-copy_match.length ∙ known.borrow-copy_literals.length ∙ inv.2, inv.3,
++   inv.4 ∙ adv ∙ ap (λ s. sequences R (some s) (copy_match off (ml + 4) O1) (drop k src)) lO1
++     ∙ ap (λ o. sequences R (some known.op2.result) o (drop k src)) eC)
+diff --git a/lz4_port/proofs/Steps.antt b/lz4_port/proofs/Steps.antt
+new file mode 100644
+index 0000000..b502b67
+--- /dev/null
++++ b/lz4_port/proofs/Steps.antt
+@@ -0,0 +1,443 @@
++-- Facts about the reference model (spec/format/specs/Ref.antt) that the decoder's proof uses. None cites a goal.
++
++from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
++from Rattle.reference.specs.Ref use
++    Read, Step, after_literals, bad, copy_match, decode, finish, got, literals_part, match_part, more, more_length,
++    read_length, sequences, step, stop
++from Rattle.core.specs.Lemmas.Unsafe.Elements use drop_next, take_next, written_next
++from native.Bool use eqb, eqb-eq-false_iff, eqb-eq-true_iff, leb, leb-eq-false_iff, leb-eq-true_iff
++from native.List use get_or-take, set, drop, drop-drop, drop_of_length-le, get_elem?, get_or, length, length-append, length-drop, length-take_of_le, take
++from std.Bool use Bool, cond, false, true, ◌&&◌
++from std.List use List, [], append-nil, append_assoc, ◌++◌, ◌∷◌
++from std.Logic use inl, inr, ◌⊎◌, ◌≢◌
++from std.Option use Option, none, some, some-injective
++from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
++
++pub bool_cases : (b : Bool) → (b ≡ true) ⊎ (b ≡ false)
++bool_cases true = inl refl
++bool_cases false = inr refl
++
++abbrev pub is_some : Option (List ℕ) → ℕ
++is_some none = 0
++is_some (some _) = 1
++
++abbrev pub is_num : Option ℕ → ℕ
++is_num none = 0
++is_num (some _) = 1
++
++abbrev pub got_len : Read → ℕ
++got_len bad = 0
++got_len (got c r) = c
++
++abbrev pub is_got : Read → ℕ
++is_got bad = 0
++is_got (got c r) = 1
++
++-- ---- Lists
++
++pub at-drop : (l : List ℕ) (j k : ℕ) → get_elem? (drop j l) k ≡ get_elem? l (j + k)
++at-drop l zero k = ap (get_elem? l) omega
++at-drop [] (suc j) k = refl
++at-drop (x ∷ r) (suc j) k =
++  let e : suc (j + k) ≡ suc j + k = omega in
++  at-drop r j k ∙ ap (get_elem? (x ∷ r)) e
++
++pub get_or-of : (l : List ℕ) (n v d : ℕ) → get_elem? l n ≡ some v → get_or l n d ≡ v
++get_or-of [] n v d h = absurd (omega (ap is_num h))
++get_or-of (x ∷ r) zero v d h = some-injective x v h
++get_or-of (x ∷ r) (suc n) v d h = get_or-of r n v d h
++
++-- ---- The rounds of `sequences` (as spec/format/proofs/Rounds.antt, whose lemmas are not `pub`)
++
++abbrev NoLonger : List ℕ → Read → Type 0
++NoLonger l bad = Unit {0}
++NoLonger l (got n r) = length r ≤ length l
++
++abbrev Shorter : List ℕ → Step → Type 0
++Shorter l (stop _) = Unit {0}
++Shorter l (more _ _ r) = length r < length l
++
++no_longer-cons : (b : ℕ) (l : List ℕ) (rd : Read) → NoLonger l rd → NoLonger (b ∷ l) rd
++no_longer-cons b l bad h = tt
++no_longer-cons b l (got n r) h = omega h
++
++more_length-no_longer : (sum : ℕ) (l : List ℕ) → NoLonger l (more_length sum l)
++more_length-no_longer sum [] = tt
++more_length-no_longer sum (b ∷ rest) =
++  elim (bool_cases (eqb b 255)) [
++    | inl yes_ ↦ rw yes_ (no_longer-cons b rest _ (more_length-no_longer (sum + 255) rest))
++    | inr no_ ↦ rw no_ omega
++  ]
++
++read_length-no_longer : (n : ℕ) (l : List ℕ) → NoLonger l (read_length n l)
++read_length-no_longer n l =
++  elim (bool_cases (eqb n 15)) [
++    | inl yes_ ↦ rw yes_ (more_length-no_longer 15 l)
++    | inr no_ ↦ rw no_ omega
++  ]
++
++match_part-shorter : (out : List ℕ) (offset : ℕ) (l big : List ℕ) (rd : Read) → NoLonger l rd → length l < length big →
++    Shorter big (match_part out offset rd)
++match_part-shorter out offset l big bad h lt = tt
++match_part-shorter out offset l big (got m r) h lt =
++  elim (bool_cases (leb 1 offset && leb offset (length out))) [
++    | inl yes_ ↦ rw yes_ (omega (h, lt))
++    | inr no_ ↦ rw no_ tt
++  ]
++
++after_literals-shorter : (last : Option ℕ) (out : List ℕ) (token literals : ℕ) (rem big : List ℕ) → length rem < length big →
++    Shorter big (after_literals last out token literals rem)
++after_literals-shorter last out token literals [] big lt = tt
++after_literals-shorter last out token literals (low ∷ []) big lt = tt
++after_literals-shorter last out token literals (low ∷ high ∷ r) big lt =
++  match_part-shorter out (low + 256 * high) r big (read_length (token % 16) r) (read_length-no_longer (token % 16) r) (omega lt)
++
++literals_part-shorter : (last : Option ℕ) (out : List ℕ) (token : ℕ) (rest : List ℕ) (rd : Read) → NoLonger rest rd →
++    Shorter (token ∷ rest) (literals_part last out token rd)
++literals_part-shorter last out token rest bad h = tt
++literals_part-shorter last out token rest (got count r) h =
++  elim (bool_cases (leb count (length r))) [
++    | inl yes_ ↦ rw yes_ (after_literals-shorter last (out ++ take count r) token count (drop count r) (token ∷ rest)
++        (omega (h, length-drop count r)))
++    | inr no_ ↦ rw no_ tt
++  ]
++
++step-shorter : (last : Option ℕ) (out l : List ℕ) → Shorter l (step last out l)
++step-shorter last out [] = tt
++step-shorter last out (token ∷ rest) =
++  literals_part-shorter last out token rest (read_length (token / 16) rest) (read_length-no_longer (token / 16) rest)
++
++by_step : (r : ℕ) (l : List ℕ)
++    → ((start : ℕ) (out2 src2 : List ℕ) → length src2 < r → sequences r (some start) out2 src2 ≡ sequences (suc r) (some start) out2 src2)
++    → (s : Step) → Shorter l s → length l < suc r
++    → elim s [
++        | stop result ↦ result
++        | more start out2 src2 ↦ sequences r (some start) out2 src2
++      ]
++      ≡ elim s [
++        | stop result ↦ result
++        | more start out2 src2 ↦ sequences (suc r) (some start) out2 src2
++      ]
++by_step r l ih (stop result) sh lt = refl
++by_step r l ih (more start out2 src2) sh lt = ih start out2 src2 (omega (sh, lt))
++
++more_rounds : (r : ℕ) (last : Option ℕ) (out l : List ℕ) → length l < r → sequences r last out l ≡ sequences (suc r) last out l
++more_rounds zero last out l lt = absurd (omega lt)
++more_rounds (suc r) last out l lt =
++  by_step r l (λ start out2 src2 h. more_rounds r (some start) out2 src2 h) (step last out l) (step-shorter last out l) lt
++
++enough_rounds : (r : ℕ) (last : Option ℕ) (out l : List ℕ) → length l < r → sequences r last out l ≡ sequences (suc (length l)) last out l
++enough_rounds zero last out l lt = absurd (omega lt)
++enough_rounds (suc r) last out l lt =
++  let cases : (length l < r) ⊎ (r ≡ length l) = omega in
++  elim cases [
++    | inl lt2 ↦ sym (more_rounds r last out l lt2) ∙ enough_rounds r last out l lt2
++    | inr same ↦ ap (λ n. sequences (suc n) last out l) same
++  ]
++
++-- ---- One round
++
++abbrev pub after : ℕ → Step → Option (List ℕ)
++after r (stop result) = result
++after r (more start out2 src2) = sequences r (some start) out2 src2
++
++after-elim : (r : ℕ) (s : Step) →
++    elim s [
++      | stop result ↦ result
++      | more start out2 src2 ↦ sequences r (some start) out2 src2
++    ] ≡ after r s
++after-elim r (stop result) = refl
++after-elim r (more start out2 src2) = refl
++
++pub seq-step : (r : ℕ) (last : Option ℕ) (o l : List ℕ) → sequences (suc r) last o l ≡ after r (step last o l)
++seq-step r last o l = after-elim r (step last o l)
++
++pub seq-stop : (r : ℕ) (last : Option ℕ) (o l : List ℕ) (res : Option (List ℕ)) → step last o l ≡ stop res →
++    sequences (suc r) last o l ≡ res
++seq-stop r last o l res h = seq-step r last o l ∙ ap (after r) h
++
++-- A sequence that is not the last: the rounds left are again enough.
++pub advance : (last : Option ℕ) (o l : List ℕ) (s : ℕ) (o2 l2 : List ℕ) → step last o l ≡ more s o2 l2 →
++    sequences (suc (length l)) last o l ≡ sequences (suc (length l2)) (some s) o2 l2
++advance last o l s o2 l2 h =
++  let lt : length l2 < length l = subst (Shorter l) h (step-shorter last o l) in
++  seq-step (length l) last o l ∙ ap (after (length l)) h ∙ enough_rounds (length l) (some s) o2 l2 lt
++
++-- ---- The output only grows
++
++abbrev pub FloorO : ℕ → Option (List ℕ) → Type 0
++FloorO n none = Unit {0}
++FloorO n (some res) = n ≤ length res
++
++-- At least `n` bytes come out of a step, if it is valid.
++abbrev pub Floor : ℕ → Step → Type 0
++Floor n (stop r) = FloorO n r
++Floor n (more s o2 l2) = n ≤ length o2
++
++floorO-le : (n m : ℕ) (r : Option (List ℕ)) → n ≤ m → FloorO m r → FloorO n r
++floorO-le n m none le h = tt
++floorO-le n m (some res) le h = omega (le, h)
++
++pub floor-le : (n m : ℕ) (s : Step) → n ≤ m → Floor m s → Floor n s
++floor-le n m (stop r) le h = floorO-le n m r le h
++floor-le n m (more s o2 l2) le h = omega (le, h)
++
++pub floor-none : (n : ℕ) (s : Step) → s ≡ stop none → Floor n s
++floor-none n s e = subst (Floor n) (sym e) tt
++
++pub copy_match-length : (off c : ℕ) (o : List ℕ) → length (copy_match off c o) ≡ length o + c
++copy_match-length off zero o = omega
++copy_match-length off (suc c) o =
++  let x = get_or o (length o - off) 0 in
++  let ih : length (copy_match off (suc c) o) ≡ length (o ++ [ x ]) + c = copy_match-length off c (o ++ [ x ]) in
++  omega (ih, length-append o [ x ])
++
++pub match_part-floor : (o : List ℕ) (off : ℕ) (rd : Read) (n : ℕ) →
++    ((c : ℕ) (r : List ℕ) → rd ≡ got c r → n ≤ length o + (c + 4)) → Floor n (match_part o off rd)
++match_part-floor o off bad n h = tt
++match_part-floor o off (got c r) n h =
++  let le : n ≤ length o + (c + 4) = h c r refl in
++  elim (bool_cases (leb 1 off && leb off (length o))) [
++    | inl yes_ ↦ rw yes_ (omega (le, copy_match-length off (c + 4) o))
++    | inr no_ ↦ rw no_ tt
++  ]
++
++finish-grows : (last : Option ℕ) (lits : ℕ) (o : List ℕ) → FloorO (length o) (finish last lits o)
++finish-grows none lits o = omega
++finish-grows (some st) lits o =
++  elim (bool_cases (leb 5 lits && leb (st + 12) (length o))) [
++    | inl yes_ ↦ rw yes_ omega
++    | inr no_ ↦ rw no_ tt
++  ]
++
++after_literals-grows : (last : Option ℕ) (o : List ℕ) (token lits : ℕ) (rem : List ℕ) →
++    Floor (length o) (after_literals last o token lits rem)
++after_literals-grows last o token lits [] = finish-grows last lits o
++after_literals-grows last o token lits (low ∷ []) = tt
++after_literals-grows last o token lits (low ∷ high ∷ rest) =
++  match_part-floor o (low + 256 * high) (read_length (token % 16) rest) (length o) (λ c r e. omega)
++
++pub literals_part-floor : (last : Option ℕ) (o : List ℕ) (token : ℕ) (rd : Read) (n : ℕ) →
++    ((c : ℕ) (r : List ℕ) → rd ≡ got c r → n ≤ length o + c) → Floor n (literals_part last o token rd)
++literals_part-floor last o token bad n h = tt
++literals_part-floor last o token (got c r) n h =
++  let le : n ≤ length o + c = h c r refl in
++  elim (bool_cases (leb c (length r))) [
++    | inl yes_ ↦
++        let cle : c ≤ length r = (leb-eq-true_iff c (length r)).0 yes_ in
++        rw yes_ (floor-le n (length (o ++ take c r)) (after_literals last (o ++ take c r) token c (drop c r))
++          (omega (le, length-append o (take c r), length-take_of_le c r cle))
++          (after_literals-grows last (o ++ take c r) token c (drop c r)))
++    | inr no_ ↦ rw no_ tt
++  ]
++
++step-grows : (last : Option ℕ) (o l : List ℕ) → Floor (length o) (step last o l)
++step-grows last o [] = tt
++step-grows last o (token ∷ rest) =
++  literals_part-floor last o token (read_length (token / 16) rest) (length o) (λ c r e. omega)
++
++grows-after : (r n : ℕ) (s : Step) →
++    ((st : ℕ) (o2 l2 res : List ℕ) → sequences r (some st) o2 l2 ≡ some res → length o2 ≤ length res) →
++    Floor n s → (res : List ℕ) → after r s ≡ some res → n ≤ length res
++grows-after r n (stop none) ih f res h = absurd (omega (ap is_some h))
++grows-after r n (stop (some x)) ih f res h = omega (f, ap length (some-injective x res h))
++grows-after r n (more st o2 l2) ih f res h = omega (f, ih st o2 l2 res h)
++
++pub seq-grows : (r : ℕ) (last : Option ℕ) (o l res : List ℕ) → sequences r last o l ≡ some res → length o ≤ length res
++seq-grows zero last o l res h = absurd (omega (ap is_some h))
++seq-grows (suc r) last o l res h =
++  grows-after r (length o) (step last o l) (λ st o2 l2 res2 h2. seq-grows r (some st) o2 l2 res2 h2)
++    (step-grows last o l) res (sym (seq-step r last o l) ∙ h)
++
++-- If the step gives `n` bytes or more, so does the whole block.
++pub floor-seq : (r n : ℕ) (last : Option ℕ) (o l res : List ℕ) → Floor n (step last o l) →
++    sequences (suc r) last o l ≡ some res → n ≤ length res
++floor-seq r n last o l res f h =
++  grows-after r n (step last o l) (λ st o2 l2 res2 h2. seq-grows r (some st) o2 l2 res2 h2) f res (sym (seq-step r last o l) ∙ h)
++
++-- ---- The parts of a sequence, at positions of the input
++
++pub step-at : (last : Option ℕ) (o src : List ℕ) (i token : ℕ) → get_elem? src i ≡ some token →
++    step last o (drop i src) ≡ literals_part last o token (read_length (token / 16) (drop (i + 1) src))
++step-at last o src i token et = ap (step last o) (drop_next src i et)
++
++pub lits-ok : (last : Option ℕ) (o src : List ℕ) (token lit j : ℕ) → j + lit ≤ length src →
++    literals_part last o token (got lit (drop j src))
++      ≡ after_literals last (o ++ take lit (drop j src)) token lit (drop (j + lit) src)
++lits-ok last o src token lit j le =
++  let A = after_literals last (o ++ take lit (drop j src)) token lit in
++  let c : leb lit (length (drop j src)) ≡ true = (leb-eq-true_iff lit (length (drop j src))).1 (omega (le, length-drop j src)) in
++  let e1 : literals_part last o token (got lit (drop j src)) ≡ A (drop lit (drop j src)) =
++    ap (λ b. cond b (A (drop lit (drop j src))) (stop none)) c in
++  e1 ∙ ap A (drop-drop lit j src)
++
++pub lits-short : (last : Option ℕ) (o src : List ℕ) (token lit j : ℕ) → j ≤ length src → length src < j + lit →
++    literals_part last o token (got lit (drop j src)) ≡ stop none
++lits-short last o src token lit j jle lt =
++  let A = after_literals last (o ++ take lit (drop j src)) token lit (drop lit (drop j src)) in
++  let c : leb lit (length (drop j src)) ≡ false = (leb-eq-false_iff lit (length (drop j src))).1 (omega (jle, lt, length-drop j src)) in
++  ap (λ b. cond b A (stop none)) c
++
++pub at-end : (src : List ℕ) (at : ℕ) → at ≡ length src → drop at src ≡ []
++at-end src at e = drop_of_length-le src (omega e)
++
++pub at-one : (last : Option ℕ) (o : List ℕ) (token lit : ℕ) (src : List ℕ) (at low : ℕ) → get_elem? src at ≡ some low →
++    at + 1 ≡ length src → after_literals last o token lit (drop at src) ≡ stop none
++at-one last o token lit src at low el e =
++  ap (after_literals last o token lit) (drop_next src at el ∙ ap (λ t. low ∷ t) (drop_of_length-le src (omega e)))
++
++pub at-two : (last : Option ℕ) (o : List ℕ) (token lit : ℕ) (src : List ℕ) (at low high : ℕ) → get_elem? src at ≡ some low →
++    get_elem? src (at + 1) ≡ some high →
++    after_literals last o token lit (drop at src) ≡ match_part o (low + 256 * high) (read_length (token % 16) (drop (at + 2) src))
++at-two last o token lit src at low high el eh =
++  let d1 : drop at src ≡ low ∷ drop (at + 1) src = drop_next src at el in
++  let d2 : drop (at + 1) src ≡ high ∷ drop (at + 1 + 1) src = drop_next src (at + 1) eh in
++  let e : at + 1 + 1 ≡ at + 2 = omega in
++  ap (after_literals last o token lit) (d1 ∙ ap (λ t. low ∷ t) (d2 ∙ ap (λ k. high ∷ drop k src) e))
++
++pub match-ok : (o : List ℕ) (off ml : ℕ) (r : List ℕ) → 1 ≤ off → off ≤ length o →
++    match_part o off (got ml r) ≡ more (length o) (copy_match off (ml + 4) o) r
++match-ok o off ml r a b =
++  let c1 : leb 1 off ≡ true = (leb-eq-true_iff 1 off).1 a in
++  let c2 : leb off (length o) ≡ true = (leb-eq-true_iff off (length o)).1 b in
++  let M = more (length o) (copy_match off (ml + 4) o) r in
++  ap (λ x. cond (x && leb off (length o)) M (stop none)) c1 ∙ ap (λ x. cond (true && x) M (stop none)) c2
++
++and-false : (x : Bool) → (x && false) ≡ false
++and-false true = refl
++and-false false = refl
++
++pub match-bad : (o : List ℕ) (off ml : ℕ) (r : List ℕ) → (off ≡ 0) ⊎ (length o < off) → match_part o off (got ml r) ≡ stop none
++match-bad o off ml r h =
++  let M = more (length o) (copy_match off (ml + 4) o) r in
++  let c : (leb 1 off && leb off (length o)) ≡ false =
++    elim h [
++      | inl z ↦ ap (λ x. x && leb off (length o)) ((leb-eq-false_iff 1 off).1 (omega z))
++      | inr lt ↦ ap (λ x. leb 1 off && x) ((leb-eq-false_iff off (length o)).1 lt) ∙ and-false (leb 1 off)
++    ] in
++  ap (λ x. cond x M (stop none)) c
++
++pub finish-ok : (st lits : ℕ) (o : List ℕ) → 5 ≤ lits → st + 12 ≤ length o → finish (some st) lits o ≡ some o
++finish-ok st lits o a b =
++  let c1 : leb 5 lits ≡ true = (leb-eq-true_iff 5 lits).1 a in
++  let c2 : leb (st + 12) (length o) ≡ true = (leb-eq-true_iff (st + 12) (length o)).1 b in
++  ap (λ x. cond (x && leb (st + 12) (length o)) (some o) none) c1 ∙ ap (λ x. cond (true && x) (some o) none) c2
++
++pub finish-bad : (st lits : ℕ) (o : List ℕ) → (lits < 5) ⊎ (length o < st + 12) → finish (some st) lits o ≡ none
++finish-bad st lits o h =
++  let c : (leb 5 lits && leb (st + 12) (length o)) ≡ false =
++    elim h [
++      | inl z ↦ ap (λ x. x && leb (st + 12) (length o)) ((leb-eq-false_iff 5 lits).1 z)
++      | inr lt ↦ ap (λ x. leb 5 lits && x) ((leb-eq-false_iff (st + 12) (length o)).1 lt) ∙ and-false (leb 5 lits)
++    ] in
++  ap (λ x. cond x (some o) none) c
++
++-- ---- Lengths
++
++pub more_length-ge : (sum : ℕ) (l : List ℕ) (c : ℕ) (r : List ℕ) → more_length sum l ≡ got c r → sum ≤ c
++more_length-ge sum [] c r h = absurd (omega (ap is_got h))
++more_length-ge sum (b ∷ rest) c r h =
++  elim (bool_cases (eqb b 255)) [
++    | inl yes_ ↦
++        let h2 : more_length (sum + 255) rest ≡ got c r = sym (ap (λ x. cond x (more_length (sum + 255) rest) (got (sum + b) rest)) yes_) ∙ h in
++        omega (more_length-ge (sum + 255) rest c r h2)
++    | inr no_ ↦
++        let h2 : got (sum + b) rest ≡ got c r = sym (ap (λ x. cond x (more_length (sum + 255) rest) (got (sum + b) rest)) no_) ∙ h in
++        omega (ap got_len h2)
++  ]
++
++-- One more byte of a length: at least that byte is added.
++pub more_length-cons-ge : (sum b : ℕ) (rest : List ℕ) (c : ℕ) (r : List ℕ) → more_length sum (b ∷ rest) ≡ got c r → sum + b ≤ c
++more_length-cons-ge sum b rest c r h =
++  elim (bool_cases (eqb b 255)) [
++    | inl yes_ ↦
++        let h2 : more_length (sum + 255) rest ≡ got c r = sym (ap (λ x. cond x (more_length (sum + 255) rest) (got (sum + b) rest)) yes_) ∙ h in
++        let e : b ≡ 255 = (eqb-eq-true_iff b 255).0 yes_ in
++        omega (more_length-ge (sum + 255) rest c r h2, e)
++    | inr no_ ↦
++        let h2 : got (sum + b) rest ≡ got c r = sym (ap (λ x. cond x (more_length (sum + 255) rest) (got (sum + b) rest)) no_) ∙ h in
++        omega (ap got_len h2)
++  ]
++
++pub read_length-ge : (n : ℕ) (l : List ℕ) (c : ℕ) (r : List ℕ) → n ≤ 15 → read_length n l ≡ got c r → n ≤ c
++read_length-ge n l c r small h =
++  elim (bool_cases (eqb n 15)) [
++    | inl yes_ ↦
++        let e : n ≡ 15 = (eqb-eq-true_iff n 15).0 yes_ in
++        let h2 : more_length 15 l ≡ got c r = sym (ap (λ x. cond x (more_length 15 l) (got n l)) yes_) ∙ h in
++        omega (more_length-ge 15 l c r h2, e)
++    | inr no_ ↦
++        let h2 : got n l ≡ got c r = sym (ap (λ x. cond x (more_length 15 l) (got n l)) no_) ∙ h in
++        omega (ap got_len h2)
++  ]
++
++-- ---- The loops of the helpers
++
++pub copy-lits-init : (d src : List ℕ) (op j : ℕ) → take (op + 0) d ≡ take op d ++ take 0 (drop j src)
++copy-lits-init d src op j =
++  let e : op + 0 ≡ op = omega in
++  ap (λ n. take n d) e ∙ sym (append-nil (take op d))
++
++pub copy-lits-step : (d0 d src : List ℕ) (op j k v : ℕ) → take (op + k) d ≡ take op d0 ++ take k (drop j src) →
++    op + k < length d → get_elem? src (j + k) ≡ some v →
++    take (op + (k + 1)) (set d (op + k) v) ≡ take op d0 ++ take (k + 1) (drop j src)
++copy-lits-step d0 d src op j k v inv lt ev =
++  let e1 : op + (k + 1) ≡ op + k + 1 = omega in
++  let w : take (op + k + 1) (set d (op + k) v) ≡ take (op + k) d ++ [ v ] = written_next d (op + k) v lt in
++  let t : take (k + 1) (drop j src) ≡ take k (drop j src) ++ [ v ] = take_next (drop j src) k (at-drop src j k ∙ ev) in
++  ap (λ n. take n (set d (op + k) v)) e1 ∙ w ∙ ap (λ l. l ++ [ v ]) inv ∙ append_assoc (take op d0) (take k (drop j src)) [ v ]
++    ∙ ap (λ l. take op d0 ++ l) (sym t)
++
++pub copy-match-step : (d0 d : List ℕ) (op off k count v : ℕ) →
++    copy_match off (count - k) (take (op + k) d) ≡ copy_match off count (take op d0) →
++    k < count → op + k < length d → 1 ≤ off → off ≤ op → get_elem? d (op + k - off) ≡ some v →
++    copy_match off (count - (k + 1)) (take (op + (k + 1)) (set d (op + k) v)) ≡ copy_match off count (take op d0)
++copy-match-step d0 d op off k count v inv lt room a b ev =
++  let T = take (op + k) d in
++  let m = count - (k + 1) in
++  let lT : length T ≡ op + k = length-take_of_le (op + k) d (omega room) in
++  let gv : get_or T (length T - off) 0 ≡ v =
++    ap (λ n. get_or T (n - off) 0) lT ∙ get_or-take (op + k) d (op + k - off) 0 (omega (a, b)) ∙ get_or-of d (op + k - off) v 0 ev in
++  let e1 : op + (k + 1) ≡ op + k + 1 = omega in
++  let w : take (op + (k + 1)) (set d (op + k) v) ≡ T ++ [ v ] = ap (λ n. take n (set d (op + k) v)) e1 ∙ written_next d (op + k) v room in
++  let ec : count - k ≡ suc m = omega in
++  let s1 : copy_match off m (T ++ [ v ]) ≡ copy_match off (suc m) T = ap (λ x. copy_match off m (T ++ [ x ])) (sym gv) in
++  ap (copy_match off m) w ∙ s1 ∙ ap (λ c. copy_match off c T) (sym ec) ∙ inv
++
++pub read-15 : (n : ℕ) (l : List ℕ) → n ≡ 15 → read_length n l ≡ more_length 15 l
++read-15 n l e = ap (λ m. read_length m l) e
++
++pub more-255 : (src : List ℕ) (s j b : ℕ) → get_elem? src j ≡ some b → b ≡ 255 →
++    more_length s (drop j src) ≡ more_length (s + b) (drop (j + 1) src)
++more-255 src s j b eb e =
++  let rest = drop (j + 1) src in
++  let c : eqb b 255 ≡ true = (eqb-eq-true_iff b 255).1 e in
++  let e2 : s + 255 ≡ s + b = omega e in
++  ap (more_length s) (drop_next src j eb) ∙ ap (λ x. cond x (more_length (s + 255) rest) (got (s + b) rest)) c
++    ∙ ap (λ t. more_length t rest) e2
++
++pub more-end : (src : List ℕ) (s j b : ℕ) → get_elem? src j ≡ some b → b ≢ 255 →
++    more_length s (drop j src) ≡ got (s + b) (drop (j + 1) src)
++more-end src s j b eb ne =
++  let rest = drop (j + 1) src in
++  let c : eqb b 255 ≡ false = (eqb-eq-false_iff b 255).1 ne in
++  ap (more_length s) (drop_next src j eb) ∙ ap (λ x. cond x (more_length (s + 255) rest) (got (s + b) rest)) c
++
++pub more-at-ge : (src : List ℕ) (s j b c : ℕ) (r : List ℕ) → get_elem? src j ≡ some b → more_length s (drop j src) ≡ got c r → s + b ≤ c
++more-at-ge src s j b c r eb h = more_length-cons-ge s b (drop (j + 1) src) c r (ap (more_length s) (sym (drop_next src j eb)) ∙ h)
++
++-- ---- The decoder's results
++
++pub step-lits : (last : Option ℕ) (o src : List ℕ) (i token lit j : ℕ) → get_elem? src i ≡ some token →
++    read_length (token / 16) (drop (i + 1) src) ≡ got lit (drop j src) → j + lit ≤ length src →
++    step last o (drop i src) ≡ after_literals last (o ++ take lit (drop j src)) token lit (drop (j + lit) src)
++step-lits last o src i token lit j et er le =
++  step-at last o src i token et ∙ ap (literals_part last o token) er ∙ lits-ok last o src token lit j le
++
++pub err-floor : (src dstn : List ℕ) (last : Option ℕ) (o l : List ℕ) → decode src ≡ sequences (suc (length l)) last o l →
++    Floor (length dstn + 1) (step last o l) → (out : List ℕ) → decode src ≡ some out → length dstn < length out
++err-floor src dstn last o l inv f out h = omega (floor-seq (length l) (length dstn + 1) last o l out f (sym inv ∙ h))
++
++pub ok-stop : (src : List ℕ) (last : Option ℕ) (o l res : List ℕ) → decode src ≡ sequences (suc (length l)) last o l →
++    step last o l ≡ stop (some res) → decode src ≡ some res
++ok-stop src last o l res inv e = inv ∙ seq-stop (length l) last o l (some res) e
+diff --git a/lz4_port/src/lib.rt b/lz4_port/src/lib.rt
+new file mode 100644
+index 0000000..2e8bbec
+--- /dev/null
++++ b/lz4_port/src/lib.rt
+@@ -0,0 +1,128 @@
++//! The port of `LZ4_decompress_safe` (lz4 v1.11.1, lib/lz4.c): decode one LZ4 block, `src`, into `dst`.
++//! It follows the reference model (spec/format/specs/Ref.antt) one sequence at a time: a token, the literal count, the
++//! literals, then either the end of the block or an offset, the match length and the match, copied one byte at a time.
++//! The original's wild copies and fast paths are left out; their checks against the capacity are kept as early `Err`s.
++#![targets("x86_64-linux")]
++#![total]
++
++ghost { use Rattle.reference.specs.Contract as spec };
++ghost { use Rattle.reference.specs.Ref as reference };
++
++pub fn decode(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
++    ensures { spec.Decodes src.now dst.new result }
++{
++    let n = src.len();
++    let cap = dst.len();
++    let mut i: usize = 0;
++    let mut op: usize = 0;
++    let mut last: Option<usize> = None;
++    while i < n {
++        let token = src[i];
++        // The literal count, and the literals.
++        let read = read_len(src, i + 1, (token / 16) as usize, cap - op);
++        let (lit, j) = match read {
++            Some(p) => p,
++            None => return Err(()),
++        };
++        if lit > n - j {
++            return Err(());
++        }
++        copy_literals(src, j, dst, op, lit);
++        let op2 = op + lit;
++        let at = j + lit;
++        // The end of the block: the end-of-block rules hold if there was a match.
++        if at == n {
++            match last {
++                None => return Ok(op2),
++                Some(start) => {
++                    if lit >= 5 && op2 >= 12 && start <= op2 - 12 {
++                        return Ok(op2);
++                    }
++                    return Err(());
++                }
++            }
++        }
++        if at + 1 == n {
++            return Err(());
++        }
++        // The offset, the match length, and the match.
++        let offset = src[at] as usize + 256 * (src[at + 1] as usize);
++        let read2 = read_len(src, at + 2, (token % 16) as usize, cap - op2);
++        let (ml, k) = match read2 {
++            Some(p) => p,
++            None => return Err(()),
++        };
++        if offset == 0 || offset > op2 {
++            return Err(());
++        }
++        if ml + 4 > cap - op2 {
++            return Err(());
++        }
++        copy_match(dst, op2, offset, ml + 4);
++        last = Some(op2);
++        op = op2 + ml + 4;
++        i = k;
++    }
++    Err(())
++}
++
++/// A length whose first part is `n` (4 bits), and the position after it. `None` if a byte is missing, or if the length
++/// is more than `limit` (where the caller has no room for it).
++fn read_len(src: &[u8], i: usize, n: usize, limit: usize) -> Option<(usize, usize)>
++    requires { i ≤ length src.now }
++    requires small { n < 16 }
++    ensures ok {
++        (len j : ℕ) → result ≡ Some (len, j) →
++        (reference.read_length n (drop i src.now) ≡ reference.got len (drop j src.now)) × (i ≤ j) × (j ≤ length src.now) × (len ≤ limit)
++    }
++    ensures fail { result ≡ None → (c : ℕ) (r : List ℕ) → reference.read_length n (drop i src.now) ≡ reference.got c r → limit < c }
++{
++    if n > limit {
++        return None;
++    }
++    if n != 15 {
++        return Some((n, i));
++    }
++    let mut sum: usize = 15;
++    let mut j: usize = i;
++    while j < src.len() {
++        let b = src[j] as usize;
++        j += 1;
++        if b > limit - sum {
++            return None;
++        }
++        sum += b;
++        if b != 255 {
++            return Some((sum, j));
++        }
++    }
++    None
++}
++
++/// `count` literals from `src` at `j` to `dst` at `op`.
++fn copy_literals(src: &[u8], j: usize, dst: &mut [u8], op: usize, count: usize)
++    requires { j + count ≤ length src.now }
++    requires room { op + count ≤ length dst.old }
++    ensures { take (op + count) dst.new ≡ take op dst.old ++ take count (drop j src.now) }
++    ensures same_length { length dst.new ≡ length dst.old }
++{
++    let mut k: usize = 0;
++    while k < count {
++        dst[op + k] = src[j + k];
++        k += 1;
++    }
++}
++
++/// A match of `count` bytes at `op`, each copied from `offset` bytes back, one at a time (it may overlap itself).
++fn copy_match(dst: &mut [u8], op: usize, offset: usize, count: usize)
++    requires { 1 ≤ offset × offset ≤ op }
++    requires room { op + count ≤ length dst.old }
++    ensures { take (op + count) dst.new ≡ reference.copy_match offset count (take op dst.old) }
++    ensures same_length { length dst.new ≡ length dst.old }
++{
++    let mut k: usize = 0;
++    while k < count {
++        dst[op + k] = dst[op + k - offset];
++        k += 1;
++    }
++}
+diff --git a/maracas.toml b/maracas.toml
+new file mode 100644
+index 0000000..d1d19a1
+--- /dev/null
++++ b/maracas.toml
+@@ -0,0 +1,61 @@
++# Read from the base commit by `maracas check`, never from the change under review. See docs/CONFIG.md.
++[gate]
++base = "main"
++links = ["third_party"]   # the gate's own Rattle checkout, linked into each tree it builds
++
++[spec]
++paths = ["spec/**"]
++lock  = "spec/SPEC.lock"
++
++[paths]
++editable  = ["lz4_port/src/*.rt", "lz4_port/proofs/*.antt"]
++protected = ["spec/**", "driver/**", "maracas.toml", "MODULE.bazel", "lz4_port/BUILD.bazel", ".maracas/decisions/**"]
++
++[proof]
++backend = "rattle"
++targets = ["//spec/api", "//driver"]
++verdict = "driver/driver.verdict"
++artifact = "driver/driver"   # the batch driver, for `maracas diff` in the evidence step
++scan = ["lz4_port/**"]
++
++[policy]
++no_recursion = { crate = "lz4_port" }
++deps_allowlist = { crate = "lz4_port", allow = ["reference"] }
++
++# `maracas diff`: the original vs the port's proved driver (docs/DIFF.md). Proposed by P1, checked in P4.
++[diff]
++seeds = [1, "fresh"]
++inputs = 1000000
++ci_inputs = 200000
++nightly_inputs = 10000000
++
++classifier = "python3 .maracas/port/lz4/p4/classify.py {in} {orig} {out}"
++
++[diff.original]
++adapter = "cshim"
++sources = ["lib/lz4.c"]
++include = ["lib"]
++headers = ["limits.h", "lz4.h"]
++cflags = ["-O2", "-g", "-std=c99"]
++call = "(len > (size_t)INT_MAX) ? -1 : LZ4_decompress_safe((const char *)src, (char *)dst, (int)len, (int)(cap > (size_t)INT_MAX ? INT_MAX : cap))"
++ok = "r >= 0"
++n = "(size_t)r"
++
++
++[diff.port]
++adapter = "batch"
++run = "{artifact} batch {in} {out}"
++bazel_target = "//driver"
++bazel_output = "driver/driver"
++
++# On every change, after the proof: the CI diff on the proved driver (gate evidence; docs/CONFIG.md).
++[evidence]
++name = "diff"
++run = "python3 -m maracas diff --ci --port {artifact} --seed {seed} --out {out}"
++seeds = [1, "fresh"]
++pass = "undeclared == 0"
++
++[diff.allow.empty_block_nibble_at_zero_cap]
++kind = "orig_reject_port_accept"
++class = "empty-block-nibble-at-zero-capacity"
++decision = "lz4-div-0-empty-block-nibble-at-zero-cap"
+diff --git a/spec/SPEC.lock b/spec/SPEC.lock
+new file mode 100644
+index 0000000..1df7a35
+--- /dev/null
++++ b/spec/SPEC.lock
+@@ -0,0 +1,12 @@
++98fbd1980c9445ed823246f67b3026d035517bf05899125137c95036658e6dc5  spec/api/BUILD.bazel
++2424b0c1ff7beb7598c10cd1ad5c12ba502e3e56764f34bdae0fcb9377bf81a4  spec/api/proofs/Lib.antt
++ce6aada55bbc576ae2649eaa0ee6a51a9bad5b2c9b09ebd0b3a1c607b0698f72  spec/api/src/lib.rt
++9cb828742d4106264b53c1982747c371097267e2e9e4f49fecd67c94cf5d46d7  spec/format/BUILD.bazel
++af685dc780fbf998305cc3bd530dcb640d165f2f080d32c2c89da53c7603d5a5  spec/format/proofs/Contract.antt
++ef716aa3eabee99219874a33afe36433118c2b65415ae7b204d2ead763424b29  spec/format/proofs/Examples.antt
++c92fd92fe2be770848b4f83d071efe099298549706ace1ef72d94d9cd8f69927  spec/format/proofs/Lib.antt
++9f5e3da38da8cf8e7d1e7e70cad14579ce8ea59860baf689a5f5fe61ecf6b90d  spec/format/proofs/Rounds.antt
++fdb1ffd7e3ee2397dc5ca8e873dff745f232e314d1fbe74fad2a7e165ede5f62  spec/format/specs/Contract.antt
++4089ce56838e57eaeb8ed2af7642a62b8fec3d794ec50c7701c6555db033bb6f  spec/format/specs/Lib.antt
++2cc8c62ce4e8c8d5e84ee6f84575fdf654fa8d61e4d7b6a4a3d35892d0d70aeb  spec/format/specs/Ref.antt
++953caf3cdafbe4dc80099142dbba691d4a2836b82bf3cd03e5f5d42969376983  spec/format/src/lib.rt
+diff --git a/spec/api/BUILD.bazel b/spec/api/BUILD.bazel
+new file mode 100644
+index 0000000..09b1b0e
+--- /dev/null
++++ b/spec/api/BUILD.bazel
+@@ -0,0 +1,11 @@
++# The contract every version of the implementation must prove. Human-owned: hash-pinned in spec/SPEC.lock.
++load("@rattle//bazel:rules.bzl", "rattle_library")
++
++rattle_library(
++    name = "api",
++    deps = [
++        "//lz4_port",
++        "//spec/format:reference",
++        "@rattle//library/std",
++    ],
++)
+diff --git a/spec/api/proofs/Lib.antt b/spec/api/proofs/Lib.antt
+new file mode 100644
+index 0000000..f363983
+--- /dev/null
++++ b/spec/api/proofs/Lib.antt
+@@ -0,0 +1,4 @@
++from RattleGenerated.Prelude use ThisTarget
++mod proofs ⦃this_target : ThisTarget⦄ where
++
++pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+diff --git a/spec/api/src/lib.rt b/spec/api/src/lib.rt
+new file mode 100644
+index 0000000..6ee20f0
+--- /dev/null
++++ b/spec/api/src/lib.rt
+@@ -0,0 +1,15 @@
++//! The port of `LZ4_decompress_safe` (lz4 v1.11.1, lib/lz4.c): decode one LZ4 block, `src`, into `dst`.
++//! The capacity is `dst.len()`. `Ok(n)`: the block is valid and its output is the first `n` bytes of `dst`.
++//! `Err(())`: the block is invalid (doc/lz4_Block_format.md, with its end-of-block rules enforced and offset 0 invalid),
++//! or its output is longer than `dst`; `dst` then holds unspecified bytes. The original's -1, -2 and -3 are all `Err`.
++//! Contract: spec/format/specs/Contract.antt, reference: spec/format/specs/Ref.antt. The gate proves `lz4_port` meets it.
++#![targets("x86_64-linux")]
++#![total]
++
++ghost { use Rattle.reference.specs.Contract as spec };
++
++pub fn decode(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
++    ensures { spec.Decodes src.now dst.new result }
++{
++    lz4_port::decode(src, dst)
++}
+diff --git a/spec/format/BUILD.bazel b/spec/format/BUILD.bazel
+new file mode 100644
+index 0000000..729e7b6
+--- /dev/null
++++ b/spec/format/BUILD.bazel
+@@ -0,0 +1,7 @@
++# The reference model and the contract (specs/), and the checks of the contract itself (proofs/). Human-owned: hash-pinned.
++load("@rattle//bazel:rules.bzl", "rattle_library")
++
++rattle_library(
++    name = "reference",
++    deps = ["@rattle//library/std"],
++)
+diff --git a/spec/format/proofs/Contract.antt b/spec/format/proofs/Contract.antt
+new file mode 100644
+index 0000000..8e6f021
+--- /dev/null
++++ b/spec/format/proofs/Contract.antt
+@@ -0,0 +1,107 @@
++-- Checks of the contract of `LZ4_decompress_safe`: it leaves an implementation no choice, and each useless or
++-- quirk-following behavior breaks it. `determined` does not mention the reference: it holds for any `decode`.
++-- Each refutation below names a block, a buffer and a result that a wrong decoder would give, and shows that the
++-- contract refuses it. Bytes are written in decimal: 97 is 'a', 98 is 'b'.
++
++from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
++from RattleGenerated.Prelude use Err, Ok, Result, ⊤
++from Rattle.reference.specs.Contract use Decodes
++from Rattle.reference.specs.Ref use decode
++from native.List use get_or, length, length-take_of_le, take
++from std.List use List, [], ◌∷◌
++from std.Option use Option, none, some, some-injective
++from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
++
++-- Two results that meet the contract, for buffers of one length, agree: the same `Ok n` and the same first n bytes, or both `Err`.
++abbrev pub Same : Result ℕ ⊤ → List ℕ → Result ℕ ⊤ → List ℕ → Type 0
++Same (Ok n) d (Ok m) e = (n ≡ m) × (take n d ≡ take m e)
++Same (Ok n) d (Err b) e = ⊥
++Same (Err a) d (Ok m) e = ⊥
++Same (Err a) d (Err b) e = ⊤
++
++pub determined : (src d e : List ℕ) (r s : Result ℕ ⊤) → length d ≡ length e →
++    Decodes src d r → Decodes src e s → Same r d s e
++determined src d e (Ok n) (Ok m) len h k =
++  let p : take n d ≡ take m e = some-injective (take n d) (take m e) (sym h.1 ∙ k.1) in
++  (sym (length-take_of_le n d h.0) ∙ ap length p ∙ length-take_of_le m e k.0, p)
++determined src d e (Ok n) (Err b) len h k =
++  let lt : length e < length (take n d) = k (take n d) h.1 in
++  absurd (omega (lt, length-take_of_le n d h.0, h.0, len))
++determined src d e (Err a) (Ok m) len h k =
++  let lt : length d < length (take m e) = h (take m e) k.1 in
++  absurd (omega (lt, length-take_of_le m e k.0, k.0, len))
++determined src d e (Err a) (Err b) len h k = tt
++
++abbrev is_some : Option (List ℕ) → ℕ
++is_some none = 0
++is_some (some _) = 1
++
++-- Always `Err`: the block `00` is the empty output, which fits in any buffer.
++pub always_err : ¬ (Decodes [ 0 ] [] (Err tt))
++always_err h = absurd (omega (h [] refl))
++
++-- Always `Ok 0`: the block `10 61` (one literal, 'a') decodes to one byte.
++pub ok_zero : ¬ (Decodes [ 16, 97 ] [ 0 ] (Ok 0))
++ok_zero h =
++  let p : some [ 97 ] ≡ some [] = sym refl ∙ h.1 in
++  let n : 1 ≡ 0 = ap length (some-injective [ 97 ] [] p) in
++  absurd (omega n)
++
++-- Only the first sequence looked at: 'a', then a match (offset 1, length 4) and 8 literals 'b' is 13 bytes, not 'a'.
++pub first_sequence_only : ¬ (Decodes [ 16, 97, 1, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97 ] (Ok 1))
++first_sequence_only h =
++  let p = some-injective _ _ (sym refl ∙ h.1) in
++  let n : 13 ≡ 1 = ap length p in
++  absurd (omega n)
++
++-- A match copied from bytes not yet written (no overlap): offset 1, length 4 after 'a' gives 'aaaa', not zeros.
++pub no_overlap : ¬ (Decodes [ 16, 97, 1, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97, 0, 0, 0, 0, 98, 98, 98, 98, 98, 98, 98, 98 ] (Ok 13))
++no_overlap h =
++  let p = some-injective _ _ (sym refl ∙ h.1) in
++  let n : 97 ≡ 0 = ap (λ l. get_or l 2 0) p in
++  absurd (omega n)
++
++-- Trailing bytes ignored: `10 61 00` has a byte after the last literals, which starts an offset that is cut short.
++pub trailing_ignored : ¬ (Decodes [ 16, 97, 0 ] [ 97 ] (Ok 1))
++trailing_ignored h =
++  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
++  absurd (omega n)
++
++-- Truncated literals accepted: `20 61` promises 2 literals and has 1.
++pub truncated_literals : ¬ (Decodes [ 32, 97 ] [ 97 ] (Ok 1))
++truncated_literals h =
++  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
++  absurd (omega n)
++
++-- Quirk offset-zero-zero-fill: the original writes zeros for offset 0. The format calls it invalid, and so does the contract.
++pub offset_zero : ¬ (Decodes [ 16, 97, 0, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97, 0, 0, 0, 0, 98, 98, 98, 98, 98, 98, 98, 98 ] (Ok 13))
++offset_zero h =
++  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
++  absurd (omega n)
++
++-- An offset past the start of the output (2, after 1 byte) is invalid (the original's -3).
++pub offset_past_start : ¬ (Decodes [ 16, 97, 2, 0, 128, 98, 98, 98, 98, 98, 98, 98, 98 ] [ 97, 0, 97, 0, 97, 98, 98, 98, 98, 98, 98, 98, 98 ] (Ok 13))
++offset_past_start h =
++  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
++  absurd (omega n)
++
++-- Quirk last-literals-rule-not-enforced: 'a', a match of 8, then only 4 literals. Rule 2 asks for 5, so it is invalid,
++-- although the last match starts 12 bytes before the end (rule 3 holds).
++pub last_literals_rule : ¬ (Decodes [ 20, 97, 1, 0, 64, 98, 98, 98, 98 ] [ 97, 97, 97, 97, 97, 97, 97, 97, 97, 98, 98, 98, 98 ] (Ok 13))
++last_literals_rule h =
++  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
++  absurd (omega n)
++
++-- Quirk end-rule-checked-against-capacity: 'a', a match of 4, then 5 literals is 10 bytes, and the last match starts
++-- 9 bytes before the end. Rule 3 asks for 12, so it is invalid, even in a buffer of 26 bytes (where the original
++-- accepts it).
++pub match_too_late : ¬ (Decodes [ 16, 97, 1, 0, 80, 98, 98, 98, 98, 98 ]
++    [ 97, 97, 97, 97, 97, 98, 98, 98, 98, 98, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ] (Ok 10))
++match_too_late h =
++  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
++  absurd (omega n)
++
++-- Quirk empty-block-nibble-at-zero-capacity: the original rejects `0f` when the capacity is 0. Its low 4 bits are
++-- ignored, so it is the empty output, and `Err` is refused even for an empty buffer.
++pub nibble_at_zero_capacity : ¬ (Decodes [ 15 ] [] (Err tt))
++nibble_at_zero_capacity h = absurd (omega (h [] refl))
+diff --git a/spec/format/proofs/Lib.antt b/spec/format/proofs/Lib.antt
+new file mode 100644
+index 0000000..b397aa7
+--- /dev/null
++++ b/spec/format/proofs/Lib.antt
+@@ -0,0 +1,5 @@
++-- Checks of the reference and the contract: worked examples, the round limit never decides, the contract leaves no
++-- choice, and each useless or quirk-following behavior breaks it.
++mod Contract
++mod Examples
++mod Rounds
+diff --git a/spec/format/specs/Contract.antt b/spec/format/specs/Contract.antt
+new file mode 100644
+index 0000000..03693b8
+--- /dev/null
++++ b/spec/format/specs/Contract.antt
+@@ -0,0 +1,22 @@
++-- The contract of the port of `LZ4_decompress_safe(src, dst, compressedSize, dstCapacity)`: `decode(src, dst)`, where
++-- `src` is the whole block (compressedSize = its length) and the capacity is the length of `dst`. The template's shape,
++-- unchanged. `decode` here is the reference model of specs/Ref.antt.
++-- `Ok n` only if the block is valid and its output fits in `dst` (n ≤ capacity), and then `dst` starts with exactly
++--   that output. Bytes of `dst` after the first n may hold anything (the original also writes past n).
++-- `Err` only if the block is invalid or its output is longer than `dst`. After `Err`, `dst` may hold anything.
++-- The original's error codes (-1, -2, -3) are all `Err` (quirk error-code-depends-on-path-and-capacity).
++
++from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
++from RattleGenerated.Prelude use Err, Ok, Result, ⊤
++from Rattle.reference.specs.Ref use decode
++from native.List use length, take
++from std.List use List
++from std.Option use some
++from std.Path use ◌≡◌
++
++abbrev pub Decodes : (src dst : List ℕ) → Result ℕ ⊤ → Type 0
++Decodes src dst result =
++  elim result [
++    | Ok n ↦ (n ≤ length dst) × (decode src ≡ some (take n dst))
++    | Err _ ↦ (out : List ℕ) → decode src ≡ some out → length dst < length out
++  ]
+diff --git a/spec/format/specs/Lib.antt b/spec/format/specs/Lib.antt
+new file mode 100644
+index 0000000..e663f86
+--- /dev/null
++++ b/spec/format/specs/Lib.antt
+@@ -0,0 +1,3 @@
++-- The reference model of LZ4_decompress_safe (Ref) and the contract (Contract). Human-owned, hash-pinned in spec/SPEC.lock.
++pub mod Ref
++pub mod Contract
+diff --git a/spec/format/specs/Ref.antt b/spec/format/specs/Ref.antt
+new file mode 100644
+index 0000000..685dad3
+--- /dev/null
++++ b/spec/format/specs/Ref.antt
+@@ -0,0 +1,95 @@
++-- The reference model of `LZ4_decompress_safe` (lz4 v1.11.1): what one LZ4 block decodes to, or `none` if the block is
++-- invalid. It follows doc/lz4_Block_format.md, with the three end-of-block rules as validity rules (the human chose
++-- "follow-format" for every quirk; see .maracas/port/lz4/p2/CONTRACT.md). Bytes are numbers 0..255. No capacity appears
++-- here: the contract (Contract.antt) compares the length of this output with the size of the output buffer.
++--
++-- A block is a list of sequences. Each sequence is
++--   a token byte: high 4 bits = number of literals, low 4 bits = match length - 4,
++--   more length bytes if the literal count is 15,
++--   the literals themselves,
++--   then, unless the block ends right after the literals, a 2-byte little-endian offset and
++--   more length bytes if the low 4 bits are 15.
++-- A length of 15 goes on: add each next byte, and stop after the first byte that is not 255.
++-- A match copies `match length` bytes, one at a time, each from `offset` bytes back in the output (so it may overlap
++-- the bytes it is writing).
++--
++-- The block is valid exactly when:
++--   - every sequence is complete (no length byte, literal or offset byte is missing),
++--   - every offset is between 1 and the number of bytes written so far (offset 0 is invalid),
++--   - the block ends right after the literals of a sequence (its low 4 bits are then ignored), with no bytes after it,
++--   - if the block has any match: the last sequence has at least 5 literals (rule 2), and the last match starts at
++--     least 12 bytes before the end of the output (rule 3).
++-- The empty input is invalid; the 1-byte block `00` (and any 1-byte token with 0 literals) is the empty output.
++
++from native.Bool use eqb, leb
++from native.List use drop, get_or, length, take
++from std.Bool use Bool, cond, ◌&&◌
++from std.List use List, [], ◌++◌, ◌∷◌
++from std.Option use Option, none, some
++from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌
++
++-- A length read from the input, with the input left after it, or `bad` if the input ended too soon.
++pub data Read : Type 0 where
++  bad : Read
++  got : ℕ → List ℕ → Read
++
++-- The rest of a length that reached 15: `sum` plus the next bytes, up to and including the first byte that is not 255.
++abbrev pub more_length : ℕ → List ℕ → Read
++more_length sum [] = bad
++more_length sum (b ∷ rest) = cond (eqb b 255) (more_length (sum + 255) rest) (got (sum + b) rest)
++
++-- A length whose first part is the 4-bit `n` (from the token).
++abbrev pub read_length : ℕ → List ℕ → Read
++read_length n rest = cond (eqb n 15) (more_length 15 rest) (got n rest)
++
++-- `count` bytes appended to `out`, each a copy of the byte `offset` places before the end (so the copy may overlap).
++abbrev pub copy_match : ℕ → ℕ → List ℕ → List ℕ
++copy_match offset zero out = out
++copy_match offset (suc count) out = copy_match offset count (out ++ [ get_or out (length out - offset) 0 ])
++
++-- What one sequence does: the block ends (with its output, or `none` if invalid), or there is another sequence.
++pub data Step : Type 0 where
++  stop : Option (List ℕ) → Step
++  -- The start of the last match, the output so far, the input left.
++  more : ℕ → List ℕ → List ℕ → Step
++
++-- The end of the block, after the last sequence's `literals` literals. `last` is the start of the last match, if any.
++abbrev pub finish : Option ℕ → ℕ → List ℕ → Option (List ℕ)
++finish none literals out = some out
++finish (some start) literals out = cond (leb 5 literals && leb (start + 12) (length out)) (some out) none
++
++-- The match of a sequence, after its offset: check the offset, then copy.
++abbrev pub match_part : List ℕ → ℕ → Read → Step
++match_part out offset bad = stop none
++match_part out offset (got length_bits rest) =
++  cond (leb 1 offset && leb offset (length out)) (more (length out) (copy_match offset (length_bits + 4) out) rest) (stop none)
++
++-- After the literals: the block ends here, or an offset (2 bytes, low byte first) and the match follow.
++abbrev pub after_literals : Option ℕ → List ℕ → ℕ → ℕ → List ℕ → Step
++after_literals last out token literals [] = stop (finish last literals out)
++after_literals last out token literals (low ∷ []) = stop none
++after_literals last out token literals (low ∷ high ∷ rest) = match_part out (low + 256 * high) (read_length (token % 16) rest)
++
++-- After the token and the literal count: take the literals, which must all be there.
++abbrev pub literals_part : Option ℕ → List ℕ → ℕ → Read → Step
++literals_part last out token bad = stop none
++literals_part last out token (got count rest) =
++  cond (leb count (length rest)) (after_literals last (out ++ take count rest) token count (drop count rest)) (stop none)
++
++-- One sequence, from its token. An input that ends where a token is due is invalid.
++abbrev pub step : Option ℕ → List ℕ → List ℕ → Step
++step last out [] = stop none
++step last out (token ∷ rest) = literals_part last out token (read_length (token / 16) rest)
++
++-- The sequences, at most `rounds` of them. Each sequence takes at least its token byte from the input, so
++-- `length src + 1` rounds are always enough, and running out (`zero`) is never reached from `decode`.
++abbrev pub sequences : ℕ → Option ℕ → List ℕ → List ℕ → Option (List ℕ)
++sequences zero last out src = none
++sequences (suc rounds) last out src =
++  elim (step last out src) [
++    | stop result ↦ result
++    | more start out2 src2 ↦ sequences rounds (some start) out2 src2
++  ]
++
++abbrev pub decode : List ℕ → Option (List ℕ)
++decode src = sequences (suc (length src)) none [] src
+diff --git a/spec/format/src/lib.rt b/spec/format/src/lib.rt
+new file mode 100644
+index 0000000..7ea33dc
+--- /dev/null
++++ b/spec/format/src/lib.rt
+@@ -0,0 +1,2 @@
++//! The reference model, in `specs/Ref.antt`, and the contract, in `specs/Contract.antt`. This crate has no code.
++#![targets("x86_64-linux")]
+-- 
+2.43.0
+

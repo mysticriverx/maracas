@@ -1,0 +1,4 @@
+-- The reference model (Ref), the contracts (Contract), and the round-trip lemmas (Round). Human-owned, hash-pinned in spec/SPEC.lock.
+pub mod Ref
+pub mod Contract
+pub mod Round

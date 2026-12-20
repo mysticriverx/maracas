@@ -1,0 +1,33 @@
+{
+  "generated_by": "maracas diff",
+  "label": "p4-0",
+  "date_utc": "2026-12-20T16:29:00Z",
+  "seeds": {
+    "1": {
+      "inputs": 1000000,
+      "shards": 50
+    },
+    "1247659102": {
+      "inputs": 1000000,
+      "shards": 50
+    }
+  },
+  "inputs": 2000000,
+  "records": 2655658,
+  "by_input_kind": {
+    "random": 2000000
+  },
+  "outcomes": {
+    "agree_reject": 2307313,
+    "agree_accept": 348345
+  },
+  "declared": {},
+  "undeclared_by_class": {},
+  "undeclared": 0,
+  "diffs": 0,
+  "counterexamples": [],
+  "undeclared_examples": [],
+  "allow": {},
+  "seconds": 3.3,
+  "workers": 32
+}

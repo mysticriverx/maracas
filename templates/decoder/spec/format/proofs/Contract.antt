@@ -1,0 +1,65 @@
+-- TEMPLATE decoder. The contract leaves an implementation no choice, and each useless behavior breaks it.
+-- `determined` does not mention the reference: it holds for any `decode`. Change only the refutations' inputs.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.reference.specs.Contract use Decodes
+from Rattle.reference.specs.Ref use decode
+from native.List use get_or, length, length-take_of_le, take
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Two results that meet the contract, for buffers of one length, agree: the same `Ok n` and the same first n bytes, or both `Err`.
+abbrev pub Same : Result ℕ ⊤ → List ℕ → Result ℕ ⊤ → List ℕ → Type 0
+Same (Ok n) d (Ok m) e = (n ≡ m) × (take n d ≡ take m e)
+Same (Ok n) d (Err b) e = ⊥
+Same (Err a) d (Ok m) e = ⊥
+Same (Err a) d (Err b) e = ⊤
+
+pub determined : (src d e : List ℕ) (r s : Result ℕ ⊤) → length d ≡ length e →
+    Decodes src d r → Decodes src e s → Same r d s e
+determined src d e (Ok n) (Ok m) len h k =
+  let p : take n d ≡ take m e = some-injective (take n d) (take m e) (sym h.1 ∙ k.1) in
+  (sym (length-take_of_le n d h.0) ∙ ap length p ∙ length-take_of_le m e k.0, p)
+determined src d e (Ok n) (Err b) len h k =
+  let lt : length e < length (take n d) = k (take n d) h.1 in
+  absurd (omega (lt, length-take_of_le n d h.0, h.0, len))
+determined src d e (Err a) (Ok m) len h k =
+  let lt : length d < length (take m e) = h (take m e) k.1 in
+  absurd (omega (lt, length-take_of_le m e k.0, k.0, len))
+determined src d e (Err a) (Err b) len h k = tt
+
+abbrev is_some : Option (List ℕ) → ℕ
+is_some none = 0
+is_some (some _) = 1
+
+-- Always `Err`: the empty input decodes to nothing, which fits in any buffer.
+pub always_err : ¬ (Decodes [] [] (Err tt))
+always_err h = absurd (omega (h [] refl))
+
+-- Always `Ok 0`: "61" decodes to one byte, 0x61.
+pub ok_zero : ¬ (Decodes [ 54, 49 ] [ 0 ] (Ok 0))
+ok_zero h =
+  let p : some [ 97 ] ≡ some [] = sym refl ∙ h.1 in
+  let n : 1 ≡ 0 = ap length (some-injective [ 97 ] [] p) in
+  absurd (omega n)
+
+-- Digits swapped (low digit first): "61" is 0x61, not 0x16.
+pub swapped : ¬ (Decodes [ 54, 49 ] [ 22 ] (Ok 1))
+swapped h =
+  let p = some-injective _ _ (sym refl ∙ h.1) in
+  let n : 97 ≡ 22 = ap (λ l. get_or l 0 0) p in
+  absurd (omega n)
+
+-- An odd last digit dropped: "616" is invalid.
+pub odd_ok : ¬ (Decodes [ 54, 49, 54 ] [ 97 ] (Ok 1))
+odd_ok h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Any byte taken as a digit: "6g" is invalid.
+pub lax_digits : ¬ (Decodes [ 54, 103 ] [ 0 ] (Ok 1))
+lax_digits h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)

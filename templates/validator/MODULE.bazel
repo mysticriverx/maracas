@@ -1,0 +1,9 @@
+"""A Maracas contract template: validator. Rattle comes from a checkout linked at third_party/rattle."""
+
+module(name = "maracas_template")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "third_party/rattle/rattle",  # a checkout of github.com/anthropics/rattle, built from source
+)

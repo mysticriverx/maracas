@@ -1,0 +1,7 @@
+# The contract every version of clamp must prove. Human-owned: hash-pinned in spec/SPEC.lock.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "api",
+    deps = ["//clamp"],
+)

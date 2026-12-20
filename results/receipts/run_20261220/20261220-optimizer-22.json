@@ -1,0 +1,99 @@
+{
+  "id": "20261220-optimizer-22",
+  "branch": "cand/20261220/optimizer-22",
+  "commit": "8ec80e200361b15c51cd9a48e65ee8bf5d6c5c1d",
+  "parent_commit": "7ca63f9a8a0ee6b6125c41f673fcbc7e7d6da02f",
+  "gate_commit": "e622dd7669ba2b0d9f02be764b4b27aeb42f4eda",
+  "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "spec_sha256": "bcd2352ca4ae2d8ed807b3fc0d3377bc5543f17cd3fc36070f1fc1bec1fd3ab8",
+  "checks": [
+    {
+      "name": "spec_lock",
+      "pass": true,
+      "detail": "10 files match the base's lock (sha256 of lock bcd2352ca4ae2d8e)",
+      "seconds": 0.0
+    },
+    {
+      "name": "paths",
+      "pass": true,
+      "detail": "4 changed: lz4rt/proofs/Decode.antt, lz4rt/proofs/Lemmas.antt, lz4rt/proofs/Lib.antt, lz4rt/src/lib.rt; 6 fns, no recursion",
+      "seconds": 0.0
+    },
+    {
+      "name": "proof",
+      "pass": true,
+      "detail": "exit 0, driver.verdict present, no axioms report; bazel 138.584 s",
+      "seconds": 138.9
+    },
+    {
+      "name": "fuzz",
+      "pass": true,
+      "detail": {
+        "fixed": {
+          "seed": 20261219,
+          "inputs": 1001140,
+          "records": 1947985,
+          "diffs": 0,
+          "c_only": {
+            "end_rules": 9940,
+            "offset0": 35695,
+            "end_rules+offset0": 594,
+            "other": 0
+          },
+          "seconds": 3.002
+        },
+        "fresh": {
+          "seed": 723870956,
+          "inputs": 1001140,
+          "records": 1947865,
+          "diffs": 0,
+          "c_only": {
+            "end_rules": 9819,
+            "offset0": 35519,
+            "end_rules+offset0": 538,
+            "other": 0
+          },
+          "seconds": 2.887
+        }
+      },
+      "seconds": 7.0
+    },
+    {
+      "name": "bench",
+      "pass": true,
+      "detail": {
+        "lz4rt_mbps": 3630.2,
+        "c_mbps": 4191.3,
+        "lz4rt_vs_c": 0.8661,
+        "rounds": 3,
+        "prev": {
+          "file": "results/receipts/run_20261220/20261220-optimizer-21.json",
+          "lz4rt_vs_c": 0.832
+        },
+        "delta_pct": 4.1
+      },
+      "seconds": 8.4
+    }
+  ],
+  "fuzz_inputs": 2002280,
+  "fuzz_diffs": 0,
+  "bench_mbps": 3630.2,
+  "bench_delta_pct": 4.1,
+  "proof_seconds": 138.584,
+  "tokens": 3102714,
+  "cost_usd": 1.8246157999999997,
+  "verdict": "ACCEPT",
+  "reject_reason": null,
+  "driver_sha256": "bb55da47b0587f34418b727f4dbcd24faf89b44531455185054085b8be8e77e5",
+  "bench": {
+    "lz4rt_mbps": 3630.2,
+    "c_mbps": 4191.3,
+    "lz4rt_vs_c": 0.8661,
+    "rounds": 3,
+    "prev": {
+      "file": "results/receipts/run_20261220/20261220-optimizer-21.json",
+      "lz4rt_vs_c": 0.832
+    },
+    "delta_pct": 4.1
+  }
+}

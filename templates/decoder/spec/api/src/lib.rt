@@ -1,0 +1,11 @@
+//! TEMPLATE decoder. The public function and its contract (spec/format/specs/Contract.antt). The gate proves `worked` meets it.
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { use Rattle.reference.specs.Contract as spec };
+
+pub fn decode(src: &[u8], dst: &mut [u8]) -> Result<usize, ()>
+    ensures { spec.Decodes src.now dst.new result }
+{
+    worked::decode(src, dst)
+}

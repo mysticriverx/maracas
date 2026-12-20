@@ -1,0 +1,21 @@
+-- TEMPLATE round-trip. The contracts: `encode(src)` is exactly the reference encoding, and the contract of `decode(src, dst)`, with the capacity the length of `dst` (the LZ4 shape).
+-- `Ok n` only if the input is valid and its output fits in `dst`, and then `dst` starts with exactly that output.
+-- `Err` only if the input is invalid or its output is longer than `dst`. After `Err`, `dst` may hold anything.
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.reference.specs.Ref use decode, encode
+from native.List use length, take
+from std.List use List
+from std.Option use some
+from std.Path use ◌≡◌
+
+abbrev pub Decodes : (src dst : List ℕ) → Result ℕ ⊤ → Type 0
+Decodes src dst result =
+  elim result [
+    | Ok n ↦ (n ≤ length dst) × (decode src ≡ some (take n dst))
+    | Err _ ↦ (out : List ℕ) → decode src ≡ some out → length dst < length out
+  ]
+
+abbrev pub Encodes : (src result : List ℕ) → Type 0
+Encodes src result = result ≡ encode src

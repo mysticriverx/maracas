@@ -1,0 +1,48 @@
+{
+  "target": "~/ports/lz4/lib/lz4.c",
+  "symbol": "LZ4_decompress_safe",
+  "language": "C",
+  "go": true,
+  "score": 100,
+  "blockers": [],
+  "warnings": [],
+  "facts": {
+    "reachable_functions": [
+      "LZ4_copyMatchExact",
+      "LZ4_decompress_safe",
+      "LZ4_isLittleEndian",
+      "LZ4_read16",
+      "LZ4_readLE16",
+      "LZ4_write32"
+    ],
+    "external_calls": {
+      "__stack_chk_fail": [
+        "LZ4_decompress_safe",
+        "LZ4_isLittleEndian"
+      ],
+      "memcpy": [
+        "LZ4_copyMatchExact",
+        "LZ4_decompress_safe"
+      ],
+      "memmove": [
+        "LZ4_decompress_safe"
+      ],
+      "memset": [
+        "LZ4_copyMatchExact",
+        "LZ4_decompress_safe"
+      ]
+    },
+    "writable_globals_used": [],
+    "recursion": [],
+    "floating_point_in": [],
+    "indirect_calls_from": [],
+    "max_stack_frame_bytes": 896,
+    "file_lines": 2955,
+    "prototype": "LZ4_FORCE_O2 int LZ4_decompress_safe(const char* source, char* dest, int compressedSize, int maxDecompressedSize)"
+  },
+  "template": {
+    "name": "decoder",
+    "why": "byte input, byte output with a capacity: Ok(n) iff valid and fits, output = reference(input)"
+  },
+  "narrow_candidates": []
+}

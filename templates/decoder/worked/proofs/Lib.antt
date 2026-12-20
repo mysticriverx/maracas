@@ -1,0 +1,40 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Hex
+
+from Rattle.worked.crate.needs use decode-returns-then-i-len-goal, decode-returns-then-len-cap-goal
+from Rattle.worked.crate.proofs.Hex use drop-end, grows, is_some, odd, pair, pair-ok, take-set
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.core.specs.Lemmas.Unsafe.Elements use has_some
+from Rattle.reference.specs.Ref use value
+from native.List use drop, length, length-append, length-take_of_le, take
+from std.List use [], ◌++◌, ◌∷◌
+from Prim.Native.Nat use ◌*◌, ◌+◌
+from std.Path use ap, sym, ◌∙◌
+
+pub ruleset default_tactic = (auto, drop-end, pair, take-set)
+
+-- One byte left: the input is invalid, so there is no output to be too long for `dst`.
+pub decode-returns-then-i-len {𝓁} : decode-returns-then-i-len-goal {𝓁}
+decode-returns-then-i-len known = λ out h.
+  let inv = known.loop-i.invariant in
+  let T = take known.loop-i.len known.loop-i.dst in
+  let x = has_some known.args.src.now known.loop-i.i (omega (known.loop-i-test.is, known.len.ensures.value)) in
+  let o = odd T known.args.src.now known.loop-i.i x.0 x.1 (known.if-i-len.is ∙ known.len-2.ensures.value) in
+  absurd (omega (ap is_some (sym h ∙ inv.3 ∙ o)))
+
+-- `dst` is full and one more byte is valid: any output is longer than `dst`.
+pub decode-returns-then-len-cap {𝓁} : decode-returns-then-len-cap-goal {𝓁}
+decode-returns-then-len-cap known = λ out h.
+  let inv = known.loop-i.invariant in
+  let a = known.element-src.value in
+  let b = known.element-src-2.value in
+  let T = take known.loop-i.len known.loop-i.dst in
+  let ha = sym known.is_hex.ensures.value ∙ known.if-is_hex.is in
+  let hb = sym known.is_hex-then-is_hex.ensures.value ∙ known.if-is_hex-then-is_hex.is in
+  let p = pair-ok T known.args.src.now known.loop-i.i a b known.element-src.is known.element-src-2.is ha hb in
+  let v = value a * 16 + value b in
+  let g = grows (T ++ [ v ]) (drop (known.loop-i.i + 2) known.args.src.now) out (sym p ∙ sym inv.3 ∙ h) in
+  omega (g, length-append T [ v ], length-take_of_le known.loop-i.len known.loop-i.dst (omega (inv.1, known.loop-i.dst-keeps_length)),
+         known.if-len-cap.is, known.len-cap.ensures.value, known.ranges.dst-last_length, known.loop-i.dst-keeps_length, known.end-dst)

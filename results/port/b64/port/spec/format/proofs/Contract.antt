@@ -1,0 +1,147 @@
+-- The contract leaves an implementation no choice, and each useless or wrong behavior breaks it.
+-- `determined` does not mention the reference: it holds for any `decode`. The refutations below compute `decode` on
+-- small inputs, written as ASCII codes: 'A' 65, 'B' 66, 'C' 67, 'D' 68, 'J' 74, 'Q' 81, 'R' 82, 'U' 85, '=' 61,
+-- '!' 33, LF 10, CR 13, space 32. "QUJD" is "ABC", "QQ==" is "A", "QUJDRA==" is "ABCD".
+
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, Ok, Result, ⊤
+from Rattle.reference.specs.Contract use Decodes
+from Rattle.reference.specs.Ref use decode
+from native.List use get_or, length, length-take_of_le, take
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some, some-injective
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Two results that meet the contract, for buffers of one length, agree: the same `Ok n` and the same first n bytes, or both `Err`.
+abbrev pub Same : Result ℕ ⊤ → List ℕ → Result ℕ ⊤ → List ℕ → Type 0
+Same (Ok n) d (Ok m) e = (n ≡ m) × (take n d ≡ take m e)
+Same (Ok n) d (Err b) e = ⊥
+Same (Err a) d (Ok m) e = ⊥
+Same (Err a) d (Err b) e = ⊤
+
+pub determined : (src d e : List ℕ) (r s : Result ℕ ⊤) → length d ≡ length e →
+    Decodes src d r → Decodes src e s → Same r d s e
+determined src d e (Ok n) (Ok m) len h k =
+  let p : take n d ≡ take m e = some-injective (take n d) (take m e) (sym h.1 ∙ k.1) in
+  (sym (length-take_of_le n d h.0) ∙ ap length p ∙ length-take_of_le m e k.0, p)
+determined src d e (Ok n) (Err b) len h k =
+  let lt : length e < length (take n d) = k (take n d) h.1 in
+  absurd (omega (lt, length-take_of_le n d h.0, h.0, len))
+determined src d e (Err a) (Ok m) len h k =
+  let lt : length d < length (take m e) = h (take m e) k.1 in
+  absurd (omega (lt, length-take_of_le m e k.0, k.0, len))
+determined src d e (Err a) (Err b) len h k = tt
+
+abbrev is_some : Option (List ℕ) → ℕ
+is_some none = 0
+is_some (some _) = 1
+
+-- Useless behaviors.
+
+-- Always `Err`: the empty input decodes to nothing, which fits in any buffer.
+pub always_err : ¬ (Decodes [] [] (Err tt))
+always_err h = absurd (omega (h [] refl))
+
+-- Always `Err`, also for good input: "QUJD" fits a 3-byte buffer exactly.
+pub exact_fit_err : ¬ (Decodes [ 81, 85, 74, 68 ] [ 0, 0, 0 ] (Err tt))
+exact_fit_err h = absurd (omega (h [ 65, 66, 67 ] refl))
+
+-- Always `Ok 0`: "QQ==" decodes to one byte, 'A'.
+pub ok_zero : ¬ (Decodes [ 81, 81, 61, 61 ] [ 0 ] (Ok 0))
+ok_zero h =
+  let p : some [ 65 ] ≡ some [] = sym refl ∙ h.1 in
+  let n : 1 ≡ 0 = ap length (some-injective [ 65 ] [] p) in
+  absurd (omega n)
+
+-- Only part of the input looked at: stopping after the first group. "QUJDRA==" is "ABCD", not "ABC".
+pub first_group_only : ¬ (Decodes [ 81, 85, 74, 68, 82, 65, 61, 61 ] [ 65, 66, 67, 0 ] (Ok 3))
+first_group_only h =
+  let p : some [ 65, 66, 67, 68 ] ≡ some [ 65, 66, 67 ] = sym refl ∙ h.1 in
+  let n : 4 ≡ 3 = ap length (some-injective [ 65, 66, 67, 68 ] [ 65, 66, 67 ] p) in
+  absurd (omega n)
+
+-- Only part of the input looked at: bad bytes after a full group ignored. "QUJD!" is invalid.
+pub tail_ignored : ¬ (Decodes [ 81, 85, 74, 68, 33 ] [ 65, 66, 67 ] (Ok 3))
+tail_ignored h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- Bytes of a group in the wrong order: "QUJD" is "ABC", not "CBA".
+pub bytes_reversed : ¬ (Decodes [ 81, 85, 74, 68 ] [ 67, 66, 65 ] (Ok 3))
+bytes_reversed h =
+  let p = some-injective _ _ (sym refl ∙ h.1) in
+  let n : 65 ≡ 67 = ap (λ l. get_or l 0 0) p in
+  absurd (omega n)
+
+-- Quirk traps. Each decision was match-original, so each trap is a behavior that differs from the original.
+
+-- non-alphabet-chars-rejected: skipping a non-alphabet byte, as RFC 1521 says. "QU!JD" is invalid.
+pub junk_skipped : ¬ (Decodes [ 81, 85, 33, 74, 68 ] [ 65, 66, 67 ] (Ok 3))
+junk_skipped h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- non-canonical-padding-bits-accepted: rejecting nonzero unused bits. "QR==" decodes to 'A'.
+pub noncanonical_rejected : ¬ (Decodes [ 81, 82, 61, 61 ] [ 0 ] (Err tt))
+noncanonical_rejected h = absurd (omega (h [ 65 ] refl))
+
+-- line-breaks-anywhere: rejecting a LF inside a group. "QU LF JD" is "ABC".
+pub lf_in_group_rejected : ¬ (Decodes [ 81, 85, 10, 74, 68 ] [ 0, 0, 0 ] (Err tt))
+lf_in_group_rejected h = absurd (omega (h [ 65, 66, 67 ] refl))
+
+-- line-breaks-anywhere: rejecting a CR LF between two '='. "QQ= CR LF =" is 'A'.
+pub crlf_in_padding_rejected : ¬ (Decodes [ 81, 81, 61, 13, 10, 61 ] [ 0 ] (Err tt))
+crlf_in_padding_rejected h = absurd (omega (h [ 65 ] refl))
+
+-- line-breaks-anywhere: accepting a lone CR. "QU CR JD" is invalid.
+pub lone_cr_accepted : ¬ (Decodes [ 81, 85, 13, 74, 68 ] [ 65, 66, 67 ] (Ok 3))
+lone_cr_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- spaces-only-before-line-end: rejecting spaces before a line end or the end. "QU space space CR LF JD space" is "ABC".
+pub trailing_spaces_rejected : ¬ (Decodes [ 81, 85, 32, 32, 13, 10, 74, 68, 32 ] [ 0, 0, 0 ] (Err tt))
+trailing_spaces_rejected h = absurd (omega (h [ 65, 66, 67 ] refl))
+
+-- spaces-only-before-line-end: accepting a leading space. " QUJD" is invalid.
+pub leading_space_accepted : ¬ (Decodes [ 32, 81, 85, 74, 68 ] [ 65, 66, 67 ] (Ok 3))
+leading_space_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- spaces-only-before-line-end: accepting a space after a line break. "QUJD LF space QUJD" is invalid.
+pub space_after_lf_accepted : ¬ (Decodes [ 81, 85, 74, 68, 10, 32, 81, 85, 74, 68 ] [ 65, 66, 67, 65, 66, 67 ] (Ok 6))
+space_after_lf_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- spaces-only-before-line-end: accepting a space between two '='. "QQ= =" is invalid.
+pub space_in_padding_accepted : ¬ (Decodes [ 81, 81, 61, 32, 61 ] [ 65 ] (Ok 1))
+space_in_padding_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- padding-mandatory: accepting input without padding. "QQ" is invalid.
+pub unpadded_accepted : ¬ (Decodes [ 81, 81 ] [ 65 ] (Ok 1))
+unpadded_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- padding-mandatory: accepting digits after '='. "QQ==QUJD" is invalid.
+pub digits_after_pad_accepted : ¬ (Decodes [ 81, 81, 61, 61, 81, 85, 74, 68 ] [ 65, 65, 66, 67 ] (Ok 4))
+digits_after_pad_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- padding-mandatory: accepting three '='. "Q===" is invalid.
+pub three_pads_accepted : ¬ (Decodes [ 81, 61, 61, 61 ] [ 0 ] (Ok 0))
+three_pads_accepted h =
+  let n : 0 ≡ 1 = ap is_some (sym refl ∙ h.1) in
+  absurd (omega n)
+
+-- error-code-by-path: a valid output one byte too long is `Err`, never a truncated `Ok`. "QUJDRA==" needs 4 bytes.
+pub truncated_ok : ¬ (Decodes [ 81, 85, 74, 68, 82, 65, 61, 61 ] [ 65, 66, 67 ] (Ok 3))
+truncated_ok h =
+  let p : some [ 65, 66, 67, 68 ] ≡ some [ 65, 66, 67 ] = sym refl ∙ h.1 in
+  let n : 4 ≡ 3 = ap length (some-injective [ 65, 66, 67, 68 ] [ 65, 66, 67 ] p) in
+  absurd (omega n)

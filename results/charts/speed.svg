@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" font-family="ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="920" height="440" fill="#ffffff"/>
+<text x="70.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600">lz4rt decompression speed: v0 and each merged agent change, vs C lz4</text>
+<text x="70.0" y="52.0" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">Silesia corpus, one block per file; MB/s, higher is faster; all versions measured in one session. Source: results/rebench_20261220.json</text>
+<line x1="70" x2="750" y1="384.0" y2="384.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="60.0" y="388.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">0</text>
+<line x1="70" x2="750" y1="316.0" y2="316.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="60.0" y="320.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">1,000</text>
+<line x1="70" x2="750" y1="248.0" y2="248.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="60.0" y="252.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">2,000</text>
+<line x1="70" x2="750" y1="180.0" y2="180.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="60.0" y="184.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">3,000</text>
+<line x1="70" x2="750" y1="112.0" y2="112.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="60.0" y="116.0" font-size="12" fill="#666666" text-anchor="end" font-weight="normal">4,000</text>
+<text x="70.0" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">v0</text>
+<text x="105.8" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">1</text>
+<text x="141.6" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">4</text>
+<text x="177.4" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">5</text>
+<text x="213.2" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">6</text>
+<text x="248.9" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">8</text>
+<text x="284.7" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">9</text>
+<text x="320.5" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">13</text>
+<text x="356.3" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">14</text>
+<text x="392.1" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">17</text>
+<text x="427.9" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">18</text>
+<text x="463.7" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">19</text>
+<text x="499.5" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">20</text>
+<text x="535.3" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">21</text>
+<text x="571.1" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">22</text>
+<text x="606.8" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">24</text>
+<text x="642.6" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">25</text>
+<text x="678.4" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">26</text>
+<text x="714.2" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">29</text>
+<text x="750.0" y="404.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="normal">33</text>
+<text x="410.0" y="430.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="normal">merged optimizer round (x: order of merges, not time)</text>
+<polyline points="70.0,100.3 105.8,99.2 141.6,98.7 177.4,99.4 213.2,98.8 248.9,99.1 284.7,98.6 320.5,99.2 356.3,98.9 392.1,98.6 427.9,98.9 463.7,98.8 499.5,98.6 535.3,99.1 571.1,99.1 606.8,99.1 642.6,98.9 678.4,99.2 714.2,99.1 750.0,99.1" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="6 4"/>
+<polyline points="70.0,325.0 105.8,321.8 141.6,314.9 177.4,311.8 213.2,302.0 248.9,286.2 284.7,200.3 320.5,191.7 356.3,190.1 392.1,175.4 427.9,169.7 463.7,158.8 499.5,154.2 535.3,146.7 571.1,137.3 606.8,131.1 642.6,126.7 678.4,117.5 714.2,105.3 750.0,101.6" fill="none" stroke="#257de0" stroke-width="2"/>
+<circle cx="70.0" cy="325.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="105.8" cy="321.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="141.6" cy="314.9" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="177.4" cy="311.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="213.2" cy="302.0" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="248.9" cy="286.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="284.7" cy="200.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="320.5" cy="191.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="356.3" cy="190.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="392.1" cy="175.4" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="427.9" cy="169.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="463.7" cy="158.8" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="499.5" cy="154.2" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="535.3" cy="146.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="571.1" cy="137.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="606.8" cy="131.1" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="642.6" cy="126.7" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="678.4" cy="117.5" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="714.2" cy="105.3" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="750.0" cy="101.6" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="762.0" y="89.1" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">C lz4 v1.11.1  4,189.1</text>
+<text x="762.0" y="119.6" font-size="13" fill="#191919" text-anchor="start" font-weight="600">lz4rt  4,152.8</text>
+<text x="762.0" y="135.6" font-size="12" fill="#666666" text-anchor="start" font-weight="normal">99.13% of C</text>
+<text x="78.0" y="347.0" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">v0 867.8 (20.8% of C)</text>
+<text x="292.7" y="222.3" font-size="12" fill="#191919" text-anchor="start" font-weight="normal">round 9: +88% (short literal runs as one 16-byte copy)</text>
+</svg>

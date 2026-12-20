@@ -1,0 +1,116 @@
+-- Lemmas about writing into a slice (`dst`): its front, as a list, after a copy into it.
+
+from Prim.Native.Nat use min, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.lz4format.specs.Lz4 use copy_back
+from Rattle.lz4rt.crate.proofs.Spec use copy-within, copy_back-add, drop-app
+from native.List use drop, drop-take, length, length-drop, length-take_of_le, take, take-append, take-take, take_left,
+    take_of_length-le
+from std.List use List, ◌++◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- `n` bytes `X` written at `at`: the front up to their end.
+pub front : (l X r : List ℕ) (at n : ℕ) → at ≤ length l → length X ≡ n →
+    take (at + n) (take at l ++ (X ++ r)) ≡ take at l ++ X
+front l X r at n le lx =
+    let s = take at l in
+    let ls : length s ≡ at = length-take_of_le at l le in
+    let e : at + n - length s ≡ length X = omega (ls, lx) in
+    take-append (at + n) s (X ++ r)
+      ∙ ap (λ a. a ++ take (at + n - length s) (X ++ r)) (take_of_length-le s (omega ls))
+      ∙ ap (λ k. s ++ take k (X ++ r)) e
+      ∙ ap (λ u. s ++ u) (take_left X r)
+
+-- A window that ends by `t` reads the same in the front of length `t`.
+pub window : (l : List ℕ) (t s c : ℕ) → s + c ≤ t → take c (drop s l) ≡ take c (drop s (take t l))
+window l t s c le =
+    let m : min c (t - s) ≡ c = omega in
+    sym (ap (take c) (drop-take s t l) ∙ take-take c (t - s) (drop s l) ∙ ap (λ k. take k (drop s l)) m)
+
+-- One chunk of a match, `c ≤ d` bytes copied within the slice from `s = t - d` to `t`.
+pub chunk : (dd new : List ℕ) (t s d c k left left' : ℕ) → 1 ≤ d → s + d ≡ t → t + c ≤ length dd → c ≤ d → k ≡ c →
+    left ≡ c + left' →
+    new ≡ take t dd ++ (take k (drop s dd) ++ drop (t + k) dd) →
+    copy_back left' d (take (t + c) new) ≡ copy_back left d (take t dd)
+chunk dd new t s d c k left left' one sd fits cd kc split nw =
+    let o = take t dd in
+    let lo : length o ≡ t = length-take_of_le t dd (omega fits) in
+    let X = take k (drop s dd) in
+    let lx : length X ≡ c = length-take_of_le k (drop s dd) (omega (length-drop s dd, kc, fits, sd)) ∙ kc in
+    let F : take (t + c) new ≡ o ++ X = ap (take (t + c)) nw ∙ front dd X (drop (t + k) dd) t c (omega fits) lx in
+    let si : s ≡ length o - d = omega (lo, sd) in
+    let W : X ≡ take c (drop (length o - d) o) =
+        ap (λ j. take j (drop s dd)) kc ∙ window dd t s c (omega (sd, cd)) ∙ ap (λ i. take c (drop i o)) si in
+    let C : take (t + c) new ≡ copy_back c d o =
+        F ∙ ap (λ u. o ++ u) W ∙ sym (copy-within c d o (omega (lo, sd)) cd) in
+    ap (copy_back left' d) C ∙ sym (copy_back-add c left' d o) ∙ ap (λ j. copy_back j d o) (sym split)
+
+-- The front `n ≤ m` of a window of `m` from `p` on: the window of `n`.
+pub shorter : (src : List ℕ) (p n m : ℕ) → n ≤ m → take n (drop p (take (p + m) src)) ≡ drop p (take (p + n) src)
+shorter src p n m le =
+    let a : p + m - p ≡ m = omega in
+    let b : p + n - p ≡ n = omega in
+    let mn : min n m ≡ n = omega le in
+    ap (take n) (drop-take p (p + m) src ∙ ap (λ j. take j (drop p src)) a)
+      ∙ take-take n m (drop p src) ∙ ap (λ j. take j (drop p src)) mn
+      ∙ sym (drop-take p (p + n) src ∙ ap (λ j. take j (drop p src)) b)
+
+-- `at + n` from the front of `s ++ X`, with `s` of length `at`.
+pub pre : (s X : List ℕ) (at n : ℕ) → length s ≡ at → take (at + n) (s ++ X) ≡ s ++ take n X
+pre s X at n ls =
+    let e : at + n - length s ≡ n = omega ls in
+    take-append (at + n) s X ∙ ap (λ a. a ++ take (at + n - length s) X) (take_of_length-le s (omega ls))
+      ∙ ap (λ k. s ++ take k X) e
+
+-- A copy within the slice from `s` to `t`, `c ≤ t - s` bytes: the front `o ++ R` up to `t`, then `c` bytes of it from `s` on.
+pub from-before : (dd new o R X : List ℕ) (t s k c : ℕ) → s + c ≤ t → t ≤ length dd → k ≡ c → take t dd ≡ o ++ R →
+    X ≡ drop s o → s ≤ length o →
+    new ≡ take t dd ++ (take k (drop s dd) ++ drop (t + k) dd) →
+    take (t + c) new ≡ (o ++ R) ++ take c (X ++ R)
+from-before dd new o R X t s k c sc fits kc Q xe le nw =
+    let Xc = take k (drop s dd) in
+    let lx : length Xc ≡ c = length-take_of_le k (drop s dd) (omega (length-drop s dd, kc, fits, sc)) ∙ kc in
+    let F : take (t + c) new ≡ take t dd ++ Xc = ap (take (t + c)) nw ∙ front dd Xc (drop (t + k) dd) t c fits lx in
+    let W : Xc ≡ take c (drop s (take t dd)) = ap (λ j. take j (drop s dd)) kc ∙ window dd t s c sc in
+    F ∙ ap (λ u. take t dd ++ u) (W ∙ ap (λ l. take c (drop s l)) Q ∙ ap (take c) (drop-app s o R le ∙ ap (λ l. l ++ R) (sym xe)))
+      ∙ ap (λ l. l ++ take c (X ++ R)) Q
+
+-- A match of `c ≤ d` bytes from a wider copy of `k ≥ c` bytes within the slice from `s = t - d` to `t`
+-- (a move, so its first `c` bytes are those from before `t`).
+pub chunk-wide : (dd new : List ℕ) (t s d c k : ℕ) → s + d ≡ t → t + k ≤ length dd → c ≤ d → c ≤ k →
+    new ≡ take t dd ++ (take k (drop s dd) ++ drop (t + k) dd) →
+    take (t + c) new ≡ copy_back c d (take t dd)
+chunk-wide dd new t s d c k sd fits cd ck nw =
+    let o = take t dd in
+    let lo : length o ≡ t = length-take_of_le t dd (omega fits) in
+    let X = take k (drop s dd) in
+    let lx : length X ≡ k = length-take_of_le k (drop s dd) (omega (length-drop s dd, fits, sd)) in
+    let F : take (t + k) new ≡ o ++ X = ap (take (t + k)) nw ∙ front dd X (drop (t + k) dd) t k (omega fits) lx in
+    let mm : min (t + c) (t + k) ≡ t + c = omega ck in
+    let mc : min c k ≡ c = omega ck in
+    let si : s ≡ length o - d = omega (lo, sd) in
+    sym (take-take (t + c) (t + k) new ∙ ap (λ j. take j new) mm)
+      ∙ ap (take (t + c)) F ∙ pre o X t c lo
+      ∙ ap (λ u. o ++ u)
+          (take-take c k (drop s dd) ∙ ap (λ j. take j (drop s dd)) mc ∙ window dd t s c (omega (sd, cd))
+            ∙ ap (λ i. take c (drop i o)) si)
+      ∙ sym (copy-within c d o (omega (lo, sd)) cd)
+
+-- The same from a wider copy of `k ≥ c` bytes (a move, so its first `c` bytes are those from before `t`).
+pub from-before-wide : (dd new o R X : List ℕ) (t s k c : ℕ) → s + c ≤ t → t + k ≤ length dd → c ≤ k → take t dd ≡ o ++ R →
+    X ≡ drop s o → s ≤ length o →
+    new ≡ take t dd ++ (take k (drop s dd) ++ drop (t + k) dd) →
+    take (t + c) new ≡ (o ++ R) ++ take c (X ++ R)
+from-before-wide dd new o R X t s k c sc fits ck Q xe le nw =
+    let p = take t dd in
+    let lp : length p ≡ t = length-take_of_le t dd (omega fits) in
+    let Xk = take k (drop s dd) in
+    let lx : length Xk ≡ k = length-take_of_le k (drop s dd) (omega (length-drop s dd, fits, sc)) in
+    let F : take (t + k) new ≡ p ++ Xk = ap (take (t + k)) nw ∙ front dd Xk (drop (t + k) dd) t k (omega fits) lx in
+    let mm : min (t + c) (t + k) ≡ t + c = omega ck in
+    let mc : min c k ≡ c = omega ck in
+    let W : take c Xk ≡ take c (drop s p) =
+        take-take c k (drop s dd) ∙ ap (λ j. take j (drop s dd)) mc ∙ window dd t s c sc in
+    sym (take-take (t + c) (t + k) new ∙ ap (λ j. take j new) mm)
+      ∙ ap (take (t + c)) F ∙ pre p Xk t c lp
+      ∙ ap (λ u. p ++ u) (W ∙ ap (λ l. take c (drop s l)) Q ∙ ap (take c) (drop-app s o R le ∙ ap (λ l. l ++ R) (sym xe)))
+      ∙ ap (λ l. l ++ take c (X ++ R)) Q

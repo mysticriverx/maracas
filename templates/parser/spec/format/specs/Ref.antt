@@ -1,0 +1,22 @@
+-- TEMPLATE parser. The reference model: the value an input denotes, or `none` if it is malformed. Replace it with your grammar,
+-- written as plainly as you can.
+-- Worked example: a decimal u32. One or more ASCII digits, nothing else (no sign, no spaces); leading zeros are allowed;
+-- the value is at most 4294967295.
+
+from native.Bool use leb, ltb
+from std.Bool use Bool, cond, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌
+
+abbrev pub is_digit : ℕ → Bool
+is_digit c = leb 48 c && leb c 57
+
+-- The digits after `acc`: each one appends to the value, which must stay below 2^32.
+abbrev pub digits : ℕ → List ℕ → Option ℕ
+digits acc [] = some acc
+digits acc (c ∷ rest) = cond (is_digit c && ltb (acc * 10 + (c - 48)) 4294967296) (digits (acc * 10 + (c - 48)) rest) none
+
+abbrev pub parse : List ℕ → Option ℕ
+parse [] = none
+parse (c ∷ rest) = digits 0 (c ∷ rest)

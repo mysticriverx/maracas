@@ -1,0 +1,2 @@
+-- Checks of the contract itself: it leaves no choice, and each useless behavior breaks it.
+mod Contract

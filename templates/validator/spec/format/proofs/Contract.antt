@@ -1,0 +1,28 @@
+-- TEMPLATE validator. The contract leaves an implementation no choice, and each useless behavior breaks it.
+-- When you change the reference, change the inputs of the refutations to ones your rule decides the same way.
+
+from Prim.Native.Nat use ℕ
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+from Rattle.reference.specs.Contract use Validates
+from Rattle.reference.specs.Ref use valid
+
+-- Determinism: two answers that meet the contract are the same answer.
+pub determined : (src : List ℕ) (r s : Bool) → Validates src r → Validates src s → r ≡ s
+determined src r s h k = h ∙ sym k
+
+abbrev as_nat : Bool → ℕ
+as_nat b = cond b 1 0
+
+-- Always true: a byte of 200 is not ASCII.
+pub always_true : ¬ (Validates [ 200 ] true)
+always_true h = absurd (omega (ap as_nat h))
+
+-- Always false: the empty input is valid.
+pub always_false : ¬ (Validates [] false)
+always_false h = absurd (omega (ap as_nat h))
+
+-- Only the first byte checked: 'a' then 200 is not ASCII.
+pub first_only : ¬ (Validates [ 97, 200 ] true)
+first_only h = absurd (omega (ap as_nat h))

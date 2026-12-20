@@ -1,0 +1,16 @@
+# How `maracas diff` calls the original LZ4_decompress_safe (cshim adapter).
+# Meaning matches the decoder template's driver: one record = `cap len src`; dst is `cap` bytes (the driver fills them
+# with 0xAA); ok = the call succeeded; then the first n bytes of dst are the output.
+# Paths are relative to the repository root.
+[diff.original]
+adapter = "cshim"
+sources = ["lib/lz4.c"]
+include = ["lib"]
+headers = ["limits.h", "lz4.h"]
+cflags  = ["-O2", "-g", "-std=c99"]
+# LZ4 takes int sizes. A capacity above INT_MAX is clamped (it is only an upper bound; the result is an int anyway);
+# an input longer than INT_MAX cannot be passed, so it is reported as an error (-1), as the original does for len < 0.
+call = "(len > (size_t)INT_MAX) ? -1 : LZ4_decompress_safe((const char *)src, (char *)dst, (int)len, (int)(cap > (size_t)INT_MAX ? INT_MAX : cap))"
+# Any negative r (-1 malformed, -2 output too small, -3 offset before output start) is an error; olen is unused.
+ok = "r >= 0"
+n  = "(size_t)r"

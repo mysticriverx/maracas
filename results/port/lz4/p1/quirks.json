@@ -1,0 +1,50 @@
+[
+  {
+    "id": "end-rule-checked-against-capacity",
+    "summary": "End-of-block rule 3 (the last match starts at least 12 bytes before the end) is checked against the capacity, not the decoded length, so a block that breaks it is accepted when cap has at least 12 bytes of slack after the match start and rejected (-2) when cap is tight.",
+    "evidence": "probes/p03_cap_dependent.c, block 40 61626364 0400 50 767778797a (13 output bytes, match at 4): 'rule3-only cap=12..15 -> r=-2', 'cap=16..26 -> r=13 out=6162636461626364767778797a'. Also 'offset0 len4 cap=exact(17) -> r=-2' vs 'cap=100 -> r=17' (p04). In probes/p06_diff_fuzz.c, 1705 Ok results on inputs the strict model rejects for rule3-match-too-late.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "follow-format",
+    "why": "The decoder contract has decode(src) that ignores the capacity, so the original's behavior (Ok only when cap is large) can't be written as match-original. Making rule 3 a validity rule (doc/lz4_Block_format.md:127-137) means every Ok from the port is also an Ok from the original with the same bytes. The original's extra Oks are a declared divergence. follow-format and reject are the same here, since the doc says a decoder may reject such blocks."
+  },
+  {
+    "id": "last-literals-rule-not-enforced",
+    "summary": "End-of-block rule 2 (if the block has a match, the last sequence has at least 5 literals) is not always enforced: on the shortcut path a block can end with a match followed by an empty last sequence, and it is accepted even at the exact capacity.",
+    "evidence": "probes/p03_cap_dependent.c, block ee 'ABCDEFGHIJKLMN' 0e00 00 (14 literals, an 18-byte match, a final token with no literals): 'ends-with-match cap=32..64 -> r=32'. The same shape when not on the shortcut path is rejected: p05 'ends with match + empty last seq -> r=-1'. In p06, 2603 Ok results on inputs the strict model rejects for rule2-last-literals<5.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "follow-format",
+    "why": "Whether the original accepts these blocks depends on the decode path and on the capacity (it goes through the same capacity check as end-rule-checked-against-capacity), so a capacity-free model can't match it. The doc (lines 117-126) makes these blocks non-conformant, and the real compressor never produces them: all 12 corpus blocks pass the strict model (p07)."
+  },
+  {
+    "id": "offset-zero-zero-fill",
+    "summary": "Offset 0, which the format calls invalid, is accepted, and the match bytes are written as zeros (unless a capacity check rejects the block first).",
+    "evidence": "probes/p04_offset.c: 'offset0 len4 cap=100 -> r=17 out=3132333435363738000000006162636465', 'offset0 len39 cap=exact(52) -> r=52 out=3132333435363738 followed by 39 zero bytes'. No ASan/UBSan report. In p06, 12314 Ok results on strict-invalid inputs because of offset 0, and the zero-fill model matched every one of them (class D = 0).",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "follow-format",
+    "why": "doc/lz4_Block_format.md:84-85 says offset 0 'denotes an invalid (corrupted) block'. The zero fill (doc:221-228, lib/lz4.c:2166-2172) is a defensive fallback, not a format rule. match-original is possible (decode offset 0 as zeros, which is consistent on every path the fuzz probe hit), but it would put a corruption-masking rule into the reviewed spec."
+  },
+  {
+    "id": "empty-block-nibble-at-zero-capacity",
+    "summary": "A one-byte block whose token has 0 literals and a nonzero low nibble (e.g. 0f), which the format says decodes to empty output, is rejected (-1) when cap = 0 and accepted (0) when cap >= 1, because the cap = 0 special case checks *ip == 0.",
+    "evidence": "probes/p02_ignored_nibble.c: '[0f] cap=0 -> r=-1', '[0f] cap=1 -> r=0', '[00] cap=0 -> r=0'. In p06, all 72 class-A cases (a strict-valid input that fits, which the original rejects) are this one shape (len=1, cap=0); there are no others.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "follow-format",
+    "why": "doc/lz4_Block_format.md:119-120 says decoders ignore the last token's low nibble, and the original does that for every cap > 0. The cap = 0 rejection is an artifact of the early return at lib/lz4.c:2254-2259, and no capacity-free model can reproduce it. Declare it as the one known case where the port returns Ok and the original returns Err."
+  },
+  {
+    "id": "error-code-depends-on-path-and-capacity",
+    "summary": "The negative return code for one input changes with the capacity and the decode path (-1 malformed, -2 too small, -3 bad offset), and -2 is also returned for inputs that are invalid no matter the capacity.",
+    "evidence": "probes/p03_cap_dependent.c: 'short-tail match cap=8..15 -> r=-2', 'cap=16..24 -> r=-1' (the same malformed block). probes/p04_offset.c: 'offset9 > 8 bytes written -> r=-3' at cap=100 but 'r=-2' at cap=10. probes/p02_ignored_nibble.c: '[00 00] cap=8 (trailing junk) -> r=-2'.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "follow-format",
+    "why": "The decoder template returns Result<usize, ()>, and its contract only distinguishes Ok n from Err. lz4.h:202-207 documents the codes only as hints ('Any negative value is an error'), so diff.toml maps every r < 0 to an error."
+  },
+  {
+    "id": "int-sized-arguments",
+    "summary": "compressedSize and dstCapacity are int: a negative value (or, from a size_t caller, any value above INT_MAX) gets -1, while the port takes usize slices with no such limit.",
+    "evidence": "probes/p01_basic.c: 'negative cap -> -1', 'negative len -> -1', 'NULL src -> -1'. The shim in diff.toml clamps cap to INT_MAX and reports len > INT_MAX as -1. probes/shim_check.py builds and runs that shim, and every case comes out as expected.",
+    "options": ["match-original", "follow-format", "reject"],
+    "recommendation": "follow-format",
+    "why": "The format has no size limit (doc:47-50, 172-200), and the driver's records can't carry inputs of 2 GiB or more in practice. A clamped capacity is still a valid upper bound, so the shim keeps the template's meaning and no divergence can actually be reached."
+  }
+]

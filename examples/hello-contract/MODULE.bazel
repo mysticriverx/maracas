@@ -1,0 +1,9 @@
+"""hello-contract: the smallest Maracas setup. A human-owned contract (spec/) and an implementation an agent may edit (clamp/)."""
+
+module(name = "hello_contract")
+
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "third_party/rattle/rattle",  # a checkout of github.com/anthropics/rattle, built from source
+)

@@ -1,0 +1,483 @@
+{
+  "generated_by": "maracas diff",
+  "label": "p4-0",
+  "date_utc": "2026-12-20T16:39:01Z",
+  "seeds": {
+    "1": {
+      "inputs": 1000000,
+      "shards": 50
+    },
+    "306588371": {
+      "inputs": 1000000,
+      "shards": 50
+    }
+  },
+  "inputs": 2000000,
+  "records": 2554376,
+  "by_input_kind": {
+    "random": 2000000
+  },
+  "outcomes": {
+    "agree_reject": 2487577,
+    "agree_accept": 61540,
+    "orig_reject_port_accept": 5259
+  },
+  "declared": {},
+  "undeclared_by_class": {
+    "orig_reject_port_accept": 5259
+  },
+  "undeclared": 5259,
+  "diffs": 5259,
+  "counterexamples": [
+    {
+      "kind": "orig_reject_port_accept",
+      "classes": [],
+      "cap": 0,
+      "src": "04",
+      "original_len": 1,
+      "minimized_len": 1,
+      "tests": 0,
+      "original_side": {
+        "outcome": "reject",
+        "out": ""
+      },
+      "port_side": {
+        "outcome": "accept",
+        "out": ""
+      }
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "classes": [],
+      "cap": 0,
+      "src": "0c",
+      "original_len": 1,
+      "minimized_len": 1,
+      "tests": 0,
+      "original_side": {
+        "outcome": "reject",
+        "out": ""
+      },
+      "port_side": {
+        "outcome": "accept",
+        "out": ""
+      }
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "classes": [],
+      "cap": 0,
+      "src": "04",
+      "original_len": 1,
+      "minimized_len": 1,
+      "tests": 0,
+      "original_side": {
+        "outcome": "reject",
+        "out": ""
+      },
+      "port_side": {
+        "outcome": "accept",
+        "out": ""
+      }
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "classes": [],
+      "cap": 0,
+      "src": "05",
+      "original_len": 1,
+      "minimized_len": 1,
+      "tests": 0,
+      "original_side": {
+        "outcome": "reject",
+        "out": ""
+      },
+      "port_side": {
+        "outcome": "accept",
+        "out": ""
+      }
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "classes": [],
+      "cap": 0,
+      "src": "03",
+      "original_len": 1,
+      "minimized_len": 1,
+      "tests": 0,
+      "original_side": {
+        "outcome": "reject",
+        "out": ""
+      },
+      "port_side": {
+        "outcome": "accept",
+        "out": ""
+      }
+    }
+  ],
+  "undeclared_examples": [
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "04",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0c",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "04",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "05",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "03",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "05",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0a",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "01",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0c",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "03",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0c",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0b",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "04",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "03",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0b",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0c",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "05",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "0a",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "07",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    },
+    {
+      "kind": "orig_reject_port_accept",
+      "input_kind": "random",
+      "cap": 0,
+      "src": "05",
+      "classes": [],
+      "orig": [
+        "reject",
+        "",
+        0
+      ],
+      "port": [
+        "accept",
+        "",
+        0
+      ],
+      "seed": 1
+    }
+  ],
+  "allow": {},
+  "seconds": 7.8,
+  "workers": 32
+}

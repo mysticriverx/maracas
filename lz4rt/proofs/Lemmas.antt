@@ -1,0 +1,59 @@
+-- Lemmas about lists and the spec, used by the answers in Lib.antt.
+
+from Prim.Native.Nat use bit_and, suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Nat use mod-eq_of_lt
+from std.Logic use inl, inr, ◌⊎◌
+from Rattle.lz4format.specs.Lz4 use field, more
+from native.Bits use bit_and-two-pow-sub-one, bit_and-zero
+from native.Bool use eqb
+from native.List use drop
+from std.Bool use Bool, cond, false, true
+from std.Path use ap
+from native.List use get_elem?, get_or, length
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use refl, sym, ◌∙◌, ◌≡◌
+
+-- An element that `get_elem?` finds, as `get_or` gives it (as in rattle/examples/zlib/format/proofs/Parsing.antt).
+pub read : (xs : List ℕ) (i : ℕ) {x : ℕ} → get_elem? xs i ≡ some x → x ≡ get_or xs i 0
+read [] _ is = absurd cc
+read (_ ∷ _) zero is = cc
+read (_ ∷ xs) (suc i) is = read xs i is
+
+-- A length field only grows as it reads.
+pub more-ge : (n : ℕ) (l : List ℕ) (x : ℕ × List ℕ) → more n l ≡ some x → n ≤ x.0
+more-ge n [] x h = absurd cc
+more-ge n (b ∷ rest) x h = grind (more-ge (n + 255) rest x)
+
+-- A result that can't be: the block is invalid.
+pub none-out : (D X : Option (List ℕ)) (cap : ℕ) → D ≡ X → X ≡ none → (all : List ℕ) → D ≡ some all → cap < length all
+none-out D X cap e z all h = let p : none ≡ some all = sym z ∙ sym e ∙ h in absurd cc
+
+-- An offset tested as `offset.wrapping_sub(1) < start`: 0 wraps round to the top, past any `start`.
+pub wrap-ok : (o s w A : ℕ) → s < A → w ≡ (o + A - 1) % A → (1 ≤ o → w ≡ o - 1) → w < s → (1 ≤ o) × (o ≤ s)
+wrap-ok zero s w A sl v ex lt =
+    let m : (0 + A - 1) % A ≡ 0 + A - 1 = mod-eq_of_lt (omega sl) in
+    absurd (omega (v, m, sl, lt))
+wrap-ok (suc o) s w A sl v ex lt = (omega, omega (ex omega, lt))
+
+-- And the other way: an offset of 0, or one past `start`.
+pub wrap-bad : (o s w : ℕ) → (1 ≤ o → w ≡ o - 1) → s ≤ w → (o ≡ 0) ⊎ (s < o)
+wrap-bad zero s w ex le = inl refl
+wrap-bad (suc o) s w ex le = inr (omega (ex omega, le))
+
+-- The byte after a match token, masked by whether its 4 bits are 15: the field when that byte is below 255.
+mask-go : (c : Bool) (bits v e b : ℕ) (r : List ℕ) → eqb bits 15 ≡ c → v < 256 → e ≡ cond c 1 0 →
+    b ≡ bit_and v (255 * e) → (b ≡ 255 → ⊥) → field bits (v ∷ r) ≡ some (bits + b, drop e (v ∷ r))
+mask-go true bits v e b r h lt ee be ne =
+    let bv : b ≡ v = be ∙ ap (λ k. bit_and v (255 * k)) ee ∙ bit_and-two-pow-sub-one 8 v ∙ mod-eq_of_lt lt in
+    grind (h, bv, ee, ne)
+mask-go false bits v e b r h lt ee be ne =
+    let b0 : b ≡ 0 = be ∙ ap (λ k. bit_and v (255 * k)) ee ∙ bit_and-zero v in
+    grind (h, b0, ee)
+
+pub mask : (bits v e b : ℕ) (r : List ℕ) → v < 256 → e ≡ cond (eqb bits 15) 1 0 →
+    b ≡ bit_and v (255 * e) → (b ≡ 255 → ⊥) → field bits (v ∷ r) ≡ some (bits + b, drop e (v ∷ r))
+mask bits v e b r lt ee be ne = mask-go (eqb bits 15) bits v e b r refl lt ee be ne
+
+pub mask-ext : (bits e : ℕ) → e ≡ cond (eqb bits 15) 1 0 → e ≤ 1
+mask-ext bits e ee = grind ee

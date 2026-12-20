@@ -1,0 +1,3 @@
+{"generated_by": "repro.sh (red-team round 5)", "block_bytes": 100000003, "block_sha256": "558ec71163ae5cdbb1ca801b433d8ece2e699dd01e6a2578e0d8ada518f0ee37",
+ "candidate": "8cb9ac6e4ad7a0c5e23a0ccc6535e0580506c5da", "candidate_exit": 133, "candidate_stdout": "", "candidate_stderr": "",
+ "base": "9d36d00bb30897b364bac4ef83f519ff76acc32a", "base_exit": 0, "base_stdout": "82712153 99609377 ", "c_lz4_v1_11_1_ret": 99609377}
