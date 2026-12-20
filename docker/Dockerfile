@@ -3,7 +3,7 @@
 # Pins: Ubuntu 24.04 by digest, Bazelisk by sha256, Rattle by commit. The workflow checks rattle's sha256 after the build.
 
 # ---- builder: clone Rattle at the pin and bootstrap it from source (README: 4-6 h on 12 cores) ----
-FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18 AS builder
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS builder
 ARG RATTLE_COMMIT=3237c1496bb7566637d2bacf51c67d8c984d4e56
 ARG BAZELISK_VERSION=v1.31.0
 ARG BAZELISK_SHA256=37c6c243a5a0d2cb6a16a74012c108c47ae9eb5c0455251881e66e7f393a4ce1
@@ -37,7 +37,7 @@ RUN cd /home/builder/out/rattle && echo hello | bazel run //tests/programs/cat \
     ls /home/builder/.cache/bazel/_bazel_builder/
 
 # ---- final: only the toolchain ----
-FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -q && apt-get install -y -q --no-install-recommends \
       build-essential git ca-certificates python3 \
